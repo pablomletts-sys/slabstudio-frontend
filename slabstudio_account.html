@@ -1,0 +1,588 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>SlabStudio — Account Settings</title>
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200%20120%20120%22%3E%0A%20%20%3Crect%20width%3D%22120%22%20height%3D%22120%22%20rx%3D%2222%22%20fill%3D%22%23EF9F27%22/%3E%0A%20%20%3Ccircle%20cx%3D%2260%22%20cy%3D%2262%22%20r%3D%2246%22%20fill%3D%22%23D85A30%22%20opacity%3D%22.18%22/%3E%0A%20%20%3Cline%20x1%3D%2214%22%20y1%3D%2248%22%20x2%3D%22106%22%20y2%3D%2248%22%20stroke%3D%22white%22%20stroke-width%3D%226%22%20stroke-linecap%3D%22round%22%20opacity%3D%22.75%22/%3E%0A%20%20%3Cline%20x1%3D%2214%22%20y1%3D%2264%22%20x2%3D%22106%22%20y2%3D%2264%22%20stroke%3D%22white%22%20stroke-width%3D%226%22%20stroke-linecap%3D%22round%22%20opacity%3D%22.75%22/%3E%0A%20%20%3Cline%20x1%3D%2214%22%20y1%3D%2280%22%20x2%3D%22106%22%20y2%3D%2280%22%20stroke%3D%22white%22%20stroke-width%3D%226%22%20stroke-linecap%3D%22round%22%20opacity%3D%22.75%22/%3E%0A%20%20%3Ccircle%20cx%3D%2242%22%20cy%3D%2238%22%20r%3D%229%22%20fill%3D%22white%22%20opacity%3D%22.9%22/%3E%0A%20%20%3Ccircle%20cx%3D%2278%22%20cy%3D%2238%22%20r%3D%229%22%20fill%3D%22white%22%20opacity%3D%22.9%22/%3E%0A%20%20%3Cpath%20d%3D%22M40%2090%20Q60%20104%2080%2090%22%20stroke%3D%22white%22%20stroke-width%3D%226%22%20fill%3D%22none%22%20stroke-linecap%3D%22round%22/%3E%0A%3C/svg%3E">
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,600;1,300;1,400;1,600&family=Jost:wght@300;400;500&family=DM+Mono:wght@300;400&display=swap" rel="stylesheet">
+<style>
+:root {
+  --tc:#9e5a3c; --tc-muted:#b87358; --tc-dust:#c9957a; --tc-blush:#dbb8a6;
+  --chalk:#f0e9e0; --plaster:#e4dcd3; --linen:#d8cfc5; --clay-grey:#b8aea4;
+  --ash:#8c847c; --flint:#5c5450; --charcoal:#3a3230; --kiln:#241a16;
+}
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%;font-family:'Jost',sans-serif;font-weight:300;background:var(--chalk);color:var(--charcoal)}
+
+/* ── SHELL ── */
+.shell{display:grid;grid-template-columns:240px 1fr;grid-template-rows:60px 1fr;min-height:100vh}
+
+/* ── TOPBAR ── */
+.topbar{grid-column:1/-1;grid-row:1;display:flex;align-items:center;gap:16px;padding:0 24px;background:white;border-bottom:1px solid var(--plaster);z-index:10}
+.topbar-logo{display:flex;align-items:center;gap:8px;font-family:'Cormorant Garamond',serif;font-size:17px;font-weight:600;color:var(--kiln);text-decoration:none;width:200px}
+.logo-mark{width:28px;height:28px;background:var(--tc);border-radius:8px;display:flex;align-items:center;justify-content:center;font-size:14px;flex-shrink:0}
+.topbar-end{margin-left:auto;display:flex;align-items:center;gap:12px}
+.user-pill{display:flex;align-items:center;gap:8px;padding:5px 12px 5px 5px;background:var(--chalk);border:1px solid var(--plaster);border-radius:100px;cursor:pointer}
+.user-avatar{width:26px;height:26px;border-radius:50%;background:var(--tc);color:white;font-size:12px;font-weight:500;display:flex;align-items:center;justify-content:center}
+.user-name{font-size:13px;color:var(--flint)}
+
+/* ── SIDEBAR ── */
+.sidebar{grid-column:1;grid-row:2;background:white;border-right:1px solid var(--plaster);padding:20px 0;display:flex;flex-direction:column}
+.nav-section{padding:0 12px;margin-bottom:4px}
+.nav-label{font-size:9px;letter-spacing:.12em;text-transform:uppercase;color:var(--clay-grey);font-family:'DM Mono',monospace;padding:10px 8px 6px}
+.nav-item{display:flex;align-items:center;gap:9px;padding:8px 10px;font-size:13px;color:var(--flint);border-radius:5px;text-decoration:none;cursor:pointer;transition:background .15s}
+.nav-item:hover{background:var(--chalk);color:var(--charcoal)}
+.nav-item.active{background:var(--chalk);color:var(--tc);font-weight:500}
+.ni-icon{width:18px;text-align:center;font-size:14px;opacity:.7;flex-shrink:0}
+.nav-divider{height:1px;background:var(--plaster);margin:8px 20px}
+
+/* ── MAIN ── */
+.main{grid-column:2;grid-row:2;padding:32px 40px;overflow-y:auto;max-height:calc(100vh - 60px)}
+.page-header{margin-bottom:28px}
+.page-header h1{font-family:'Cormorant Garamond',serif;font-size:28px;font-weight:400;color:var(--kiln)}
+.page-header h1 em{font-style:italic;color:var(--tc)}
+.page-tag{font-size:11px;font-family:'DM Mono',monospace;letter-spacing:.1em;text-transform:uppercase;color:var(--ash);margin-bottom:6px}
+
+/* ── SETTINGS SECTIONS ── */
+.settings-grid{display:grid;grid-template-columns:1fr 1fr;gap:20px;max-width:960px}
+.settings-grid.full{grid-template-columns:1fr;max-width:580px}
+.section-card{background:white;border:1px solid var(--plaster);border-radius:8px;padding:24px;display:flex;flex-direction:column;gap:16px}
+.section-card.danger{border-color:#e8c0c0}
+.section-title{font-size:13px;font-weight:500;color:var(--charcoal);letter-spacing:.03em;display:flex;align-items:center;gap:8px;margin-bottom:2px}
+.section-title .icon{font-size:15px}
+.section-subtitle{font-size:12px;color:var(--ash);line-height:1.5;margin-top:-8px}
+
+/* ── FORM ELEMENTS ── */
+.fg{display:flex;flex-direction:column;gap:5px}
+.fg label{font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:var(--ash);font-family:'DM Mono',monospace}
+.fg input{background:var(--chalk);border:1px solid var(--linen);padding:9px 12px;font-size:13px;font-family:'Jost',sans-serif;color:var(--charcoal);border-radius:3px;outline:none;transition:border-color .15s}
+.fg input:focus{border-color:var(--tc-muted);background:white}
+.fg input:disabled{opacity:.5;cursor:not-allowed}
+.fg-row{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+
+/* ── BUTTONS ── */
+.btn{font-family:'Jost',sans-serif;font-size:13px;font-weight:400;padding:9px 18px;border-radius:3px;border:none;cursor:pointer;transition:all .15s;letter-spacing:.02em}
+.btn:disabled{opacity:.5;cursor:not-allowed}
+.btn-primary{background:var(--tc);color:white}.btn-primary:hover:not(:disabled){background:var(--tc-muted)}
+.btn-ghost{background:transparent;color:var(--flint);border:1px solid var(--linen)}.btn-ghost:hover{background:var(--chalk)}
+.btn-danger{background:#b84040;color:white}.btn-danger:hover:not(:disabled){background:#9e3030}
+.btn-sm{padding:6px 14px;font-size:12px}
+.btn-row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+
+/* ── PLAN BADGE ── */
+.plan-badge{background:var(--chalk);border:1px solid var(--plaster);border-radius:5px;padding:14px 16px;display:flex;align-items:center;justify-content:space-between}
+.plan-info{}
+.plan-name-label{font-size:13px;font-weight:500;color:var(--charcoal)}
+.plan-detail{font-size:12px;color:var(--ash);margin-top:3px}
+.plan-chip{display:inline-block;background:var(--tc);color:white;font-size:10px;padding:2px 8px;border-radius:100px;font-family:'DM Mono',monospace;letter-spacing:.08em}
+.plan-chip.free{background:var(--clay-grey)}
+.plan-chip.trial{background:var(--tc)}
+.plan-chip.studio{background:#4a7c59}
+
+/* ── USAGE BAR ── */
+.usage-row{display:flex;align-items:center;gap:10px;font-size:12px;color:var(--ash)}
+.usage-track{flex:1;height:5px;background:var(--plaster);border-radius:100px;overflow:hidden}
+.usage-fill{height:100%;background:var(--tc);border-radius:100px;transition:width .6s cubic-bezier(.4,0,.2,1)}
+
+/* ── FEEDBACK MESSAGES ── */
+.msg{font-size:12px;padding:8px 12px;border-radius:3px;display:none}
+.msg.show{display:block}
+.msg.ok{background:#eef5f0;border:1px solid #a8d4b3;color:#2e6b40}
+.msg.err{background:#fdf0f0;border:1px solid #e8c0c0;color:#b84040}
+
+/* ── SESSION LIST ── */
+.session-item{display:flex;align-items:center;justify-content:space-between;padding:8px 0;border-bottom:1px solid var(--plaster);font-size:12px;color:var(--ash)}
+.session-item:last-child{border-bottom:none}
+.session-now{color:var(--tc);font-weight:500}
+
+/* ── DANGER ZONE ── */
+.danger-text{font-size:12px;color:#b84040;line-height:1.6}
+</style>
+</head>
+<body>
+
+<div class="shell">
+
+  <!-- ══ TOPBAR ══ -->
+  <header class="topbar">
+    <a class="topbar-logo" href="/slabstudio_dashboard">
+      <div class="logo-mark"><svg width="100%" height="100%" viewBox="0 0 120 120" fill="none" xmlns="http://www.w3.org/2000/svg">
+  <rect x="0" y="0" width="120" height="120" rx="20" fill="#C4522A"/>
+  <path d="M48 22 L72 22 L76 34 L44 34 Z" fill="white" opacity=".95"/>
+  <path d="M44 34 C38 44 26 54 24 70 C22 86 34 98 60 98 C86 98 98 86 96 70 C94 54 82 44 76 34 Z" fill="white" opacity=".95"/>
+  <rect x="44" y="20" width="32" height="6" rx="3" fill="white"/>
+  <path d="M32 58 Q60 52 88 58" stroke="#C4522A" stroke-width="2.5" fill="none" stroke-linecap="round" opacity=".6"/>
+  <path d="M27 72 Q60 64 93 72" stroke="#C4522A" stroke-width="2.5" fill="none" stroke-linecap="round" opacity=".6"/>
+  <line x1="60" y1="22" x2="60" y2="97" stroke="#C4522A" stroke-width="1.5" stroke-dasharray="4 3" opacity=".35"/>
+</svg>
+            </div>
+            <span class="plan-chip" id="plan-chip">—</span>
+          </div>
+        </div>
+        <div>
+          <div style="font-size:11px;font-family:'DM Mono',monospace;letter-spacing:.08em;text-transform:uppercase;color:var(--ash);margin-bottom:6px">Monthly templates</div>
+          <div class="usage-row">
+            <div class="usage-track"><div class="usage-fill" id="acct-usage-fill" style="width:0%"></div></div>
+            <span id="acct-usage-label">— / —</span>
+          </div>
+        </div>
+        <div class="btn-row" id="plan-actions">
+          <!-- populated by JS -->
+        </div>
+      </div>
+
+    </div>
+
+    <!-- ROW 1b: Billing & Invoices -->
+    <div class="section-card" id="billing-card" style="margin-bottom:20px;display:none">
+      <div>
+        <div class="section-title"><span class="icon">💳</span> Billing</div>
+        <div class="section-subtitle">Subscription details, payment method and invoice history.</div>
+      </div>
+      <!-- Subscription status row -->
+      <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:12px;margin:16px 0" id="billing-stats">
+        <div style="background:var(--chalk);border-radius:5px;padding:14px">
+          <div style="font-size:11px;font-family:'DM Mono',monospace;text-transform:uppercase;color:var(--ash);margin-bottom:4px">Plan</div>
+          <div style="font-size:16px;font-weight:500;color:var(--charcoal)" id="billing-plan-name">—</div>
+        </div>
+        <div style="background:var(--chalk);border-radius:5px;padding:14px">
+          <div style="font-size:11px;font-family:'DM Mono',monospace;text-transform:uppercase;color:var(--ash);margin-bottom:4px">Next renewal</div>
+          <div style="font-size:16px;font-weight:500;color:var(--charcoal)" id="billing-renews">—</div>
+        </div>
+        <div style="background:var(--chalk);border-radius:5px;padding:14px">
+          <div style="font-size:11px;font-family:'DM Mono',monospace;text-transform:uppercase;color:var(--ash);margin-bottom:4px">Status</div>
+          <div style="font-size:16px;font-weight:500;color:var(--charcoal)" id="billing-status">—</div>
+        </div>
+      </div>
+      <!-- Invoices -->
+      <div style="font-size:11px;font-family:'DM Mono',monospace;text-transform:uppercase;letter-spacing:.08em;color:var(--ash);margin-bottom:8px">Invoice history</div>
+      <div id="invoices-list" style="font-size:13px;color:var(--ash)">Loading invoices…</div>
+      <!-- Actions -->
+      <div class="btn-row" style="margin-top:16px">
+        <button class="btn btn-ghost btn-sm" onclick="openStripePortal()">Manage payment method →</button>
+        <button class="btn btn-ghost btn-sm" id="cancel-sub-btn" onclick="cancelSubscription()" style="color:var(--warn);border-color:var(--warn);display:none">Cancel subscription</button>
+      </div>
+      <div class="msg" id="billing-msg"></div>
+    </div>
+
+    <!-- ROW 2: Password + Sessions -->
+    <div class="settings-grid" style="margin-bottom:20px">
+
+      <!-- Password -->
+      <div class="section-card">
+        <div>
+          <div class="section-title"><span class="icon">🔒</span> Password</div>
+          <div class="section-subtitle">Use a strong password of at least 8 characters.</div>
+        </div>
+        <div class="fg"><label>Current password</label><input id="pw-current" type="password" placeholder="••••••••"></div>
+        <div class="fg"><label>New password</label><input id="pw-new" type="password" placeholder="At least 8 characters"></div>
+        <div class="fg"><label>Confirm new password</label><input id="pw-confirm" type="password" placeholder="Repeat new password"></div>
+        <div class="msg" id="pw-msg"></div>
+        <div class="btn-row">
+          <button class="btn btn-primary btn-sm" id="pw-btn" onclick="changePassword()">Update password</button>
+        </div>
+      </div>
+
+      <!-- Sessions -->
+      <div class="section-card">
+        <div>
+          <div class="section-title"><span class="icon">🔑</span> Active Sessions</div>
+          <div class="section-subtitle">All devices currently signed into your account.</div>
+        </div>
+        <div id="sessions-list" style="font-size:12px;color:var(--ash)">Loading…</div>
+        <div class="btn-row">
+          <button class="btn btn-ghost btn-sm" onclick="revokeOtherSessions()">Sign out all other devices</button>
+        </div>
+        <div class="msg" id="session-msg"></div>
+      </div>
+
+    </div>
+
+    <!-- ROW 3: Stats + Danger Zone -->
+    <div class="settings-grid" style="margin-bottom:40px">
+
+      <!-- Account stats -->
+      <div class="section-card">
+        <div>
+          <div class="section-title"><span class="icon">📊</span> Account Statistics</div>
+          <div class="section-subtitle">Your SlabStudio activity at a glance.</div>
+        </div>
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px">
+          <div style="background:var(--chalk);border-radius:5px;padding:14px">
+            <div style="font-size:22px;font-weight:500;color:var(--charcoal)" id="stat-designs-count">—</div>
+            <div style="font-size:11px;color:var(--ash);margin-top:3px">Saved designs</div>
+          </div>
+          <div style="background:var(--chalk);border-radius:5px;padding:14px">
+            <div style="font-size:22px;font-weight:500;color:var(--charcoal)" id="stat-templates-count">—</div>
+            <div style="font-size:11px;color:var(--ash);margin-top:3px">Templates generated</div>
+          </div>
+          <div style="background:var(--chalk);border-radius:5px;padding:14px">
+            <div style="font-size:22px;font-weight:500;color:var(--charcoal)" id="stat-library-count">—</div>
+            <div style="font-size:11px;color:var(--ash);margin-top:3px">Library shapes</div>
+          </div>
+          <div style="background:var(--chalk);border-radius:5px;padding:14px">
+            <div style="font-size:22px;font-weight:500;color:var(--charcoal)" id="stat-member-since">—</div>
+            <div style="font-size:11px;color:var(--ash);margin-top:3px">Member since</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Danger zone -->
+      <div class="section-card danger">
+        <div>
+          <div class="section-title" style="color:#b84040"><span class="icon">⚠</span> Danger Zone</div>
+          <div class="section-subtitle">These actions are permanent and cannot be undone.</div>
+        </div>
+        <p class="danger-text">
+          Deleting your account will permanently remove all your designs, templates, and library shapes.
+          Your SVG files will be deleted from our servers. This cannot be reversed.
+        </p>
+        <div class="fg"><label>Confirm with your password</label><input id="delete-pw" type="password" placeholder="Enter your password to confirm"></div>
+        <div class="msg" id="delete-msg"></div>
+        <div class="btn-row">
+          <button class="btn btn-danger btn-sm" id="delete-btn" onclick="deleteAccount()">Delete my account</button>
+        </div>
+      </div>
+
+    </div>
+
+  </main>
+</div>
+
+<script>
+// ── API + AUTH ────────────────────────────────────────────────
+const API_BASE = window.SS_API_BASE || 'https://web-production-c0039.up.railway.app';
+const Auth = {
+  get accessToken()  { return localStorage.getItem('ss_access'); },
+  get refreshToken() { return localStorage.getItem('ss_refresh'); },
+  get user()         { try { return JSON.parse(localStorage.getItem('ss_user')); } catch { return null; } },
+  clear()            { ['ss_access','ss_refresh','ss_user'].forEach(k => localStorage.removeItem(k)); },
+};
+
+async function apiFetch(path, opts = {}) {
+  // ── Try with current access token ───────────────────────────
+  const makeReq = token => fetch((typeof API_BASE !== 'undefined' ? API_BASE : '') + path, {
+    ...opts,
+    headers: {
+      'Content-Type': 'application/json',
+      ...(token ? { Authorization: `Bearer ${token}` } : {}),
+      ...(opts.headers || {}),
+    },
+    body: opts.body ? JSON.stringify(opts.body) : undefined,
+  });
+
+  let res = await makeReq(Auth.accessToken);
+
+  // ── On 401, try to silently refresh once ────────────────────
+  if (res.status === 401) {
+    const rt = Auth.refreshToken;
+    if (rt) {
+      try {
+        const rfRes = await fetch((typeof API_BASE !== 'undefined' ? API_BASE : '') + '/api/auth/refresh', {
+          method : 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body   : JSON.stringify({ refreshToken: rt }),
+        });
+        if (rfRes.ok) {
+          const rfData = await rfRes.json();
+          localStorage.setItem('ss_access',  rfData.accessToken);
+          localStorage.setItem('ss_refresh', rfData.refreshToken);
+          // Retry original request with new token
+          res = await makeReq(rfData.accessToken);
+        } else {
+          // Refresh token itself expired — force re-login
+          Auth.clear();
+          window.location.href = '/slabstudio_auth';
+          return;
+        }
+      } catch {
+        Auth.clear();
+        window.location.href = '/slabstudio_auth';
+        return;
+      }
+    } else {
+      Auth.clear();
+      window.location.href = '/slabstudio_auth';
+      return;
+    }
+  }
+
+  const data = await res.json();
+  if (!res.ok) throw new Error(data.error || `Error ${res.status}`);
+  return data;
+}
+
+function doLogout() {
+  const rt = Auth.refreshToken;
+  if (rt) fetch(API_BASE + '/api/auth/logout', {
+    method: 'POST', headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ refreshToken: rt })
+  }).catch(() => {});
+  Auth.clear();
+  window.location.href = 'https://slabstudio.diabloatelier.com/slabstudio_landing';
+}
+
+// ── UI HELPERS ────────────────────────────────────────────────
+function showMsg(id, msg, type = 'ok') {
+  const el = document.getElementById(id);
+  if (!el) return;
+  el.textContent = msg;
+  el.className = `msg ${type} show`;
+  setTimeout(() => el.classList.remove('show'), 4000);
+}
+function setLoading(id, loading, text) {
+  const btn = document.getElementById(id);
+  if (!btn) return;
+  btn.disabled = loading;
+  btn.textContent = loading ? 'Saving…' : text;
+}
+
+// ── LOAD ACCOUNT DATA ─────────────────────────────────────────
+async function loadAccount() {
+  if (!Auth.accessToken) { window.location.href = '/slabstudio_auth'; return; }
+
+  try {
+    const [acctData, usageData] = await Promise.all([
+      apiFetch('/api/account'),
+      apiFetch('/api/account/usage'),
+    ]);
+    if (!acctData || !usageData) return;
+
+    const { user, plan, usage } = acctData;
+
+    // Topbar
+    document.getElementById('user-name').textContent   = user.name;
+    document.getElementById('user-avatar').textContent = user.name.charAt(0).toUpperCase();
+
+    // Profile form
+    document.getElementById('prof-name').value  = user.name;
+    document.getElementById('prof-email').value = user.email;
+
+    // Plan section
+    const planLabels = { free: 'Free Plan', trial: 'Studio Trial', studio: 'Studio Plan' };
+    document.getElementById('plan-name-label').textContent = planLabels[plan.name] || plan.name;
+    document.getElementById('plan-chip').textContent   = plan.label;
+    document.getElementById('plan-chip').className     = `plan-chip ${plan.name}`;
+
+    if (plan.trialActive) {
+      document.getElementById('plan-subtitle').textContent = `Your trial has ${plan.trialDaysLeft} days remaining.`;
+      document.getElementById('plan-detail').textContent   = `Expires ${new Date(plan.trialEndsAt).toLocaleDateString()}`;
+    } else if (plan.name === 'free') {
+      document.getElementById('plan-subtitle').textContent = 'Upgrade to Studio for unlimited templates.';
+      document.getElementById('plan-detail').textContent   = '5 templates per month';
+    } else {
+      document.getElementById('plan-subtitle').textContent = 'You have full Studio access.';
+      document.getElementById('plan-detail').textContent   = 'Unlimited templates & library';
+    }
+
+    // Usage bar
+    const used = usageData.limits.templatesUsed;
+    const max  = usageData.limits.templatesPerMonth;
+    const unlimited = !max || max >= 99999;
+    const pct  = unlimited ? 8 : Math.min(100, Math.round(used / max * 100));
+    setTimeout(() => { document.getElementById('acct-usage-fill').style.width = pct + '%'; }, 300);
+    document.getElementById('acct-usage-label').textContent = unlimited ? `${used} (unlimited)` : `${used} / ${max}`;
+
+    // Plan actions
+    const actionsEl = document.getElementById('plan-actions');
+    if (plan.name !== 'studio') {
+      actionsEl.innerHTML = `<button class="btn btn-primary btn-sm" onclick="window.location.href = '/slabstudio_payment?plan=studio&billing=annual'">Upgrade to Studio — $50/yr</button>`;
+    } else {
+      const periodEnd = user.currentPeriodEnd
+        ? ' · Renews ' + new Date(user.currentPeriodEnd).toLocaleDateString('en', { day:'numeric', month:'short', year:'numeric' })
+        : '';
+      const statusBadge = user.subscriptionStatus === 'past_due'
+        ? '<span style="color:#c0392b;font-size:12px;margin-left:8px">⚠ Payment past due</span>' : '';
+      actionsEl.innerHTML = `
+        <button class="btn btn-ghost btn-sm" onclick="openStripePortal()">Manage subscription →</button>
+        <span style="font-size:11px;color:var(--ash);margin-top:5px;display:block">
+          Studio plan${periodEnd}${statusBadge}
+        </span>`;
+    }
+
+    // Populate billing card if on paid plan
+    if (plan.name === 'studio' || plan.name === 'pro') {
+      const billingCard = document.getElementById('billing-card');
+      if (billingCard) billingCard.style.display = 'block';
+      document.getElementById('billing-plan-name').textContent = 'Studio';
+      const renewsEl = document.getElementById('billing-renews');
+      if (renewsEl && user.currentPeriodEnd) {
+        renewsEl.textContent = new Date(user.currentPeriodEnd)
+          .toLocaleDateString('en', { day:'numeric', month:'short', year:'numeric' });
+      } else if (renewsEl) {
+        renewsEl.textContent = '—';
+      }
+      const statusEl = document.getElementById('billing-status');
+      const sub_status = user.subscriptionStatus || 'active';
+      if (statusEl) {
+        statusEl.textContent = sub_status === 'active' ? 'Active' : sub_status;
+        statusEl.style.color = sub_status === 'past_due' ? '#c04040' : 'var(--moss)';
+      }
+      const cancelBtn = document.getElementById('cancel-sub-btn');
+      if (cancelBtn && sub_status === 'active') cancelBtn.style.display = 'inline-flex';
+      // Load invoices
+      loadInvoices();
+    }
+
+    // Stats
+    document.getElementById('stat-designs-count').textContent  = usageData.counts.designs;
+    document.getElementById('stat-templates-count').textContent = usageData.counts.templates;
+    document.getElementById('stat-library-count').textContent  = usageData.counts.library;
+    document.getElementById('stat-member-since').textContent   =
+      new Date(user.createdAt).toLocaleDateString('en', { month:'short', year:'numeric' });
+
+    // Sessions
+    loadSessions();
+
+  } catch(e) {
+    console.error('Account load error:', e);
+  }
+}
+
+// ── PROFILE SAVE ──────────────────────────────────────────────
+async function saveProfile() {
+  const name  = document.getElementById('prof-name').value.trim();
+  const email = document.getElementById('prof-email').value.trim();
+  if (!name || !email) { showMsg('prof-msg', 'Name and email are required.', 'err'); return; }
+  setLoading('prof-btn', true, 'Save changes');
+  try {
+    const data = await apiFetch('/api/account', { method: 'PUT', body: { name, email } });
+    if (!data) return;
+    // Update cached user
+    localStorage.setItem('ss_user', JSON.stringify(data.user));
+    document.getElementById('user-name').textContent   = data.user.name;
+    document.getElementById('user-avatar').textContent = data.user.name.charAt(0).toUpperCase();
+    showMsg('prof-msg', '✓ Profile updated.', 'ok');
+  } catch(e) {
+    showMsg('prof-msg', e.message, 'err');
+  }
+  setLoading('prof-btn', false, 'Save changes');
+}
+
+// ── PASSWORD CHANGE ───────────────────────────────────────────
+async function changePassword() {
+  const cur     = document.getElementById('pw-current').value;
+  const next    = document.getElementById('pw-new').value;
+  const confirm = document.getElementById('pw-confirm').value;
+  if (!cur || !next)         { showMsg('pw-msg', 'All fields are required.', 'err'); return; }
+  if (next.length < 8)       { showMsg('pw-msg', 'New password must be at least 8 characters.', 'err'); return; }
+  if (next !== confirm)      { showMsg('pw-msg', 'Passwords do not match.', 'err'); return; }
+  setLoading('pw-btn', true, 'Update password');
+  try {
+    await apiFetch('/api/account/password', { method: 'PUT', body: { currentPassword: cur, newPassword: next } });
+    showMsg('pw-msg', '✓ Password updated. You may need to sign in again on other devices.', 'ok');
+    document.getElementById('pw-current').value = '';
+    document.getElementById('pw-new').value     = '';
+    document.getElementById('pw-confirm').value = '';
+  } catch(e) {
+    showMsg('pw-msg', e.message, 'err');
+  }
+  setLoading('pw-btn', false, 'Update password');
+}
+
+// ── SESSIONS ─────────────────────────────────────────────────
+async function loadSessions() {
+  try {
+    const data = await apiFetch('/api/account/sessions');
+    if (!data) return;
+    const list = document.getElementById('sessions-list');
+    if (!data.sessions.length) { list.textContent = 'No active sessions found.'; return; }
+    list.innerHTML = data.sessions.map((s, i) => `
+      <div class="session-item">
+        <span ${i === 0 ? 'class="session-now"' : ''}>
+          ${i === 0 ? '● This device' : '○ Other device'}
+        </span>
+        <span>${new Date(s.created_at).toLocaleDateString()}</span>
+      </div>`).join('');
+  } catch(e) { /* non-fatal */ }
+}
+
+async function revokeOtherSessions() {
+  try {
+    const rt = Auth.refreshToken;
+    await apiFetch('/api/account/sessions', { method: 'DELETE', body: { keepToken: rt } });
+    showMsg('session-msg', '✓ All other sessions signed out.', 'ok');
+    loadSessions();
+  } catch(e) {
+    showMsg('session-msg', e.message, 'err');
+  }
+}
+
+// ── STRIPE PORTAL ────────────────────────────────────────────
+async function openStripePortal() {
+  try {
+    const data = await apiFetch('/api/stripe/portal', { method: 'POST' });
+    if (data?.url) window.location.href = data.url;
+    else alert('No portal URL returned. Contact support.');
+  } catch(e) {
+    showMsg('billing-msg', 'Could not open billing portal: ' + e.message, 'err');
+  }
+}
+
+async function loadInvoices() {
+  const el = document.getElementById('invoices-list');
+  if (!el) return;
+  try {
+    const data = await apiFetch('/api/stripe/invoices');
+    const invoices = data.invoices || data || [];
+    if (!invoices.length) { el.innerHTML = '<span>No invoices yet.</span>'; return; }
+    el.innerHTML = invoices.map(inv => {
+      const date   = new Date(inv.created * 1000).toLocaleDateString('en', { day:'numeric', month:'short', year:'numeric' });
+      const amount = (inv.amount_paid / 100).toFixed(2);
+      const curr   = (inv.currency || 'usd').toUpperCase();
+      const color  = inv.status === 'paid' ? 'var(--moss)' : 'var(--warn)';
+      const pdf    = inv.invoice_pdf;
+      return `<div style="display:flex;justify-content:space-between;align-items:center;padding:9px 0;border-bottom:1px solid var(--plaster)">
+        <div>
+          <span style="color:var(--charcoal)">${date}</span>
+          <span style="color:var(--ash);margin-left:12px;font-family:'DM Mono',monospace;font-size:11px">${curr} ${amount}</span>
+        </div>
+        <div style="display:flex;align-items:center;gap:12px">
+          <span style="font-size:11px;color:${color};font-family:'DM Mono',monospace">${inv.status==='paid'?'Paid':inv.status}</span>
+          ${pdf ? `<a href="${pdf}" target="_blank" style="font-size:11px;color:var(--tc)">PDF ↗</a>` : ''}
+        </div>
+      </div>`;
+    }).join('');
+  } catch(e) {
+    el.innerHTML = '<span>Could not load invoices. <button onclick="openStripePortal()" style="color:var(--tc);background:none;border:none;cursor:pointer">Open billing portal →</button></span>';
+  }
+}
+
+async function cancelSubscription() {
+  if (!confirm('Cancel your Studio subscription? You will keep access until the end of your billing period.')) return;
+  const btn = document.getElementById('cancel-sub-btn');
+  if (btn) btn.disabled = true;
+  try {
+    await apiFetch('/api/stripe/cancel', { method: 'POST' });
+    showMsg('billing-msg', 'Subscription cancelled. Access continues until end of billing period.', 'ok');
+    if (btn) btn.style.display = 'none';
+  } catch(e) {
+    showMsg('billing-msg', 'Redirecting to billing portal…', 'inf');
+    setTimeout(openStripePortal, 1200);
+  }
+}
+
+// ── DELETE ACCOUNT ────────────────────────────────────────────
+async function deleteAccount() {
+  const pw = document.getElementById('delete-pw').value;
+  if (!pw) { showMsg('delete-msg', 'Please enter your password to confirm.', 'err'); return; }
+  if (!confirm('This will permanently delete your account and all data.\n\nThis cannot be undone. Are you sure?')) return;
+  const btn = document.getElementById('delete-btn');
+  btn.disabled = true; btn.textContent = 'Deleting…';
+  try {
+    await apiFetch('/api/account', { method: 'DELETE', body: { password: pw } });
+    Auth.clear();
+    alert('Your account has been deleted. Goodbye.');
+    window.location.href = 'https://slabstudio.diabloatelier.com/slabstudio_landing';
+  } catch(e) {
+    showMsg('delete-msg', e.message, 'err');
+    btn.disabled = false; btn.textContent = 'Delete my account';
+  }
+}
+
+// ── INIT ─────────────────────────────────────────────────────
+loadAccount();
+</script>
+</body>
+</html>

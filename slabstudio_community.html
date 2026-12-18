@@ -1,0 +1,583 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Community Gallery — SlabStudio</title>
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200%20120%20120%22%3E%3Crect%20width%3D%22120%22%20height%3D%22120%22%20rx%3D%2220%22%20fill%3D%22%23C4522A%22/%3E%3Cpath%20d%3D%22M48%2022L72%2022L76%2034L44%2034Z%22%20fill%3D%22white%22/%3E%3Cpath%20d%3D%22M44%2034C38%2044%2026%2054%2024%2070C22%2086%2034%2098%2060%2098C86%2098%2098%2086%2096%2070C94%2054%2082%2044%2076%2034Z%22%20fill%3D%22white%22/%3E%3Crect%20x%3D%2244%22%20y%3D%2220%22%20width%3D%2232%22%20height%3D%226%22%20rx%3D%223%22%20fill%3D%22white%22/%3E%3C/svg%3E">
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,600;1,400&family=Jost:wght@300;400;500&family=DM+Mono:wght@300;400&display=swap" rel="stylesheet">
+<style>
+:root{--tc:#C4522A;--tc-light:#d4784f;--kiln:#241510;--soil:#3d2510;--cream:#faf4ec;
+  --bark:#6b4c35;--stone:#a08878;--slip:#f5ede0;--sand:#e8d5b7;--linen:#ede5d8;--moss:#6a7d5e;}
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth}
+body{font-family:'Jost',sans-serif;font-weight:300;background:var(--cream);color:var(--soil)}
+a{color:var(--tc);text-decoration:none}
+
+/* NAV */
+nav{position:fixed;top:0;left:0;right:0;z-index:100;height:60px;display:flex;align-items:center;
+  padding:0 48px;background:rgba(255,255,255,.96);backdrop-filter:blur(8px);
+  border-bottom:1px solid rgba(0,0,0,.06);justify-content:space-between;gap:16px}
+.nav-left{display:flex;align-items:center;gap:24px}
+.nav-logo{display:flex;align-items:center;gap:10px;text-decoration:none;color:var(--kiln)}
+.logo-pot{width:32px;height:32px;border-radius:8px;overflow:hidden;flex-shrink:0}
+.nav-brand{font-family:'Cormorant Garamond',serif;font-size:19px}
+.nav-tag{font-family:'DM Mono',monospace;font-size:10px;letter-spacing:.1em;text-transform:uppercase;
+  color:var(--stone);background:var(--slip);padding:3px 8px;border-radius:3px}
+.nav-right{display:flex;gap:8px;align-items:center}
+.btn-sm{font-size:12px;padding:7px 14px;border-radius:4px;font-weight:400;cursor:pointer;
+  transition:all .2s;border:1.5px solid var(--sand);color:var(--bark);background:none}
+.btn-sm:hover{border-color:var(--tc);color:var(--tc);text-decoration:none}
+.btn-sm.primary{background:var(--tc);color:white;border-color:var(--tc)}
+.btn-sm.primary:hover{background:var(--tc-light)}
+
+/* PAGE */
+.page-wrap{max-width:1100px;margin:0 auto;padding:80px 24px 60px}
+
+/* HEADER */
+.community-header{display:flex;justify-content:space-between;align-items:flex-end;
+  padding:32px 0 28px;flex-wrap:wrap;gap:16px}
+.header-left h1{font-family:'Cormorant Garamond',serif;font-size:40px;font-weight:400;
+  color:var(--kiln);line-height:1.1;margin-bottom:8px}
+.header-left p{font-size:14px;color:var(--stone);max-width:440px;line-height:1.5}
+.header-right{display:flex;gap:10px;flex-shrink:0}
+
+/* FILTERS */
+.filter-bar{display:flex;gap:8px;margin-bottom:28px;flex-wrap:wrap;align-items:center}
+.filter-label{font-family:'DM Mono',monospace;font-size:10px;letter-spacing:.1em;
+  text-transform:uppercase;color:var(--stone);margin-right:4px}
+.filter-btn{font-family:'DM Mono',monospace;font-size:11px;padding:5px 12px;border-radius:99px;
+  border:1.5px solid var(--sand);color:var(--stone);background:none;cursor:pointer;transition:all .15s}
+.filter-btn:hover,.filter-btn.active{border-color:var(--tc);color:var(--tc);background:rgba(196,82,42,.06)}
+.sort-select{font-family:'DM Mono',monospace;font-size:11px;padding:5px 10px;border:1.5px solid var(--sand);
+  border-radius:4px;color:var(--stone);background:var(--cream);cursor:pointer;margin-left:auto}
+
+/* GALLERY GRID */
+.gallery-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:18px}
+.vessel-card{background:white;border:1px solid var(--linen);border-radius:12px;overflow:hidden;
+  transition:transform .2s,box-shadow .2s;cursor:pointer}
+.vessel-card:hover{transform:translateY(-3px);box-shadow:0 8px 32px rgba(0,0,0,.09)}
+.card-thumb{position:relative;background:var(--slip);height:200px;
+  display:flex;align-items:center;justify-content:center}
+.card-thumb canvas{display:block}
+.card-badge{position:absolute;top:10px;left:10px;font-family:'DM Mono',monospace;font-size:9px;
+  letter-spacing:.08em;text-transform:uppercase;padding:3px 8px;border-radius:99px;
+  background:rgba(255,255,255,.9);color:var(--bark)}
+.card-love{position:absolute;top:10px;right:10px;background:rgba(255,255,255,.9);
+  border:none;border-radius:50%;width:32px;height:32px;cursor:pointer;display:flex;
+  align-items:center;justify-content:center;font-size:14px;transition:background .15s}
+.card-love:hover{background:white}
+.card-love.loved{color:#e45c5c}
+.card-body{padding:14px 16px}
+.card-name{font-family:'Cormorant Garamond',serif;font-size:18px;color:var(--kiln);
+  margin-bottom:3px;line-height:1.2}
+.card-by{font-size:11px;font-family:'DM Mono',monospace;color:var(--stone);margin-bottom:8px}
+.card-meta{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:10px}
+.card-tag{font-size:10px;font-family:'DM Mono',monospace;padding:2px 7px;border-radius:3px;
+  background:var(--slip);color:var(--bark)}
+.card-actions{display:flex;gap:8px}
+.card-btn{flex:1;font-size:11px;font-family:'DM Mono',monospace;padding:7px 10px;border-radius:4px;
+  border:1px solid var(--linen);color:var(--bark);background:none;cursor:pointer;
+  text-align:center;transition:all .15s;letter-spacing:.04em}
+.card-btn:hover{border-color:var(--tc);color:var(--tc)}
+.card-btn.primary{background:var(--tc);color:white;border-color:var(--tc)}
+.card-btn.primary:hover{background:var(--tc-light)}
+
+/* SHARE MODAL */
+.modal-overlay{position:fixed;inset:0;background:rgba(0,0,0,.5);z-index:200;
+  display:none;align-items:center;justify-content:center;padding:20px}
+.modal-overlay.open{display:flex}
+.modal{background:white;border-radius:14px;padding:28px;max-width:480px;width:100%;
+  max-height:90vh;overflow-y:auto}
+.modal h2{font-family:'Cormorant Garamond',serif;font-size:26px;color:var(--kiln);margin-bottom:6px}
+.modal-sub{font-size:13px;color:var(--stone);margin-bottom:20px}
+.field{margin-bottom:14px}
+.field label{display:block;font-family:'DM Mono',monospace;font-size:10px;letter-spacing:.1em;
+  text-transform:uppercase;color:var(--stone);margin-bottom:5px}
+.field input,.field select,.field textarea{width:100%;padding:9px 12px;border:1.5px solid var(--linen);
+  border-radius:5px;font-family:'Jost',sans-serif;font-size:14px;color:var(--kiln);
+  background:var(--cream);transition:border-color .15s}
+.field input:focus,.field select:focus,.field textarea:focus{outline:none;border-color:var(--tc)}
+.field textarea{resize:vertical;min-height:70px}
+.field-row{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.modal-actions{display:flex;gap:10px;margin-top:20px}
+.modal-btn{flex:1;padding:10px;border-radius:5px;font-size:13px;font-family:'Jost',sans-serif;
+  cursor:pointer;transition:all .2s;border:1.5px solid var(--linen)}
+.modal-btn.primary{background:var(--tc);color:white;border-color:var(--tc)}
+.modal-btn.primary:hover{background:var(--tc-light)}
+.modal-btn.ghost{color:var(--bark);background:none}
+.modal-btn.ghost:hover{border-color:var(--tc);color:var(--tc)}
+.modal-preview{background:var(--slip);border-radius:8px;padding:16px;text-align:center;
+  margin-bottom:16px}
+.modal-msg{padding:10px;border-radius:5px;font-size:13px;text-align:center;margin-top:10px;display:none}
+.modal-msg.ok{background:#eaf5ea;color:#3a7a3a}
+.modal-msg.err{background:#fdeaea;color:#7a3a3a}
+
+/* EMPTY / LOADING */
+.state-box{text-align:center;padding:64px 20px;color:var(--stone)}
+.state-box h3{font-family:'Cormorant Garamond',serif;font-size:26px;color:var(--kiln);margin-bottom:8px}
+.state-box p{font-size:14px;line-height:1.6;margin-bottom:20px}
+
+/* VESSEL DETAIL MODAL */
+.detail-modal{max-width:600px}
+.detail-thumb{background:var(--slip);border-radius:8px;height:220px;
+  display:flex;align-items:center;justify-content:center;margin-bottom:16px}
+.detail-title{font-family:'Cormorant Garamond',serif;font-size:28px;color:var(--kiln);margin-bottom:6px}
+.detail-by{font-family:'DM Mono',monospace;font-size:11px;color:var(--stone);margin-bottom:14px}
+.detail-specs{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:14px}
+.spec{background:var(--slip);border-radius:6px;padding:10px 14px}
+.spec-label{font-family:'DM Mono',monospace;font-size:9px;letter-spacing:.1em;
+  text-transform:uppercase;color:var(--stone);margin-bottom:3px}
+.spec-val{font-size:15px;color:var(--kiln)}
+.detail-note{font-size:13.5px;color:var(--bark);line-height:1.6;margin-bottom:16px}
+
+/* FOOTER */
+footer{background:#1a0e08;color:rgba(255,255,255,.4);text-align:center;padding:20px;
+  font-size:11px;font-family:'DM Mono',monospace;letter-spacing:.04em;margin-top:48px}
+footer a{color:rgba(255,255,255,.5)}
+
+@media(max-width:768px){
+  nav{padding:0 16px}
+  .page-wrap{padding:72px 16px 48px}
+  .gallery-grid{grid-template-columns:repeat(2,1fr);gap:12px}
+  .community-header{flex-direction:column;align-items:flex-start}
+  .field-row{grid-template-columns:1fr}
+}
+@media(max-width:480px){
+  .gallery-grid{grid-template-columns:1fr}
+}
+</style>
+</head>
+<body>
+
+<nav>
+  <div class="nav-left">
+    <a href="https://slabstudio.diabloatelier.com/slabstudio_landing" class="nav-logo">
+      <div class="logo-pot">
+        <svg width="100%" height="100%" viewBox="0 0 120 120" fill="none">
+          <rect width="120" height="120" rx="20" fill="#C4522A"/>
+          <path d="M48 22L72 22L76 34L44 34Z" fill="white" opacity=".95"/>
+          <path d="M44 34C38 44 26 54 24 70C22 86 34 98 60 98C86 98 98 86 96 70C94 54 82 44 76 34Z" fill="white" opacity=".95"/>
+          <rect x="44" y="20" width="32" height="6" rx="3" fill="white"/>
+        </svg>
+      </div>
+      <span class="nav-brand">SlabStudio</span>
+    </a>
+    <span class="nav-tag">Community</span>
+  </div>
+  <div class="nav-right">
+    <a href="https://www.tiktok.com/@Slab_Studio" target="_blank" rel="noopener"
+       class="btn-sm" style="display:flex;align-items:center;gap:6px">
+      <svg width="13" height="13" viewBox="0 0 24 24" fill="currentColor"><path d="M19.59 6.69a4.83 4.83 0 01-3.77-4.25V2h-3.45v13.67a2.89 2.89 0 01-2.88 2.5 2.89 2.89 0 01-2.89-2.89 2.89 2.89 0 012.89-2.89c.28 0 .54.04.79.1V9.01a6.33 6.33 0 00-.79-.05 6.34 6.34 0 00-6.34 6.34 6.34 6.34 0 006.34 6.34 6.34 6.34 0 006.33-6.34V8.69a8.27 8.27 0 004.83 1.56V6.78a4.85 4.85 0 01-1.06-.09z"/></svg>
+      @Slab_Studio
+    </a>
+    <a href="https://slabstudio.diabloatelier.com/slabstudio_support" class="btn-sm">Support</a>
+    <button class="btn-sm primary" onclick="openShareModal()">+ Share a vessel</button>
+  </div>
+</nav>
+
+<div class="page-wrap">
+  <div class="community-header">
+    <div class="header-left">
+      <h1>Community Gallery</h1>
+      <p>Vessels designed by potters using SlabStudio. Click any design to view specs and load it directly into the tool.</p>
+    </div>
+    <div class="header-right">
+      <button class="btn-sm primary" onclick="openShareModal()">+ Share your vessel</button>
+    </div>
+  </div>
+
+  <div class="filter-bar">
+    <span class="filter-label">Filter</span>
+    <button class="filter-btn active" onclick="setFilter('all',this)">All</button>
+    <button class="filter-btn" onclick="setFilter('round',this)">Round</button>
+    <button class="filter-btn" onclick="setFilter('faceted',this)">Faceted</button>
+    <button class="filter-btn" onclick="setFilter('vase',this)">Vase</button>
+    <button class="filter-btn" onclick="setFilter('bowl',this)">Bowl</button>
+    <button class="filter-btn" onclick="setFilter('bottle',this)">Bottle</button>
+    <button class="filter-btn" onclick="setFilter('mug',this)">Mug</button>
+    <select class="sort-select" onchange="setSortAndReload(this.value)">
+      <option value="recent">Most recent</option>
+      <option value="loved">Most loved</option>
+    </select>
+  </div>
+
+  <div id="gallery" class="gallery-grid"></div>
+  <div id="gallery-state" class="state-box" style="display:none">
+    <h3>No vessels here yet</h3>
+    <p>Be the first to share a vessel design with the community.</p>
+    <button class="btn-sm primary" onclick="openShareModal()">Share a vessel</button>
+  </div>
+  <div id="gallery-loading" class="state-box">
+    <p>Loading community vessels…</p>
+  </div>
+  <div id="load-more-wrap" style="text-align:center;padding:32px 0;display:none">
+    <button class="btn-sm" onclick="loadMore()">Load more</button>
+  </div>
+</div>
+
+<!-- SHARE MODAL -->
+<div class="modal-overlay" id="shareModal">
+  <div class="modal">
+    <h2>Share your vessel</h2>
+    <p class="modal-sub">Your design will appear in the community gallery. Others can load it into their tool and use it as a starting point.</p>
+    <div class="modal-preview">
+      <canvas id="shareThumb" width="160" height="160" style="margin:0 auto;display:block;border-radius:6px;background:var(--slip)"></canvas>
+      <p id="shareThumbNote" style="font-size:11px;font-family:'DM Mono',monospace;color:var(--stone);margin-top:8px">
+        Sign in to share — your saved designs will appear here
+      </p>
+    </div>
+    <div class="field">
+      <label>Design to share</label>
+      <select id="shareDesignSelect">
+        <option value="">— Select a saved design —</option>
+      </select>
+    </div>
+    <div class="field">
+      <label>Title</label>
+      <input type="text" id="shareTitle" placeholder="e.g. Tall bottle with narrow neck">
+    </div>
+    <div class="field">
+      <label>Note (optional)</label>
+      <textarea id="shareNote" placeholder="Clay body, firing temperature, any tips for building this form…"></textarea>
+    </div>
+    <div class="field-row">
+      <div class="field">
+        <label>Category</label>
+        <select id="shareCategory">
+          <option value="vase">Vase</option>
+          <option value="bowl">Bowl</option>
+          <option value="bottle">Bottle</option>
+          <option value="mug">Mug</option>
+          <option value="jar">Jar</option>
+          <option value="other">Other</option>
+        </select>
+      </div>
+      <div class="field">
+        <label>Visibility</label>
+        <select id="shareVisibility">
+          <option value="public">Public — visible to everyone</option>
+          <option value="private">Private — only me</option>
+        </select>
+      </div>
+    </div>
+    <div class="modal-actions">
+      <button class="modal-btn ghost" onclick="closeShareModal()">Cancel</button>
+      <button class="modal-btn primary" onclick="submitShare()">Share vessel</button>
+    </div>
+    <div class="modal-msg" id="shareMsg"></div>
+  </div>
+</div>
+
+<!-- VESSEL DETAIL MODAL -->
+<div class="modal-overlay" id="detailModal">
+  <div class="modal detail-modal">
+    <div class="detail-thumb">
+      <canvas id="detailCanvas" width="200" height="200" style="border-radius:6px;background:var(--slip)"></canvas>
+    </div>
+    <h2 class="detail-title" id="detailTitle">—</h2>
+    <div class="detail-by" id="detailBy">by —</div>
+    <div class="detail-specs" id="detailSpecs"></div>
+    <div class="detail-note" id="detailNote"></div>
+    <div class="modal-actions">
+      <button class="modal-btn ghost" onclick="closeDetailModal()">Close</button>
+      <button class="modal-btn primary" id="detailLoadBtn" onclick="loadVesselInTool()">Load in tool →</button>
+    </div>
+  </div>
+</div>
+
+<footer>
+  © 2026 Diablo Atelier SRL · SlabStudio ·
+  <a href="https://slabstudio.diabloatelier.com/slabstudio_terms">Terms</a> ·
+  <a href="https://slabstudio.diabloatelier.com/slabstudio_privacy">Privacy</a> ·
+  <a href="mailto:hello@diabloatelier.com">hello@diabloatelier.com</a>
+</footer>
+
+<script>
+const API_BASE = 'https://web-production-c0039.up.railway.app';
+const TOOL_URL = 'https://slabstudio.diabloatelier.com/slabstudio_tool';
+
+// ── Auth ─────────────────────────────────────────────────────
+const Auth = {
+  get token()  { return localStorage.getItem('ss_access'); },
+  get user()   { try{return JSON.parse(localStorage.getItem('ss_user'));}catch{return null;} },
+  get isAuth() { return !!this.token; },
+};
+
+// ── State ────────────────────────────────────────────────────
+let _filter='all', _sort='recent', _page=0, _items=[], _active=null;
+const PER_PAGE = 24;
+
+// ── API ──────────────────────────────────────────────────────
+async function apiFetch(path, opts={}) {
+  const headers = {'Content-Type':'application/json'};
+  if (Auth.token) headers['Authorization'] = 'Bearer ' + Auth.token;
+  const r = await fetch(API_BASE + path, {...opts, headers:{...headers,...(opts.headers||{})}});
+  const d = await r.json();
+  if (!r.ok) throw new Error(d.error || 'Request failed');
+  return d;
+}
+
+// ── Load gallery ─────────────────────────────────────────────
+async function loadGallery(replace=true) {
+  if (replace) { _page=0; _items=[]; }
+  const loading = document.getElementById('gallery-loading');
+  const state   = document.getElementById('gallery-state');
+  const lmWrap  = document.getElementById('load-more-wrap');
+  if (replace) {
+    loading.style.display='block';
+    state.style.display='none';
+    document.getElementById('gallery').innerHTML='';
+  }
+  try {
+    const params = new URLSearchParams({
+      offset: _page * PER_PAGE,
+      limit:  PER_PAGE,
+      sort:   _sort,
+      filter: _filter,
+    });
+    const data = await apiFetch(`/api/community?${params}`);
+    const vessels = data.vessels || [];
+    const total   = data.total   || 0;
+    loading.style.display='none';
+    if (!vessels.length && replace) { state.style.display='block'; return; }
+    vessels.forEach(v => { _items.push(v); renderCard(v); });
+    lmWrap.style.display = (_page*PER_PAGE + vessels.length) < total ? 'block' : 'none';
+  } catch(e) {
+    loading.style.display='none';
+    // If API not ready yet, show seed data so the page isn't empty
+    if (replace) renderSeedData();
+  }
+}
+
+function loadMore() { _page++; loadGallery(false); }
+
+// ── Seed data (shown when API not available yet) ─────────────
+const SEED = [
+  { id:'seed1', title:'Classic Tall Vase',    user_name:'Diablo Atelier', category:'vase',   form:'round',    height_cm:28, width_cm:14, clay:'Stoneware', shrinkage:12, faces:0, loves:12, note:'Great starting point for beginner slab builders. Seams close cleanly at this height-to-width ratio.', profile:[[0.35,0],[0.65,0.1],[1,0.35],[1,0.65],[0.65,0.85],[0.45,1]] },
+  { id:'seed2', title:'Wide Low Bowl',         user_name:'Diablo Atelier', category:'bowl',   form:'round',    height_cm:10, width_cm:28, clay:'Stoneware', shrinkage:12, faces:0, loves:8,  note:'Shallow bowl — useful for fruit, keys, ceramics display.', profile:[[0.3,0],[0.85,0.3],[1,0.6],[0.9,0.9],[0.7,1]] },
+  { id:'seed3', title:'Hexagonal Planter',     user_name:'Diablo Atelier', category:'vase',   form:'faceted',  height_cm:20, width_cm:16, clay:'Earthenware', shrinkage:8, faces:6, loves:21, note:'6-sided planter. Flat panels are very easy to assemble, good first faceted project.', profile:[[0.5,0],[0.5,0.1],[0.65,0.5],[0.65,0.95],[0.5,1]] },
+  { id:'seed4', title:'Tall Bottle Form',      user_name:'Diablo Atelier', category:'bottle', form:'round',    height_cm:32, width_cm:12, clay:'Porcelain',  shrinkage:14, faces:0, loves:16, note:'Narrow neck requires careful assembly. Use a wooden dowel inside to support the form while joining.', profile:[[0.15,0],[0.45,0.05],[0.45,0.25],[0.95,0.55],[0.95,0.8],[0.45,1]] },
+  { id:'seed5', title:'Cylinder Mug',          user_name:'Diablo Atelier', category:'mug',    form:'round',    height_cm:12, width_cm:9,  clay:'Stoneware',  shrinkage:12, faces:0, loves:9,  note:'Clean cylinder. Add a pulled or extruded handle after assembly. Standard espresso-sized opening.', profile:[[0.5,0],[0.5,0.1],[0.52,0.5],[0.52,0.9],[0.5,1]] },
+  { id:'seed6', title:'8-Sided Tea Jar',       user_name:'Diablo Atelier', category:'jar',    form:'faceted',  height_cm:15, width_cm:14, clay:'Stoneware',  shrinkage:11, faces:8, loves:14, note:'Octagonal jar with a slightly swelling belly. Good for tea caddies or small storage.', profile:[[0.4,0],[0.7,0.1],[0.95,0.35],[0.95,0.7],[0.75,0.9],[0.5,1]] },
+];
+
+function renderSeedData() {
+  SEED.forEach(v => renderCard(v));
+  document.getElementById('load-more-wrap').style.display='none';
+}
+
+// ── Render a card ─────────────────────────────────────────────
+function renderCard(v) {
+  const profile = v.profile ? (typeof v.profile==='string' ? JSON.parse(v.profile) : v.profile) : [[0.4,0],[1,0.5],[0.4,1]];
+  const card = document.createElement('div');
+  card.className = 'vessel-card';
+  card.dataset.filter = (v.category||'other') + ' ' + (v.faces>0?'faceted':'round');
+  card.innerHTML = `
+    <div class="card-thumb">
+      <canvas width="200" height="200"></canvas>
+      <span class="card-badge">${v.faces>0 ? v.faces+'-sided' : 'round'}</span>
+      <button class="card-love ${v._loved?'loved':''}" onclick="event.stopPropagation();toggleLove(event,'${v.id}',this)"
+        title="${v._loved?'Unlike':'Love this'}">
+        ${v._loved?'♥':'♡'} <span class="love-count">${v.loves||0}</span>
+      </button>
+    </div>
+    <div class="card-body">
+      <div class="card-name">${v.title||'Untitled vessel'}</div>
+      <div class="card-by">by ${v.user_name||'Anonymous'}</div>
+      <div class="card-meta">
+        <span class="card-tag">${v.clay||'Stoneware'}</span>
+        <span class="card-tag">${v.height_cm}h × ${v.width_cm}w cm</span>
+        ${v.shrinkage ? `<span class="card-tag">${v.shrinkage}% shrink</span>` : ''}
+      </div>
+      <div class="card-actions">
+        <button class="card-btn" onclick="event.stopPropagation();openDetail('${v.id}')">Details</button>
+        <button class="card-btn primary" onclick="event.stopPropagation();loadVessel('${v.id}')">Load in tool</button>
+      </div>
+    </div>`;
+  requestAnimationFrame(() => drawThumb(card.querySelector('canvas'), profile, v.faces||0));
+  card.addEventListener('click', () => openDetail(v.id));
+  document.getElementById('gallery').appendChild(card);
+}
+
+// ── Draw vessel thumbnail ─────────────────────────────────────
+function drawThumb(canvas, profile, faces) {
+  const ctx = canvas.getContext('2d');
+  const W=canvas.width, H=canvas.height;
+  ctx.clearRect(0,0,W,H);
+  if (!profile||!profile.length) return;
+  const pad=24, dw=W-pad*2, dh=H-pad*2;
+  ctx.beginPath();
+  profile.forEach(([rx,ry],i) => {
+    const x=pad+rx*dw, y=pad+ry*dh;
+    i===0?ctx.moveTo(x,y):ctx.lineTo(x,y);
+  });
+  // Mirror
+  [...profile].reverse().forEach(([rx,ry]) => ctx.lineTo(pad+(1-rx)*dw, pad+ry*dh));
+  ctx.closePath();
+  ctx.fillStyle='rgba(196,82,42,.08)';
+  ctx.fill();
+  ctx.strokeStyle='#C4522A';
+  ctx.lineWidth=2;
+  ctx.stroke();
+  // Centre axis
+  ctx.setLineDash([4,3]);
+  ctx.strokeStyle='rgba(196,82,42,.25)';
+  ctx.lineWidth=1;
+  ctx.beginPath(); ctx.moveTo(pad+dw/2,pad); ctx.lineTo(pad+dw/2,pad+dh); ctx.stroke();
+  ctx.setLineDash([]);
+  // Faces label
+  if (faces>0) {
+    ctx.fillStyle='rgba(196,82,42,.7)';
+    ctx.font='9px DM Mono,monospace';
+    ctx.textAlign='center';
+    ctx.fillText(faces+' faces',W/2,H-8);
+  }
+}
+
+// ── Love ─────────────────────────────────────────────────────
+async function toggleLove(e, id, btn) {
+  if (!Auth.isAuth) { alert('Sign in to love a vessel.'); return; }
+  const loved = btn.classList.contains('loved');
+  const countEl = btn.querySelector('.love-count');
+  try {
+    await apiFetch(`/api/community/${id}/love`, { method: loved?'DELETE':'POST' });
+    btn.classList.toggle('loved', !loved);
+    btn.innerHTML = (!loved?'♥':'♡') + ' <span class="love-count">' + ((parseInt(countEl.textContent)||0) + (loved?-1:1)) + '</span>';
+  } catch(err) { console.warn('love failed', err); }
+}
+
+// ── Filter / sort ─────────────────────────────────────────────
+function setFilter(f, btn) {
+  _filter=f;
+  document.querySelectorAll('.filter-btn').forEach(b=>b.classList.remove('active'));
+  btn.classList.add('active');
+  // Client-side filter if we have seed data
+  document.querySelectorAll('.vessel-card').forEach(c=>{
+    const tags = c.dataset.filter||'';
+    c.style.display = (f==='all'||tags.includes(f)) ? 'block' : 'none';
+  });
+}
+function setSortAndReload(val) { _sort=val; loadGallery(); }
+
+// ── Detail modal ─────────────────────────────────────────────
+function openDetail(id) {
+  const v = [...SEED, ..._items].find(x=>x.id===id);
+  if (!v) return;
+  _active = v;
+  const profile = v.profile ? (typeof v.profile==='string'?JSON.parse(v.profile):v.profile) : [];
+  document.getElementById('detailTitle').textContent = v.title||'Untitled';
+  document.getElementById('detailBy').textContent    = 'by ' + (v.user_name||'Anonymous');
+  document.getElementById('detailNote').textContent  = v.note||'';
+  document.getElementById('detailSpecs').innerHTML   = `
+    <div class="spec"><div class="spec-label">Form</div><div class="spec-val">${v.faces>0?v.faces+'-sided faceted':'Round'}</div></div>
+    <div class="spec"><div class="spec-label">Dimensions</div><div class="spec-val">${v.height_cm}h × ${v.width_cm}w cm</div></div>
+    <div class="spec"><div class="spec-label">Clay</div><div class="spec-val">${v.clay||'Stoneware'}</div></div>
+    <div class="spec"><div class="spec-label">Shrinkage</div><div class="spec-val">${v.shrinkage||12}%</div></div>`;
+  const cv = document.getElementById('detailCanvas');
+  drawThumb(cv, profile, v.faces||0);
+  document.getElementById('detailModal').classList.add('open');
+}
+function closeDetailModal() {
+  document.getElementById('detailModal').classList.remove('open');
+  _active=null;
+}
+function loadVesselInTool() {
+  if (!_active) return;
+  if (!Auth.isAuth) {
+    window.location.href = 'https://slabstudio.diabloatelier.com/slabstudio_auth?redirect=' +
+      encodeURIComponent(window.location.href);
+    return;
+  }
+  const v = _active;
+  localStorage.setItem('ss_community_load', JSON.stringify({
+    name:       v.title,
+    profile:    v.profile,
+    height_cm:  v.height_cm,
+    width_cm:   v.width_cm,
+    clay:       v.clay,
+    shrinkage:  v.shrinkage,
+    faces:      v.faces,
+  }));
+  window.location.href = TOOL_URL;
+}
+function loadVessel(id) {
+  const v = [...SEED,..._items].find(x=>x.id===id);
+  if (v) { _active=v; loadVesselInTool(); }
+}
+
+// ── Share modal ──────────────────────────────────────────────
+function openShareModal() {
+  if (!Auth.isAuth) {
+    window.location.href = 'https://slabstudio.diabloatelier.com/slabstudio_auth?redirect=' +
+      encodeURIComponent(window.location.href);
+    return;
+  }
+  document.getElementById('shareModal').classList.add('open');
+  loadUserDesigns();
+}
+function closeShareModal() {
+  document.getElementById('shareModal').classList.remove('open');
+}
+async function loadUserDesigns() {
+  const sel = document.getElementById('shareDesignSelect');
+  try {
+    const data = await apiFetch('/api/designs?limit=50');
+    const designs = data.designs||[];
+    sel.innerHTML = '<option value="">— Select a saved design —</option>' +
+      designs.map(d=>`<option value="${d.id}">${d.name||'Untitled'} (${d.height_cm}×${d.width_cm}cm)</option>`).join('');
+    sel.onchange = () => previewShareDesign(sel.value, designs);
+  } catch(e) {
+    sel.innerHTML = '<option value="">Could not load designs — please try again</option>';
+  }
+}
+function previewShareDesign(id, designs) {
+  const d = designs.find(x=>x.id===id);
+  if (!d) return;
+  const profile = d.profile?(typeof d.profile==='string'?JSON.parse(d.profile):d.profile):[];
+  const cv = document.getElementById('shareThumb');
+  drawThumb(cv, profile, d.faces||0);
+  document.getElementById('shareTitle').value = d.name||'';
+  document.getElementById('shareThumbNote').textContent = (d.height_cm||'?')+'h × '+(d.width_cm||'?')+'w cm · '+(d.clay||'Stoneware');
+}
+async function submitShare() {
+  const id    = document.getElementById('shareDesignSelect').value;
+  const title = document.getElementById('shareTitle').value.trim();
+  const note  = document.getElementById('shareNote').value.trim();
+  const cat   = document.getElementById('shareCategory').value;
+  const vis   = document.getElementById('shareVisibility').value;
+  const msg   = document.getElementById('shareMsg');
+
+  if (!id)    { showMsg(msg,'Please select a design','err'); return; }
+  if (!title) { showMsg(msg,'Please add a title','err'); return; }
+
+  try {
+    await apiFetch('/api/community', {
+      method:'POST',
+      body: JSON.stringify({ design_id:id, title, note, category:cat, visibility:vis }),
+    });
+    showMsg(msg,'Shared! Your vessel will appear in the gallery shortly.','ok');
+    setTimeout(closeShareModal, 2000);
+    loadGallery();
+  } catch(e) {
+    showMsg(msg, e.message||'Could not share — please try again', 'err');
+  }
+}
+function showMsg(el, text, type) {
+  el.textContent=text; el.className='modal-msg '+type; el.style.display='block';
+}
+
+// ── Close on overlay click ───────────────────────────────────
+['shareModal','detailModal'].forEach(id=>{
+  document.getElementById(id).addEventListener('click',function(e){
+    if(e.target===this){this.classList.remove('open');}
+  });
+});
+
+// ── Init ─────────────────────────────────────────────────────
+window.addEventListener('DOMContentLoaded', () => {
+  loadGallery();
+});
+</script>
+</body>
+</html>

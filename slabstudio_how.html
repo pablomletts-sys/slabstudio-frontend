@@ -1,0 +1,666 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>SlabStudio — How It Works</title>
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200%20120%20120%22%3E%0A%20%20%3Crect%20width%3D%22120%22%20height%3D%22120%22%20rx%3D%2222%22%20fill%3D%22%23EF9F27%22/%3E%0A%20%20%3Ccircle%20cx%3D%2260%22%20cy%3D%2262%22%20r%3D%2246%22%20fill%3D%22%23D85A30%22%20opacity%3D%22.18%22/%3E%0A%20%20%3Cline%20x1%3D%2214%22%20y1%3D%2248%22%20x2%3D%22106%22%20y2%3D%2248%22%20stroke%3D%22white%22%20stroke-width%3D%226%22%20stroke-linecap%3D%22round%22%20opacity%3D%22.75%22/%3E%0A%20%20%3Cline%20x1%3D%2214%22%20y1%3D%2264%22%20x2%3D%22106%22%20y2%3D%2264%22%20stroke%3D%22white%22%20stroke-width%3D%226%22%20stroke-linecap%3D%22round%22%20opacity%3D%22.75%22/%3E%0A%20%20%3Cline%20x1%3D%2214%22%20y1%3D%2280%22%20x2%3D%22106%22%20y2%3D%2280%22%20stroke%3D%22white%22%20stroke-width%3D%226%22%20stroke-linecap%3D%22round%22%20opacity%3D%22.75%22/%3E%0A%20%20%3Ccircle%20cx%3D%2242%22%20cy%3D%2238%22%20r%3D%229%22%20fill%3D%22white%22%20opacity%3D%22.9%22/%3E%0A%20%20%3Ccircle%20cx%3D%2278%22%20cy%3D%2238%22%20r%3D%229%22%20fill%3D%22white%22%20opacity%3D%22.9%22/%3E%0A%20%20%3Cpath%20d%3D%22M40%2090%20Q60%20104%2080%2090%22%20stroke%3D%22white%22%20stroke-width%3D%226%22%20fill%3D%22none%22%20stroke-linecap%3D%22round%22/%3E%0A%3C/svg%3E">
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,600;1,300;1,400;1,600&family=Jost:wght@300;400;500&family=DM+Mono:wght@300;400&display=swap" rel="stylesheet">
+<style>
+:root{--tc:#b85c38;--tc-light:#d4784f;--tc-pale:#e8a882;--sand:#e8d5b7;--sand-light:#f2e8d5;--cream:#faf4ec;--bark:#6b4c35;--umber:#8c6245;--stone:#a08878;--kiln:#241510;--soil:#3d2510;--slip:#f5ede0;--moss:#6a7d5e}
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth}
+body{font-family:'Jost',sans-serif;font-weight:300;background:var(--cream);color:var(--soil);overflow-x:hidden}
+a{text-decoration:none}
+
+/* ─── NAV ─────────────────────────────────────────────── */
+nav{position:fixed;top:0;left:0;right:0;z-index:100;height:64px;display:flex;align-items:center;padding:0 48px;background:rgba(255,255,255,.96);backdrop-filter:blur(14px);border-bottom:1px solid #e8e2dc;transition:box-shadow .3s}
+.nav-logo{display:flex;align-items:center;gap:10px;font-family:'Cormorant Garamond',serif;font-size:21px;font-weight:600;color:var(--kiln);letter-spacing:-.01em}
+.logo-pot{width:32px;height:32px;background:var(--tc);border-radius:8px;display:flex;align-items:center;justify-content:center;font-size:14px;transition:transform .3s}
+.nav-logo:hover .logo-pot{transform:rotate(-8deg)}
+.nav-links{display:flex;align-items:center;gap:32px;margin-left:44px;list-style:none}
+.nav-links a{font-size:13px;font-weight:300;color:#8c847c;letter-spacing:.03em;transition:color .2s}
+.nav-links a:hover,.nav-links a.active{color:var(--tc)}
+.nav-cta{margin-left:auto;display:flex;align-items:center;gap:10px}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:7px;font-family:'Jost',sans-serif;font-size:13px;font-weight:400;letter-spacing:.04em;cursor:pointer;border:none;padding:9px 22px;border-radius:3px;transition:all .2s;white-space:nowrap}
+.btn-ghost{background:transparent;color:#8c847c;border:1.5px solid #e0d9d2}
+.btn-ghost:hover{color:var(--tc);border-color:rgba(184,92,56,.35)}
+.btn-primary{background:var(--tc);color:white}
+.btn-primary:hover{background:#884d33;transform:translateY(-1px);box-shadow:0 6px 20px rgba(158,90,60,.25)}
+.btn-lg{padding:13px 34px;font-size:15px}
+
+/* ─── HERO ─────────────────────────────────────────────── */
+.page-hero{padding:130px 48px 90px;background:white;position:relative;overflow:hidden;border-bottom:1px solid #e8e2dc}
+.page-hero::before{content:'';position:absolute;inset:0;background-image:linear-gradient(#e8e2dc 1px,transparent 1px),linear-gradient(90deg,#e8e2dc 1px,transparent 1px);background-size:40px 40px;opacity:.45;pointer-events:none}
+.page-hero-inner{max-width:1180px;margin:0 auto;position:relative;z-index:1}
+.eyebrow-tag{font-family:'DM Mono',monospace;font-size:10px;letter-spacing:.2em;text-transform:uppercase;color:var(--tc);margin-bottom:20px;display:flex;align-items:center;gap:10px;opacity:0;animation:fadeUp .6s .1s forwards}
+.eyebrow-tag::before{content:'';width:20px;height:1px;background:var(--tc)}
+.page-hero h1{font-family:'Cormorant Garamond',serif;font-size:clamp(44px,6vw,76px);font-weight:300;line-height:1.05;color:var(--kiln);letter-spacing:-.025em;margin-bottom:22px;opacity:0;animation:fadeUp .6s .2s forwards}
+.page-hero h1 em{font-style:italic;color:var(--tc)}
+.page-hero-sub{font-size:17px;line-height:1.72;color:var(--umber);max-width:560px;font-weight:300;opacity:0;animation:fadeUp .6s .3s forwards}
+
+/* ─── PROGRESS STRIP ──────────────────────────────────── */
+.progress-strip{background:var(--kiln);padding:0 48px;position:sticky;top:64px;z-index:90;border-bottom:2px solid rgba(184,92,56,.3)}
+.progress-inner{max-width:1180px;margin:0 auto;display:flex}
+.prog-step{flex:1;padding:16px 12px;display:flex;align-items:center;gap:10px;cursor:pointer;border-bottom:2px solid transparent;margin-bottom:-2px;transition:border-color .2s}
+.prog-step:hover,.prog-step.active{border-bottom-color:var(--tc)}
+.prog-num{width:26px;height:26px;border-radius:50%;border:1px solid rgba(255,255,255,.2);display:flex;align-items:center;justify-content:center;font-family:'DM Mono',monospace;font-size:11px;color:rgba(255,255,255,.4);flex-shrink:0;transition:all .2s}
+.prog-step.active .prog-num{background:var(--tc);border-color:var(--tc);color:white}
+.prog-label{font-size:12px;color:rgba(255,255,255,.4);letter-spacing:.03em;transition:color .2s}
+.prog-step.active .prog-label,.prog-step:hover .prog-label{color:rgba(255,255,255,.85)}
+
+/* ─── SECTION SHARED ──────────────────────────────────── */
+.section{padding:96px 48px}
+.section-inner{max-width:1180px;margin:0 auto}
+.eyebrow{font-family:'DM Mono',monospace;font-size:10px;letter-spacing:.2em;text-transform:uppercase;color:var(--tc);margin-bottom:14px;display:flex;align-items:center;gap:10px}
+.eyebrow::before{content:'';width:20px;height:1px;background:var(--tc)}
+.section-h{font-family:'Cormorant Garamond',serif;font-size:clamp(34px,4.2vw,52px);font-weight:300;color:var(--kiln);line-height:1.1;letter-spacing:-.02em;margin-bottom:14px}
+.section-h em{font-style:italic;color:var(--tc)}
+.section-sub{font-size:16px;color:var(--umber);max-width:520px;line-height:1.7;font-weight:300}
+
+/* ─── STEP SECTIONS ───────────────────────────────────── */
+.step-section{padding:100px 48px;border-bottom:1px solid #e8e2dc}
+.step-section:nth-child(odd){background:white}
+.step-section:nth-child(even){background:var(--sand-light)}
+.step-inner{max-width:1180px;margin:0 auto}
+.step-header{display:flex;align-items:flex-start;gap:28px;margin-bottom:56px}
+.step-number{font-family:'Cormorant Garamond',serif;font-size:100px;font-weight:300;line-height:1;color:rgba(184,92,56,.12);flex-shrink:0;margin-top:-16px;letter-spacing:-.04em}
+.step-header-copy{}
+.step-num-label{font-family:'DM Mono',monospace;font-size:10px;letter-spacing:.2em;text-transform:uppercase;color:var(--tc);margin-bottom:10px;display:flex;align-items:center;gap:8px}
+.step-num-label::before{content:'';width:16px;height:1px;background:var(--tc)}
+.step-header h2{font-family:'Cormorant Garamond',serif;font-size:clamp(32px,4vw,50px);font-weight:300;color:var(--kiln);line-height:1.1;letter-spacing:-.02em;margin-bottom:14px}
+.step-header h2 em{font-style:italic;color:var(--tc)}
+.step-header p{font-size:16px;color:var(--umber);line-height:1.75;max-width:580px;font-weight:300}
+.step-body{display:grid;grid-template-columns:1fr 1fr;gap:64px;align-items:start}
+.step-body.wide{grid-template-columns:1.1fr .9fr}
+
+/* Detail list */
+.detail-list{list-style:none;margin-top:8px}
+.detail-list li{padding:11px 0;border-bottom:1px solid rgba(107,76,53,.1);display:flex;align-items:flex-start;gap:12px;font-size:14px;color:var(--umber);font-weight:300;line-height:1.55}
+.detail-list li:last-child{border-bottom:none}
+.detail-list li .li-icon{font-size:16px;flex-shrink:0;margin-top:1px}
+.detail-tip{margin-top:20px;padding:14px 18px;background:rgba(184,92,56,.07);border-left:3px solid var(--tc);border-radius:0 4px 4px 0;font-size:13px;color:var(--umber);line-height:1.6}
+.detail-tip strong{color:var(--tc);font-weight:500}
+
+/* Visual card */
+.vis-card{background:white;border:1px solid #e0d9d2;border-radius:10px;overflow:hidden;box-shadow:0 16px 48px rgba(58,50,48,.09),0 2px 8px rgba(58,50,48,.05)}
+.vis-bar{background:#f0e9e0;padding:10px 16px;display:flex;align-items:center;gap:7px;border-bottom:1px solid #e0d9d2}
+.dot{width:8px;height:8px;border-radius:50%}
+.vis-filename{font-family:'DM Mono',monospace;font-size:10px;color:#b8aea4;margin-left:6px}
+.vis-body{padding:18px}
+
+/* Sub-step cards */
+.sub-steps{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin-top:32px}
+.sub-step{padding:20px;border:1px solid #e8e2dc;border-radius:6px;background:white;position:relative;transition:border-color .2s,box-shadow .2s}
+.sub-step:hover{border-color:rgba(184,92,56,.3);box-shadow:0 4px 16px rgba(184,92,56,.08)}
+.sub-step-num{font-family:'DM Mono',monospace;font-size:9px;letter-spacing:.14em;text-transform:uppercase;color:var(--tc);margin-bottom:8px}
+.sub-step-title{font-family:'Cormorant Garamond',serif;font-size:17px;font-weight:600;color:var(--kiln);margin-bottom:6px}
+.sub-step-desc{font-size:12.5px;color:var(--umber);line-height:1.6;font-weight:300}
+
+/* ─── FAQ ─────────────────────────────────────────────── */
+.faq-section{background:white}
+.faq-list{max-width:720px;margin-top:44px}
+.faq-item{border-bottom:1px solid #e8e2dc;overflow:hidden}
+.faq-q{display:flex;justify-content:space-between;align-items:center;padding:20px 0;cursor:pointer;font-size:15px;font-weight:400;color:var(--kiln);gap:16px;user-select:none}
+.faq-q:hover{color:var(--tc)}
+.faq-toggle{width:22px;height:22px;border:1px solid #e0d9d2;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:14px;color:#b8aea4;flex-shrink:0;transition:all .2s;font-weight:300}
+.faq-item.open .faq-toggle{background:var(--tc);border-color:var(--tc);color:white;transform:rotate(45deg)}
+.faq-a{max-height:0;overflow:hidden;transition:max-height .35s ease,padding .35s ease}
+.faq-a-inner{padding-bottom:20px;font-size:14px;color:var(--umber);line-height:1.75;font-weight:300}
+.faq-item.open .faq-a{max-height:300px}
+
+/* ─── CTA ─────────────────────────────────────────────── */
+.cta-banner{padding:96px 48px;text-align:center;position:relative;overflow:hidden;background:linear-gradient(135deg,var(--bark) 0%,var(--tc) 50%,#cc7a4a 100%)}
+.cta-banner::before{content:'';position:absolute;inset:0;background:radial-gradient(ellipse 80% 60% at 50% 50%,rgba(255,255,255,.07),transparent)}
+.cta-banner h2{font-family:'Cormorant Garamond',serif;font-size:clamp(38px,5vw,62px);font-weight:300;color:var(--cream);line-height:1.07;margin-bottom:16px;position:relative;z-index:1}
+.cta-banner h2 em{font-style:italic}
+.cta-banner p{font-size:16px;color:rgba(250,244,236,.7);margin-bottom:36px;font-weight:300;position:relative;z-index:1}
+.cta-wrap{position:relative;z-index:1}
+.btn-cta{background:var(--cream);color:var(--tc);font-size:15px;padding:14px 44px;border-radius:3px}
+.btn-cta:hover{background:white;transform:translateY(-2px);box-shadow:0 12px 32px rgba(0,0,0,.2)}
+
+/* ─── FOOTER ──────────────────────────────────────────── */
+footer{background:white;padding:64px 48px 40px;border-top:1px solid #e8e2dc}
+.footer-grid{max-width:1180px;margin:0 auto;display:grid;grid-template-columns:1.5fr 1fr 1fr 1fr;gap:48px;margin-bottom:52px}
+.footer-brand p{font-size:13px;color:#b8aea4;line-height:1.7;margin-top:14px;font-weight:300}
+.footer-col h5{font-family:'DM Mono',monospace;font-size:10px;letter-spacing:.18em;text-transform:uppercase;color:#b8aea4;margin-bottom:18px;font-weight:400}
+.footer-col ul{list-style:none}
+.footer-col li{margin-bottom:10px}
+.footer-col a{font-size:13px;color:#8c847c;font-weight:300;transition:color .2s}
+.footer-col a:hover{color:var(--tc)}
+.footer-bottom{max-width:1180px;margin:0 auto;display:flex;justify-content:space-between;align-items:center;padding-top:24px;border-top:1px solid #e8e2dc}
+.footer-bottom p{font-family:'DM Mono',monospace;font-size:11px;color:#b8aea4}
+
+@keyframes fadeUp{from{opacity:0;transform:translateY(20px)}to{opacity:1;transform:translateY(0)}}
+.reveal{opacity:0;transform:translateY(24px);transition:opacity .65s ease,transform .65s ease}
+.reveal.visible{opacity:1;transform:translateY(0)}
+
+@media(max-width:1024px){.step-body,.step-body.wide{grid-template-columns:1fr;gap:36px}.sub-steps{grid-template-columns:1fr 1fr}nav{padding:0 24px}.nav-links{display:none}.progress-strip{display:none}}
+@media(max-width:640px){.page-hero{padding:100px 24px 60px}.section,.step-section{padding:64px 24px}.sub-steps{grid-template-columns:1fr}.footer-grid{grid-template-columns:1fr 1fr;gap:32px}footer{padding:48px 24px 32px}.footer-bottom{flex-direction:column;gap:8px;text-align:center}.step-number{font-size:60px}}
+</style>
+</head>
+<body>
+
+<!-- ═══ NAV ═══ -->
+<nav id="main-nav">
+  <a href="/slabstudio_landing" class="nav-logo">
+    <div class="logo-pot"><svg width="100%" height="100%" viewBox="0 0 120 120" fill="none" xmlns="http://www.w3.org/2000/svg">
+  <circle cx="60" cy="62" r="50" fill="#EF9F27"/>
+  <line x1="10" y1="48" x2="110" y2="48" stroke="#D85A30" stroke-width="5" stroke-linecap="round" opacity=".55"/>
+  <line x1="10" y1="64" x2="110" y2="64" stroke="#D85A30" stroke-width="5" stroke-linecap="round" opacity=".55"/>
+  <line x1="10" y1="80" x2="110" y2="80" stroke="#D85A30" stroke-width="5" stroke-linecap="round" opacity=".55"/>
+  <circle cx="42" cy="44" r="8" fill="#412402"/>
+  <circle cx="78" cy="44" r="8" fill="#412402"/>
+  <circle cx="45" cy="41" r="3" fill="white" opacity=".45"/>
+  <circle cx="81" cy="41" r="3" fill="white" opacity=".45"/>
+  <path d="M40 84 Q60 98 80 84" stroke="#412402" stroke-width="5.5" fill="none" stroke-linecap="round"/>
+</svg></div>
+    SlabStudio
+  </a>
+  <ul class="nav-links">
+    <li><a href="/slabstudio_features">Features</a></li>
+    <li><a href="/slabstudio_how" class="active">How it works</a></li>
+    <li><a href="/slabstudio_pricing">Pricing</a></li>
+  </ul>
+  <div class="nav-cta" id="nav-cta">
+    <button class="btn btn-ghost" onclick="navSignIn()">Sign in</button>
+    <button class="btn btn-primary" onclick="navSignUp()">Start free trial</button>
+  </div>
+</nav>
+
+<!-- ═══ HERO ═══ -->
+<div class="page-hero">
+  <div class="page-hero-inner">
+    <div style="display:flex;align-items:center;gap:14px;margin-bottom:20px">
+      <svg width="44" height="44" viewBox="0 0 120 120" fill="none">
+        <circle cx="60" cy="62" r="50" fill="#EF9F27"/>
+        <line x1="10" y1="48" x2="110" y2="48" stroke="#D85A30" stroke-width="5" stroke-linecap="round" opacity=".55"/>
+        <line x1="10" y1="64" x2="110" y2="64" stroke="#D85A30" stroke-width="5" stroke-linecap="round" opacity=".55"/>
+        <line x1="10" y1="80" x2="110" y2="80" stroke="#D85A30" stroke-width="5" stroke-linecap="round" opacity=".55"/>
+        <circle cx="42" cy="44" r="8" fill="#412402"/>
+        <circle cx="78" cy="44" r="8" fill="#412402"/>
+        <path d="M40 84 Q60 98 80 84" stroke="#412402" stroke-width="5.5" fill="none" stroke-linecap="round"/>
+      </svg>
+      <div class="eyebrow-tag" style="margin-bottom:0;opacity:1;animation:none">The process</div>
+    </div>
+    <h1>From profile sketch<br>to <em>print-ready template</em><br>in four steps.</h1>
+    <p class="page-hero-sub">Every step is fast, visual, and precise. No CAD knowledge needed. No geometry degree required. Just your vessel idea and ten minutes.</p>
+  </div>
+</div>
+
+<!-- ═══ PROGRESS STRIP ═══ -->
+<div class="progress-strip">
+  <div class="progress-inner">
+    <div class="prog-step active" onclick="scrollToStep(1)">
+      <div class="prog-num">1</div>
+      <div class="prog-label">Draw profile</div>
+    </div>
+    <div class="prog-step" onclick="scrollToStep(2)">
+      <div class="prog-num">2</div>
+      <div class="prog-label">Choose clay</div>
+    </div>
+    <div class="prog-step" onclick="scrollToStep(3)">
+      <div class="prog-num">3</div>
+      <div class="prog-label">Generate</div>
+    </div>
+    <div class="prog-step" onclick="scrollToStep(4)">
+      <div class="prog-num">4</div>
+      <div class="prog-label">Print &amp; build</div>
+    </div>
+  </div>
+</div>
+
+<!-- ═══ STEP 1: DRAW PROFILE ═══ -->
+<div class="step-section" id="step-1">
+  <div class="step-inner">
+    <div class="step-header reveal">
+      <div class="step-number">01</div>
+      <div class="step-header-copy">
+        <div class="step-num-label">Step one</div>
+        <h2>Draw your vessel <em>profile.</em></h2>
+        <p>The profile editor is your drawing board. Click to place control points that define the outer silhouette of your vessel. Each point sets the radius at a given height — the engine does the rest.</p>
+      </div>
+    </div>
+    <div class="step-body reveal">
+      <div>
+        <ul class="detail-list">
+          <li><span class="li-icon">⊕</span>Click on the canvas to place profile points. Drag any point to adjust it.</li>
+          <li><span class="li-icon">↔</span>The X axis is radius (0 = centre axis, 1 = maximum width). The Y axis is height in profile units.</li>
+          <li><span class="li-icon">⬡</span>Switch the faces slider to define faceted forms — the profile automatically generates polygon templates instead of curved strips.</li>
+          <li><span class="li-icon">📏</span>Set your target finished dimensions: height and maximum width in centimetres.</li>
+          <li><span class="li-icon">💾</span>Give your design a name and save it to your library for re-use any time.</li>
+        </ul>
+        <div class="detail-tip"><strong>Tip:</strong> Profiles that widen then narrow (convex then concave) automatically produce separate strips per segment — each geometrically independent. A classic vase with a belly produces 2–3 strips.</div>
+        <div class="sub-steps">
+          <div class="sub-step">
+            <div class="sub-step-num">1a</div>
+            <div class="sub-step-title">Start at base</div>
+            <div class="sub-step-desc">Place your first point at the base radius. Most vessels start at 0.4–0.6 of max radius.</div>
+          </div>
+          <div class="sub-step">
+            <div class="sub-step-num">1b</div>
+            <div class="sub-step-title">Build the curve</div>
+            <div class="sub-step-desc">Add points up through the belly, shoulder, and neck. More points = smoother profile.</div>
+          </div>
+          <div class="sub-step">
+            <div class="sub-step-num">1c</div>
+            <div class="sub-step-title">Set dimensions</div>
+            <div class="sub-step-desc">Enter the finished height and width you want after firing. Shrinkage is applied separately.</div>
+          </div>
+        </div>
+      </div>
+      <div>
+        <div class="vis-card">
+          <div class="vis-bar">
+            <div class="dot" style="background:#c05228"></div>
+            <div class="dot" style="background:#d4784f"></div>
+            <div class="dot" style="background:#6a7d5e"></div>
+            <span class="vis-filename">profile_editor.svg</span>
+          </div>
+          <div class="vis-body">
+            <svg viewBox="0 0 300 340" xmlns="http://www.w3.org/2000/svg" width="100%">
+              <!-- Editor background -->
+              <rect width="300" height="340" fill="#f5f0ea"/>
+              <!-- Grid lines -->
+              <defs>
+                <pattern id="pe" width="25" height="25" patternUnits="userSpaceOnUse">
+                  <path d="M25 0L0 0 0 25" fill="none" stroke="rgba(107,76,53,.07)" stroke-width=".5"/>
+                </pattern>
+              </defs>
+              <rect width="300" height="340" fill="url(#pe)"/>
+              <!-- Axis labels -->
+              <text x="8" y="16" fill="#b8aea4" font-size="7.5" font-family="monospace">r</text>
+              <text x="290" y="330" fill="#b8aea4" font-size="7.5" font-family="monospace">y</text>
+              <!-- Centre axis dashed -->
+              <line x1="60" y1="20" x2="60" y2="320" stroke="rgba(184,92,56,.2)" stroke-width="1" stroke-dasharray="3,4"/>
+              <text x="62" y="16" fill="rgba(184,92,56,.35)" font-size="7" font-family="monospace">axis</text>
+
+              <!-- Profile points: classic vase outline -->
+              <!-- Profile right side -->
+              <polyline points="96,310 110,298 128,272 142,240 154,200 156,160 148,130 136,106 118,88 102,68 94,50"
+                        fill="none" stroke="#b85c38" stroke-width="2" stroke-linejoin="round"/>
+              <!-- Mirror left side (ghost) -->
+              <polyline points="24,310 10,298 -8,272 -22,240 -34,200 -36,160 -28,130 -16,106 2,88 18,68 26,50"
+                        fill="none" stroke="rgba(184,92,56,.22)" stroke-width="1.5" stroke-linejoin="round"/>
+              <!-- Silhouette fill between -->
+              <path d="M 60,310 L 96,310 L 110,298 L 128,272 L 142,240 L 154,200 L 156,160 L 148,130 L 136,106 L 118,88 L 102,68 L 94,50
+                       L 26,50 L 18,68 L 2,88 L -16,106 L -28,130 L -36,160 L -34,200 L -22,240 L -8,272 L 10,298 L 24,310 Z"
+                    fill="rgba(184,92,56,.09)" stroke="none"/>
+
+              <!-- Control points (right side only) -->
+              <circle cx="96"  cy="310" r="5" fill="white" stroke="#b85c38" stroke-width="2"/>
+              <circle cx="110" cy="298" r="4" fill="white" stroke="#b85c38" stroke-width="1.8"/>
+              <circle cx="128" cy="272" r="4" fill="white" stroke="#b85c38" stroke-width="1.8"/>
+              <circle cx="142" cy="240" r="4" fill="white" stroke="#b85c38" stroke-width="1.8"/>
+              <circle cx="154" cy="200" r="4.5" fill="#b85c38" stroke="none"/><!-- belly -->
+              <circle cx="156" cy="160" r="4" fill="white" stroke="#b85c38" stroke-width="1.8"/>
+              <circle cx="148" cy="130" r="4" fill="white" stroke="#b85c38" stroke-width="1.8"/>
+              <circle cx="136" cy="106" r="4" fill="white" stroke="#b85c38" stroke-width="1.8"/>
+              <circle cx="118" cy="88"  r="4" fill="white" stroke="#b85c38" stroke-width="1.8"/>
+              <circle cx="102" cy="68"  r="4" fill="white" stroke="#b85c38" stroke-width="1.8"/>
+              <circle cx="94"  cy="50"  r="5" fill="white" stroke="#b85c38" stroke-width="2"/>
+
+              <!-- Dimension arrows -->
+              <line x1="168" y1="50" x2="168" y2="310" stroke="rgba(58,106,138,.4)" stroke-width="1"/>
+              <line x1="165" y1="50" x2="171" y2="50" stroke="rgba(58,106,138,.4)" stroke-width="1"/>
+              <line x1="165" y1="310" x2="171" y2="310" stroke="rgba(58,106,138,.4)" stroke-width="1"/>
+              <text x="172" y="185" fill="rgba(58,106,138,.6)" font-size="8" font-family="monospace">h = 28cm</text>
+
+              <line x1="60" y1="323" x2="156" y2="323" stroke="rgba(58,106,138,.4)" stroke-width="1"/>
+              <line x1="60" y1="320" x2="60" y2="326" stroke="rgba(58,106,138,.4)" stroke-width="1"/>
+              <line x1="156" y1="320" x2="156" y2="326" stroke="rgba(58,106,138,.4)" stroke-width="1"/>
+              <text x="90" y="336" fill="rgba(58,106,138,.6)" font-size="7.5" font-family="monospace">w = 16cm</text>
+
+              <!-- Active tooltip -->
+              <rect x="158" y="192" width="88" height="32" fill="rgba(24,15,9,.88)" rx="3"/>
+              <text x="167" y="206" fill="rgba(232,213,183,.9)" font-size="8.5" font-family="monospace">r = 1.00 · y = 5.2cm</text>
+              <text x="167" y="218" fill="rgba(184,92,56,.6)"  font-size="7.5" font-family="monospace">widest point</text>
+              <line x1="154" y1="200" x2="162" y2="200" stroke="rgba(184,92,56,.5)" stroke-width="1"/>
+            </svg>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ═══ STEP 2: CHOOSE CLAY ═══ -->
+<div class="step-section" id="step-2">
+  <div class="step-inner">
+    <div class="step-header reveal">
+      <div class="step-number">02</div>
+      <div class="step-header-copy">
+        <div class="step-num-label">Step two</div>
+        <h2>Choose your <em>clay body.</em></h2>
+        <p>Every clay body shrinks differently when fired. Select yours from the preset list or enter a custom percentage. SlabStudio applies the compensation to every dimension in every template automatically.</p>
+      </div>
+    </div>
+    <div class="step-body reveal">
+      <div>
+        <ul class="detail-list">
+          <li><span class="li-icon">🔥</span>Stoneware (12%), earthenware (8%), porcelain (14%), terracotta (7%), and raku (10%) are available as presets.</li>
+          <li><span class="li-icon">✎</span>Enter any custom percentage for specialist clay bodies, cone-specific recipes, or your own tested shrinkage rate.</li>
+          <li><span class="li-icon">📐</span>The scale factor is 1 ÷ (1 − shrinkage%). A template built 12% larger fires back to exactly your target size.</li>
+          <li><span class="li-icon">↻</span>Change the clay and regenerate instantly — no need to redraw your profile. The math updates in under a second.</li>
+        </ul>
+        <div class="detail-tip"><strong>How to measure your clay's shrinkage:</strong> Make a 10 cm test tile, fire to your usual temperature, and measure the result. Divide the difference by 10 to get your percentage. Enter it directly into the Custom field.</div>
+      </div>
+      <div>
+        <div class="vis-card">
+          <div class="vis-bar">
+            <div class="dot" style="background:#c05228"></div>
+            <div class="dot" style="background:#d4784f"></div>
+            <div class="dot" style="background:#6a7d5e"></div>
+            <span class="vis-filename">clay_selector.svg</span>
+          </div>
+          <div class="vis-body">
+            <svg viewBox="0 0 300 280" xmlns="http://www.w3.org/2000/svg" width="100%">
+              <rect width="300" height="280" fill="#f5f0ea"/>
+              <!-- Clay body cards -->
+              <!-- Stoneware (selected) -->
+              <rect x="12" y="12" width="130" height="72" rx="5" fill="white" stroke="#b85c38" stroke-width="1.5"/>
+              <text x="22" y="30" fill="#b8aea4" font-size="8" font-family="monospace" letter-spacing=".1em">STONEWARE</text>
+              <text x="22" y="54" fill="#b85c38" font-family="'Georgia',serif" font-size="28" font-weight="300">12%</text>
+              <text x="22" y="72" fill="#b85c38" font-size="8" font-family="monospace">✓ selected</text>
+              <!-- Earthenware -->
+              <rect x="158" y="12" width="130" height="72" rx="5" fill="white" stroke="#e0d9d2" stroke-width="1"/>
+              <text x="168" y="30" fill="#b8aea4" font-size="8" font-family="monospace" letter-spacing=".1em">EARTHENWARE</text>
+              <text x="168" y="54" fill="#5c5450" font-family="'Georgia',serif" font-size="28" font-weight="300">8%</text>
+              <!-- Porcelain -->
+              <rect x="12" y="96" width="130" height="72" rx="5" fill="white" stroke="#e0d9d2" stroke-width="1"/>
+              <text x="22" y="114" fill="#b8aea4" font-size="8" font-family="monospace" letter-spacing=".1em">PORCELAIN</text>
+              <text x="22" y="138" fill="#5c5450" font-family="'Georgia',serif" font-size="28" font-weight="300">14%</text>
+              <!-- Terracotta -->
+              <rect x="158" y="96" width="130" height="72" rx="5" fill="white" stroke="#e0d9d2" stroke-width="1"/>
+              <text x="168" y="114" fill="#b8aea4" font-size="8" font-family="monospace" letter-spacing=".1em">TERRACOTTA</text>
+              <text x="168" y="138" fill="#5c5450" font-family="'Georgia',serif" font-size="28" font-weight="300">7%</text>
+              <!-- Custom input -->
+              <rect x="12" y="180" width="276" height="44" rx="5" fill="white" stroke="#e0d9d2" stroke-width="1" stroke-dasharray="4,3"/>
+              <text x="22" y="196" fill="#b8aea4" font-size="8" font-family="monospace" letter-spacing=".1em">CUSTOM SHRINKAGE</text>
+              <text x="22" y="214" fill="#8c6245" font-size="13" font-family="monospace">11.5%  |</text>
+              <text x="200" y="214" fill="#b8aea4" font-size="11" font-family="monospace">enter any %</text>
+              <!-- Scale factor display -->
+              <rect x="12" y="236" width="276" height="34" rx="4" fill="rgba(184,92,56,.07)" stroke="rgba(184,92,56,.15)" stroke-width="1"/>
+              <text x="22" y="252" fill="#b8aea4" font-size="8" font-family="monospace">SCALE FACTOR</text>
+              <text x="22" y="264" fill="#b85c38" font-size="10" font-family="monospace">×1.1364 → every template scaled 13.64% larger</text>
+            </svg>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ═══ STEP 3: GENERATE ═══ -->
+<div class="step-section" id="step-3">
+  <div class="step-inner">
+    <div class="step-header reveal">
+      <div class="step-number">03</div>
+      <div class="step-header-copy">
+        <div class="step-num-label">Step three</div>
+        <h2>Generate your <em>templates.</em></h2>
+        <p>One button triggers the full geometry pipeline. The engine segments your profile, calculates the frustum development for each strip, generates annotated SVGs, and saves them to your account — all in under a second.</p>
+      </div>
+    </div>
+    <div class="step-body wide reveal">
+      <div>
+        <ul class="detail-list">
+          <li><span class="li-icon">⚙</span>The pipeline log shows each computation step in real time: profile parsing, strip count, shrinkage application, SVG generation.</li>
+          <li><span class="li-icon">📦</span>Every vessel generates a full set: all body strips, base panel, top opening (if applicable), and a profile rib for reference.</li>
+          <li><span class="li-icon">👁</span>Preview each panel inline before downloading. Zoom in to check annotations and dimensions.</li>
+          <li><span class="li-icon">↓</span>Download individual panels or all at once. Files are also saved to your account for re-download any time.</li>
+          <li><span class="li-icon">⬡</span>The tiling preview shows how the panels fit on paper sheets, so you can estimate how many sheets to print.</li>
+        </ul>
+        <div class="detail-tip"><strong>What you get per vessel:</strong> body strips (1 per profile segment that changes direction), a base circle or polygon, a top opening if your vessel has one, and a profile rib you can use as a throwing guide or reference template.</div>
+      </div>
+      <div>
+        <div class="vis-card">
+          <div class="vis-bar">
+            <div class="dot" style="background:#c05228"></div>
+            <div class="dot" style="background:#d4784f"></div>
+            <div class="dot" style="background:#6a7d5e"></div>
+            <span class="vis-filename">generation_log.svg</span>
+          </div>
+          <div class="vis-body" style="background:#180f09;padding:14px;font-family:monospace">
+            <svg viewBox="0 0 300 220" xmlns="http://www.w3.org/2000/svg" width="100%">
+              <rect width="300" height="220" fill="#180f09"/>
+              <!-- Pipeline log lines -->
+              <text x="10" y="22" fill="rgba(184,92,56,.6)" font-size="9" font-family="monospace">▸ Pipeline: vase_classic · round…</text>
+              <rect x="8" y="28" width="180" height="3" rx="1.5" fill="rgba(184,92,56,.15)"/>
+              <rect x="8" y="28" width="180" height="3" rx="1.5" fill="rgba(184,92,56,.5)">
+                <animate attributeName="width" from="0" to="180" dur="1.2s" fill="freeze"/>
+              </rect>
+              <text x="10" y="46" fill="#4a9c6e" font-size="9" font-family="monospace">✓ Profile: 9 control points</text>
+              <text x="10" y="60" fill="#4a9c6e" font-size="9" font-family="monospace">✓ Facets: round (0 faces)</text>
+              <text x="10" y="74" fill="#4a9c6e" font-size="9" font-family="monospace">✓ Shrinkage: 12% → ×1.1364</text>
+              <text x="10" y="88" fill="#4a9c6e" font-size="9" font-family="monospace">✓ 11 panels computed</text>
+              <text x="10" y="102" fill="#4a9c6e" font-size="9" font-family="monospace">✓ SVGs generated (11 files)</text>
+              <text x="10" y="116" fill="#4a9c6e" font-size="9" font-family="monospace">✓ Saved to account</text>
+              <text x="10" y="132" fill="rgba(232,213,183,.7)" font-size="9" font-family="monospace">✦ Done! 11 templates ready.</text>
+              <!-- Panel chips -->
+              <rect x="8"   y="148" width="64" height="24" rx="3" fill="rgba(184,92,56,.15)" stroke="rgba(184,92,56,.3)" stroke-width="1"/>
+              <text x="14" y="164" fill="rgba(184,92,56,.8)" font-size="8" font-family="monospace">Strip 1/8</text>
+              <rect x="80"  y="148" width="64" height="24" rx="3" fill="rgba(184,92,56,.15)" stroke="rgba(184,92,56,.3)" stroke-width="1"/>
+              <text x="86" y="164" fill="rgba(184,92,56,.8)" font-size="8" font-family="monospace">Strip 2/8</text>
+              <rect x="152" y="148" width="64" height="24" rx="3" fill="rgba(184,92,56,.15)" stroke="rgba(184,92,56,.3)" stroke-width="1"/>
+              <text x="158" y="164" fill="rgba(184,92,56,.8)" font-size="8" font-family="monospace">Strip 3/8</text>
+              <rect x="224" y="148" width="64" height="24" rx="3" fill="rgba(107,125,140,.15)" stroke="rgba(107,125,140,.3)" stroke-width="1"/>
+              <text x="230" y="164" fill="rgba(107,125,140,.8)" font-size="8" font-family="monospace">Base ●</text>
+              <!-- Stats row -->
+              <rect x="8" y="184" width="65" height="28" rx="3" fill="rgba(232,213,183,.06)" stroke="rgba(232,213,183,.1)" stroke-width="1"/>
+              <text x="14" y="196" fill="rgba(232,213,183,.4)" font-size="7" font-family="monospace">PANELS</text>
+              <text x="14" y="208" fill="rgba(232,213,183,.85)" font-size="11" font-family="monospace">11</text>
+              <rect x="82" y="184" width="65" height="28" rx="3" fill="rgba(232,213,183,.06)" stroke="rgba(232,213,183,.1)" stroke-width="1"/>
+              <text x="88" y="196" fill="rgba(232,213,183,.4)" font-size="7" font-family="monospace">SHRINK</text>
+              <text x="88" y="208" fill="rgba(232,213,183,.85)" font-size="11" font-family="monospace">12%</text>
+              <rect x="156" y="184" width="65" height="28" rx="3" fill="rgba(232,213,183,.06)" stroke="rgba(232,213,183,.1)" stroke-width="1"/>
+              <text x="162" y="196" fill="rgba(232,213,183,.4)" font-size="7" font-family="monospace">STRIPS</text>
+              <text x="162" y="208" fill="rgba(232,213,183,.85)" font-size="11" font-family="monospace">8</text>
+              <rect x="230" y="184" width="62" height="28" rx="3" fill="rgba(232,213,183,.06)" stroke="rgba(232,213,183,.1)" stroke-width="1"/>
+              <text x="236" y="196" fill="rgba(232,213,183,.4)" font-size="7" font-family="monospace">TIME</text>
+              <text x="236" y="208" fill="rgba(232,213,183,.85)" font-size="11" font-family="monospace">&lt;1s</text>
+            </svg>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ═══ STEP 4: PRINT & BUILD ═══ -->
+<div class="step-section" id="step-4">
+  <div class="step-inner">
+    <div class="step-header reveal">
+      <div class="step-number">04</div>
+      <div class="step-header-copy">
+        <div class="step-num-label">Step four</div>
+        <h2>Print, cut,<br>&amp; <em>build your vessel.</em></h2>
+        <p>Templates are designed to be used directly from a home or studio printer. Print on paper or card, cut along the marked lines, and use them to cut your clay slabs. The assembly sequence is marked on every panel.</p>
+      </div>
+    </div>
+    <div class="step-body reveal">
+      <div>
+        <ul class="detail-list">
+          <li><span class="li-icon">🖨️</span>Print at 100% scale (no "fit to page"). Standard A4 printer paper works. 160gsm card gives stiffer, more durable templates.</li>
+          <li><span class="li-icon">✂️</span>Cut along the solid lines. Dashed lines indicate score lines or assembly joins — mark these on your clay, don't cut them.</li>
+          <li><span class="li-icon">🏺</span>Roll or cut your clay slab. Lay the template flat and cut around it with a needle tool or craft knife.</li>
+          <li><span class="li-icon">🔄</span>Assemble from the base up. The panel numbers and arc labels guide the join sequence — outer arcs of one strip match inner arcs of the next.</li>
+          <li><span class="li-icon">💧</span>Score and slip all joins. For round forms, the strips roll naturally to meet the radius annotations on each panel.</li>
+        </ul>
+        <div class="detail-tip"><strong>Arc matching:</strong> The inner arc of each body strip is marked with the same measurement as the outer arc of the strip below it. These dimensions are pre-compensated for shrinkage — they will be slightly different from your target dimensions, which is correct.</div>
+      </div>
+      <div>
+        <div class="vis-card">
+          <div class="vis-bar">
+            <div class="dot" style="background:#c05228"></div>
+            <div class="dot" style="background:#d4784f"></div>
+            <div class="dot" style="background:#6a7d5e"></div>
+            <span class="vis-filename">assembly_guide.svg</span>
+          </div>
+          <div class="vis-body">
+            <svg viewBox="0 0 300 320" xmlns="http://www.w3.org/2000/svg" width="100%">
+              <rect width="300" height="320" fill="#f5f0ea"/>
+              <defs><pattern id="pa" width="14" height="14" patternUnits="userSpaceOnUse"><path d="M14 0L0 0 0 14" fill="none" stroke="rgba(107,76,53,.06)" stroke-width=".5"/></pattern></defs>
+              <rect width="300" height="320" fill="url(#pa)"/>
+
+              <!-- Exploded vessel diagram -->
+              <!-- Strip 3 (top) -->
+              <path d="M 86,36 A 100,100 0 0 1 214,36 L 196,72 A 78,78 0 0 0 104,72 Z"
+                    fill="rgba(184,92,56,.1)" stroke="#b85c38" stroke-width="1.5"/>
+              <text x="150" y="58" text-anchor="middle" fill="#b85c38" font-size="8" font-family="monospace">Strip 3 · top</text>
+
+              <!-- Connector arrow -->
+              <line x1="150" y1="76" x2="150" y2="90" stroke="rgba(184,92,56,.35)" stroke-width="1.5" marker-end="url(#arr)"/>
+              <defs><marker id="arr" markerWidth="5" markerHeight="5" refX="2.5" refY="2.5" orient="auto"><path d="M0 0 L5 2.5 L0 5z" fill="rgba(184,92,56,.45)"/></marker></defs>
+
+              <!-- Strip 2 (middle) -->
+              <path d="M 64,94 A 136,136 0 0 1 236,94 L 210,140 A 110,110 0 0 0 90,140 Z"
+                    fill="rgba(184,92,56,.08)" stroke="#b85c38" stroke-width="1.5"/>
+              <text x="150" y="120" text-anchor="middle" fill="#b85c38" font-size="8" font-family="monospace">Strip 2 · belly</text>
+
+              <!-- Connector arrow -->
+              <line x1="150" y1="144" x2="150" y2="158" stroke="rgba(184,92,56,.35)" stroke-width="1.5" marker-end="url(#arr)"/>
+
+              <!-- Strip 1 (base band) -->
+              <path d="M 42,162 A 164,164 0 0 1 258,162 L 234,210 A 138,138 0 0 0 66,210 Z"
+                    fill="rgba(184,92,56,.06)" stroke="#b85c38" stroke-width="1.5"/>
+              <text x="150" y="190" text-anchor="middle" fill="#b85c38" font-size="8" font-family="monospace">Strip 1 · base band</text>
+
+              <!-- Connector arrow -->
+              <line x1="150" y1="214" x2="150" y2="228" stroke="rgba(184,92,56,.35)" stroke-width="1.5" marker-end="url(#arr)"/>
+
+              <!-- Base circle -->
+              <circle cx="150" cy="268" r="36" fill="rgba(107,125,140,.1)" stroke="#6b7d8c" stroke-width="1.5" stroke-dasharray="4,2"/>
+              <circle cx="150" cy="268" r="2" fill="#6b7d8c"/>
+              <text x="150" y="307" text-anchor="middle" fill="#6b7d8c" font-size="8" font-family="monospace">Base circle</text>
+
+              <!-- Match marks on connecting edges -->
+              <text x="62" y="88"  fill="rgba(184,92,56,.45)" font-size="7.5" font-family="monospace">arc = 31.2cm</text>
+              <text x="40" y="158" fill="rgba(184,92,56,.45)" font-size="7.5" font-family="monospace">arc = 42.8cm</text>
+
+              <!-- Labels on right -->
+              <text x="265" y="58"  fill="#b8aea4" font-size="7.5" font-family="monospace">cut</text>
+              <text x="265" y="122" fill="#b8aea4" font-size="7.5" font-family="monospace">cut</text>
+              <text x="265" y="190" fill="#b8aea4" font-size="7.5" font-family="monospace">cut</text>
+              <text x="265" y="268" fill="#b8aea4" font-size="7.5" font-family="monospace">cut</text>
+            </svg>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ═══ FAQ ═══ -->
+<section class="section faq-section">
+  <div class="section-inner">
+    <div class="eyebrow reveal">Questions</div>
+    <h2 class="section-h reveal">Common questions<br>about the <em>process.</em></h2>
+    <div class="faq-list reveal">
+      <div class="faq-item">
+        <div class="faq-q">How many body strips will my vessel generate? <span class="faq-toggle">+</span></div>
+        <div class="faq-a"><div class="faq-a-inner">One strip per profile segment that changes direction. A simple cylinder or cone produces one strip. A classic vase with a belly and shoulder typically produces 2–4 strips depending on how many direction changes are in the profile. Each strip covers the portion of the vessel between two consecutive profile points where the radius changes direction.</div></div>
+      </div>
+      <div class="faq-item">
+        <div class="faq-q">What paper should I print on? <span class="faq-toggle">+</span></div>
+        <div class="faq-a"><div class="faq-a-inner">Standard 80gsm printer paper works for one-use templates. For reusable templates, 160–180gsm card stock is ideal — it holds its shape when you're cutting around it and can be wiped clean. Some potters laminate frequently used templates. Always print at 100% scale (not "fit to page" or "shrink to fit").</div></div>
+      </div>
+      <div class="faq-item">
+        <div class="faq-q">Do I need to add a seam allowance? <span class="faq-toggle">+</span></div>
+        <div class="faq-a"><div class="faq-a-inner">No. The templates include no seam allowance by default. For butt joins, cut exactly to the template. If you prefer overlapping joins, trim your clay slabs slightly wider than the template and trim back after assembly. The arc length annotations on each panel tell you the exact perimeter of each joint so you can verify your seams close correctly.</div></div>
+      </div>
+      <div class="faq-item">
+        <div class="faq-q">Can I use the same profile for both round and faceted forms? <span class="faq-toggle">+</span></div>
+        <div class="faq-a"><div class="faq-a-inner">Yes. The profile defines the vessel's silhouette in both cases. For round forms the engine calculates annular sector strips. For faceted forms it uses the same profile to calculate the height and taper of each flat face, and the base polygon dimensions. The overall form will be the same; only the geometry of the panels changes.</div></div>
+      </div>
+      <div class="faq-item">
+        <div class="faq-q">What if my first build doesn't fit perfectly? <span class="faq-toggle">+</span></div>
+        <div class="faq-a"><div class="faq-a-inner">The most common cause is incorrect shrinkage — different firings, kilns, and clay batches can vary slightly. After your first test fire, measure your finished piece and adjust the shrinkage percentage in SlabStudio to match. You can regenerate templates in seconds. Within 2–3 test builds most potters dial in their shrinkage to ±1mm accuracy.</div></div>
+      </div>
+      <div class="faq-item">
+        <div class="faq-q">How large can the templates be? <span class="faq-toggle">+</span></div>
+        <div class="faq-a"><div class="faq-a-inner">Templates are generated to A4 size (21×29.7cm). For large vessels whose strips don't fit on a single A4 sheet, the template is still generated at full scale and you can tile-print it across multiple sheets. The tiling preview in the tool shows exactly how many sheets you'll need and where to cut and reassemble them.</div></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ═══ CTA ═══ -->
+<section class="cta-banner">
+  <h2>See it for yourself<br><em>in under a minute.</em></h2>
+  <p>Free trial, no card needed. Your first template set in 60 seconds.</p>
+  <div class="cta-wrap">
+    <button class="btn btn-cta" onclick="navSignUp()">Start free trial</button>
+  </div>
+</section>
+
+<!-- ═══ FOOTER ═══ -->
+<footer>
+  <div class="footer-grid">
+    <div class="footer-brand">
+      <a href="/slabstudio_landing" class="nav-logo" style="font-family:'Cormorant Garamond',serif;font-size:19px;font-weight:600;color:#241510;display:flex;align-items:center;gap:8px">
+        <div class="logo-pot"><svg width="100%" height="100%" viewBox="0 0 120 120" fill="none" xmlns="http://www.w3.org/2000/svg">
+  <circle cx="60" cy="62" r="50" fill="#EF9F27"/>
+  <line x1="10" y1="48" x2="110" y2="48" stroke="#D85A30" stroke-width="5" stroke-linecap="round" opacity=".55"/>
+  <line x1="10" y1="64" x2="110" y2="64" stroke="#D85A30" stroke-width="5" stroke-linecap="round" opacity=".55"/>
+  <line x1="10" y1="80" x2="110" y2="80" stroke="#D85A30" stroke-width="5" stroke-linecap="round" opacity=".55"/>
+  <circle cx="42" cy="44" r="8" fill="#412402"/>
+  <circle cx="78" cy="44" r="8" fill="#412402"/>
+  <circle cx="45" cy="41" r="3" fill="white" opacity=".45"/>
+  <circle cx="81" cy="41" r="3" fill="white" opacity=".45"/>
+  <path d="M40 84 Q60 98 80 84" stroke="#412402" stroke-width="5.5" fill="none" stroke-linecap="round"/>
+</svg></div>SlabStudio
+      </a>
+      <p>Geometrically precise slab-building templates for ceramic artists. Made with care for the craft.</p>
+    </div>
+    <div class="footer-col"><h5>Product</h5><ul>
+      <li><a href="/slabstudio_features">Features</a></li>
+      <li><a href="/slabstudio_how">How it works</a></li>
+      <li><a href="/slabstudio_pricing">Pricing</a></li>
+      <li><a href="/slabstudio_tool">Try the tool</a></li>
+    </ul></div>
+    <div class="footer-col"><h5>Support</h5><ul>
+      <li><a href="https://diabloatelier.com/slabstudio_how">Documentation</a></li>
+      <li><a href="https://diabloatelier.com/slabstudio_how">Tutorials</a></li>
+      <li><a href="https://diabloatelier.com/slabstudio_features">Community</a></li>
+      <li><a href="/cdn-cgi/l/email-protection#9ef6fbf2f2f1deedf2fffcedeaebfaf7f1b0ffeeee">Contact</a></li>
+    </ul></div>
+    <div class="footer-col"><h5>Company</h5><ul>
+      <li><a href="https://diabloatelier.com/slabstudio_landing">About</a></li>
+      <li><a href="https://diabloatelier.com/slabstudio_landing#privacy">Privacy</a></li>
+      <li><a href="https://diabloatelier.com/slabstudio_landing#terms">Terms</a></li>
+    </ul></div>
+  </div>
+  <div class="footer-bottom">
+    <p>© 2025 SlabStudio · All rights reserved</p>
+    <p>Crafted for ceramic artists everywhere</p>
+  </div>
+</footer>
+
+<script data-cfasync="false" src="/cdn-cgi/scripts/5c5dd728/cloudflare-static/email-decode.min.js"></script><script>
+const Auth={get accessToken(){return localStorage.getItem('ss_access')},get user(){try{return JSON.parse(localStorage.getItem('ss_user'))}catch{return null}},clear(){['ss_access','ss_refresh','ss_user'].forEach(k=>localStorage.removeItem(k))}};
+function navSignIn(){window.location.href = 'https://slabstudio.diabloatelier.com/slabstudio_auth'}
+function navSignUp(){if(Auth.accessToken){window.location.href = 'https://slabstudio.diabloatelier.com/slabstudio_dashboard';return}window.location.href = 'https://slabstudio.diabloatelier.com/slabstudio_auth'}
+function navLogout(){const rt=localStorage.getItem('ss_refresh');if(rt)fetch('/api/auth/logout',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({refreshToken:rt})}).catch(()=>{});Auth.clear();window.location.href = '/slabstudio_landing'}
+function initNav(){const cta=document.getElementById('nav-cta');if(!cta)return;const user=Auth.user;if(user){const f=user.name.split(' ')[0];cta.innerHTML=`<button class="btn btn-ghost" onclick="window.location.href = 'https://slabstudio.diabloatelier.com/slabstudio_dashboard'">Dashboard</button><button class="btn btn-primary" onclick="navLogout()">Sign out, ${f}</button>`}}
+window.addEventListener('scroll',()=>{const nav=document.getElementById('main-nav');nav.style.boxShadow=window.scrollY>40?'0 4px 24px rgba(61,37,16,.12)':'none';updateProgress()});
+
+// Sticky progress tracker
+function updateProgress(){
+  const steps=[1,2,3,4];
+  const offsets=steps.map(n=>{const el=document.getElementById('step-'+n);return el?el.getBoundingClientRect().top:9999});
+  let active=0;
+  offsets.forEach((o,i)=>{if(o<200)active=i});
+  document.querySelectorAll('.prog-step').forEach((p,i)=>p.classList.toggle('active',i===active));
+}
+
+function scrollToStep(n){
+  const el=document.getElementById('step-'+n);
+  if(el){const y=el.getBoundingClientRect().top+window.scrollY-130;window.scrollTo({top:y,behavior:'smooth'})}}
+
+// Scroll reveal
+const observer=new IntersectionObserver(entries=>entries.forEach(e=>{if(e.isIntersecting)e.target.classList.add('visible')}),{threshold:.1});
+document.querySelectorAll('.reveal').forEach(el=>observer.observe(el));
+
+// FAQ accordion
+document.querySelectorAll('.faq-q').forEach(q=>{q.addEventListener('click',()=>{const item=q.parentElement;const wasOpen=item.classList.contains('open');document.querySelectorAll('.faq-item').forEach(i=>i

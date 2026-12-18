@@ -1,0 +1,1180 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>SlabStudio — Sign In</title>
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200%20120%20120%22%3E%0A%20%20%3Crect%20width%3D%22120%22%20height%3D%22120%22%20rx%3D%2222%22%20fill%3D%22%23EF9F27%22/%3E%0A%20%20%3Ccircle%20cx%3D%2260%22%20cy%3D%2262%22%20r%3D%2246%22%20fill%3D%22%23D85A30%22%20opacity%3D%22.18%22/%3E%0A%20%20%3Cline%20x1%3D%2214%22%20y1%3D%2248%22%20x2%3D%22106%22%20y2%3D%2248%22%20stroke%3D%22white%22%20stroke-width%3D%226%22%20stroke-linecap%3D%22round%22%20opacity%3D%22.75%22/%3E%0A%20%20%3Cline%20x1%3D%2214%22%20y1%3D%2264%22%20x2%3D%22106%22%20y2%3D%2264%22%20stroke%3D%22white%22%20stroke-width%3D%226%22%20stroke-linecap%3D%22round%22%20opacity%3D%22.75%22/%3E%0A%20%20%3Cline%20x1%3D%2214%22%20y1%3D%2280%22%20x2%3D%22106%22%20y2%3D%2280%22%20stroke%3D%22white%22%20stroke-width%3D%226%22%20stroke-linecap%3D%22round%22%20opacity%3D%22.75%22/%3E%0A%20%20%3Ccircle%20cx%3D%2242%22%20cy%3D%2238%22%20r%3D%229%22%20fill%3D%22white%22%20opacity%3D%22.9%22/%3E%0A%20%20%3Ccircle%20cx%3D%2278%22%20cy%3D%2238%22%20r%3D%229%22%20fill%3D%22white%22%20opacity%3D%22.9%22/%3E%0A%20%20%3Cpath%20d%3D%22M40%2090%20Q60%20104%2080%2090%22%20stroke%3D%22white%22%20stroke-width%3D%226%22%20fill%3D%22none%22%20stroke-linecap%3D%22round%22/%3E%0A%3C/svg%3E">
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,600;1,300;1,400;1,600&family=Jost:wght@300;400;500&family=DM+Mono:wght@300;400&display=swap" rel="stylesheet">
+<style>
+
+/* ─── MATTE PALETTE ──────────────────────────────────────────────── */
+:root {
+  /* Terracotta — desaturated, chalky, no gloss */
+  --tc:          #9e5a3c;   /* matte terracotta core */
+  --tc-muted:    #b87358;   /* mid terracotta */
+  --tc-dust:     #c9957a;   /* dusty pale terracotta */
+  --tc-blush:    #dbb8a6;   /* near-neutral blush */
+
+  /* Neutrals — warm grey-beige family */
+  --chalk:       #f0e9e0;   /* main light background */
+  --plaster:     #e4dcd3;   /* mid light surface */
+  --linen:       #d8cfc5;   /* border / divider */
+  --clay-grey:   #b8aea4;   /* muted mid tone */
+  --ash:         #8c847c;   /* subdued text */
+  --flint:       #5c5450;   /* medium dark text */
+  --charcoal:    #3a3230;   /* near-dark */
+  --kiln:        #241a16;   /* deepest dark */
+
+  /* Left panel — dark matte earth */
+  --panel-bg:    #2c1e18;   /* deep matte soil */
+  --panel-mid:   #3d2a22;   /* warmer mid */
+  --panel-edge:  #4e3629;   /* lighter edge */
+
+  /* Accents */
+  --moss:        #7a8c72;   /* muted sage green */
+  --slate:       #6b7d8c;   /* cool slate blue */
+}
+
+/* ─── FORM ERROR ─────────────────────────────────────────────────── */
+.form-error {
+  background: #fdf0f0;
+  border: 1px solid #e8c0c0;
+  color: #b84040;
+  font-size: 13px;
+  padding: 10px 14px;
+  border-radius: 4px;
+  margin-bottom: 4px;
+  line-height: 1.5;
+}
+
+/* ─── RESET ──────────────────────────────────────────────────────── */
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+html, body { height: 100%; }
+body {
+  font-family: 'Jost', sans-serif;
+  font-weight: 300;
+  background: var(--chalk);
+  color: var(--charcoal);
+  overflow: hidden; /* prevent scroll — full viewport page */
+}
+
+/* ─── PAGE ROUTING ───────────────────────────────────────────────── */
+.page { display: none; width: 100%; height: 100vh; }
+.page.active { display: flex; }
+
+/* ─── SHARED AUTH LAYOUT ─────────────────────────────────────────── */
+.auth-shell {
+  width: 100%;
+  height: 100vh;
+  display: grid;
+  grid-template-columns: 440px 1fr;
+  overflow: hidden;
+}
+
+/* ── LEFT PANEL ── */
+.auth-left {
+  background: white;
+  border-right: 1px solid #e8e2dc;
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  padding: 44px 44px 40px;
+  overflow: hidden;
+}
+
+/* subtle grid pattern */
+.auth-left::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background-image:
+    linear-gradient(#e8e2dc 1px, transparent 1px),
+    linear-gradient(90deg, #e8e2dc 1px, transparent 1px);
+  background-size: 32px 32px;
+  opacity: .4;
+  pointer-events: none;
+}
+
+/* warm bottom glow */
+.auth-left::after {
+  content: '';
+  position: absolute;
+  bottom: -60px;
+  right: -60px;
+  width: 260px;
+  height: 260px;
+  background: radial-gradient(circle, rgba(158,90,60,.08) 0%, transparent 70%);
+  pointer-events: none;
+}
+
+.auth-left-inner {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+}
+
+/* Logo */
+.logo {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-family: 'Cormorant Garamond', serif;
+  font-size: 20px;
+  font-weight: 600;
+  color: #241a16;
+  letter-spacing: -.01em;
+  text-decoration: none;
+  flex-shrink: 0;
+}
+.logo-mark {
+  width: 32px; height: 32px;
+  background: #9e5a3c;
+  border-radius: 50% 50% 50% 5px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 14px;
+  flex-shrink: 0;
+  transition: transform .3s;
+}
+.logo:hover .logo-mark { transform: rotate(-8deg); }
+
+/* Left headline */
+.left-headline {
+  margin-top: auto;
+  padding-bottom: 32px;
+}
+.left-tag {
+  font-family: 'DM Mono', monospace;
+  font-size: 9px;
+  letter-spacing: .2em;
+  text-transform: uppercase;
+  color: #9e5a3c;
+  margin-bottom: 16px;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.left-tag::before { content: ''; width: 18px; height: 1px; background: #9e5a3c; }
+.left-headline h2 {
+  font-family: 'Cormorant Garamond', serif;
+  font-size: clamp(36px, 4vw, 52px);
+  font-weight: 300;
+  line-height: 1.08;
+  color: #241a16;
+  letter-spacing: -.02em;
+  margin-bottom: 20px;
+}
+.left-headline h2 em { font-style: italic; color: #9e5a3c; }
+.left-headline p {
+  font-size: 14px;
+  line-height: 1.72;
+  color: #8c847c;
+  font-weight: 300;
+  max-width: 300px;
+}
+
+/* Perks list */
+.perks {
+  margin-top: 32px;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+.perk {
+  display: flex;
+  align-items: flex-start;
+  gap: 13px;
+}
+.perk-dot {
+  width: 6px; height: 6px;
+  border-radius: 50%;
+  background: #9e5a3c;
+  margin-top: 7px;
+  flex-shrink: 0;
+}
+.perk-text {
+  font-size: 13px;
+  color: #8c847c;
+  font-weight: 300;
+  line-height: 1.55;
+}
+.perk-text strong {
+  display: block;
+  font-size: 13px;
+  font-weight: 500;
+  color: #3a3230;
+  margin-bottom: 2px;
+}
+
+/* Footer note on left */
+.left-foot {
+  margin-top: auto;
+  padding-top: 28px;
+  font-family: 'DM Mono', monospace;
+  font-size: 10px;
+  color: #b8aea4;
+  letter-spacing: .06em;
+}
+
+/* Decorative SVG vessel silhouette */
+.vessel-deco {
+  position: absolute;
+  top: 50%;
+  right: -40px;
+  transform: translateY(-50%);
+  opacity: .06;
+  pointer-events: none;
+}
+
+/* ── RIGHT PANEL ── */
+.auth-right {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 60px 72px;
+  background: #f0e9e0;
+  position: relative;
+  overflow-y: auto;
+}
+
+/* subtle grid pattern on right */
+.auth-right::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background-image:
+    linear-gradient(rgba(184,174,164,.18) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(184,174,164,.18) 1px, transparent 1px);
+  background-size: 32px 32px;
+  pointer-events: none;
+}
+
+.form-wrap {
+  width: 100%;
+  max-width: 380px;
+  position: relative;
+  z-index: 1;
+}
+
+/* Staggered fade-up animation on page enter */
+.form-wrap > * {
+  opacity: 0;
+  transform: translateY(16px);
+  animation: slideIn .5s ease forwards;
+}
+.form-wrap > *:nth-child(1) { animation-delay: .05s; }
+.form-wrap > *:nth-child(2) { animation-delay: .12s; }
+.form-wrap > *:nth-child(3) { animation-delay: .18s; }
+.form-wrap > *:nth-child(4) { animation-delay: .24s; }
+.form-wrap > *:nth-child(5) { animation-delay: .30s; }
+.form-wrap > *:nth-child(6) { animation-delay: .36s; }
+.form-wrap > *:nth-child(7) { animation-delay: .42s; }
+.form-wrap > *:nth-child(8) { animation-delay: .48s; }
+
+@keyframes slideIn {
+  to { opacity: 1; transform: translateY(0); }
+}
+
+/* Form heading */
+.form-eyebrow {
+  font-family: 'DM Mono', monospace;
+  font-size: 9px;
+  letter-spacing: .2em;
+  text-transform: uppercase;
+  color: var(--tc);
+  margin-bottom: 10px;
+}
+.form-title {
+  font-family: 'Cormorant Garamond', serif;
+  font-size: 38px;
+  font-weight: 300;
+  color: var(--kiln);
+  letter-spacing: -.02em;
+  line-height: 1.1;
+  margin-bottom: 6px;
+}
+.form-subtitle {
+  font-size: 13px;
+  color: var(--ash);
+  font-weight: 300;
+  margin-bottom: 32px;
+  line-height: 1.5;
+}
+.form-subtitle a {
+  color: var(--tc);
+  text-decoration: none;
+  border-bottom: 1px solid rgba(158,90,60,.3);
+  transition: border-color .2s;
+  cursor: pointer;
+}
+.form-subtitle a:hover { border-color: var(--tc); }
+
+/* Plan badge (signup only) */
+.plan-badge {
+  background: var(--plaster);
+  border: 1px solid var(--linen);
+  border-radius: 5px;
+  padding: 13px 16px;
+  margin-bottom: 26px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+.plan-badge-left .plan-name {
+  font-size: 13px;
+  font-weight: 400;
+  color: var(--charcoal);
+  margin-bottom: 4px;
+}
+.plan-pill {
+  display: inline-block;
+  background: var(--tc);
+  color: var(--chalk);
+  font-family: 'DM Mono', monospace;
+  font-size: 9px;
+  letter-spacing: .1em;
+  padding: 3px 9px;
+  border-radius: 100px;
+}
+.plan-badge-right {
+  font-family: 'Cormorant Garamond', serif;
+  font-size: 28px;
+  font-weight: 600;
+  color: var(--tc);
+  line-height: 1;
+}
+
+/* Field group */
+.fg { margin-bottom: 16px; }
+.fg label {
+  display: block;
+  font-family: 'DM Mono', monospace;
+  font-size: 9px;
+  letter-spacing: .15em;
+  text-transform: uppercase;
+  color: var(--ash);
+  margin-bottom: 7px;
+  font-weight: 300;
+}
+.fg input {
+  width: 100%;
+  background: var(--plaster);
+  border: 1.5px solid var(--linen);
+  color: var(--charcoal);
+  font-family: 'Jost', sans-serif;
+  font-weight: 300;
+  font-size: 14px;
+  padding: 11px 14px;
+  outline: none;
+  border-radius: 3px;
+  transition: border-color .2s, background .2s, box-shadow .2s;
+  -webkit-appearance: none;
+}
+.fg input::placeholder { color: var(--clay-grey); }
+.fg input:focus {
+  border-color: var(--tc);
+  background: #ede5dc;
+  box-shadow: 0 0 0 3px rgba(158,90,60,.1);
+}
+
+/* Two-col row */
+.fg-row {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+}
+
+/* Password row with link */
+.pw-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  margin-bottom: 7px;
+}
+.pw-row label {
+  font-family: 'DM Mono', monospace;
+  font-size: 9px;
+  letter-spacing: .15em;
+  text-transform: uppercase;
+  color: var(--ash);
+  font-weight: 300;
+}
+.pw-row a {
+  font-size: 11px;
+  color: var(--ash);
+  text-decoration: none;
+  border-bottom: 1px solid transparent;
+  transition: color .2s, border-color .2s;
+}
+.pw-row a:hover { color: var(--tc); border-color: rgba(158,90,60,.35); }
+
+/* Divider */
+.divider {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  margin: 18px 0;
+  font-family: 'DM Mono', monospace;
+  font-size: 10px;
+  color: var(--clay-grey);
+  letter-spacing: .1em;
+}
+.divider::before, .divider::after {
+  content: '';
+  flex: 1;
+  height: 1px;
+  background: var(--linen);
+}
+
+/* Buttons */
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  width: 100%;
+  font-family: 'Jost', sans-serif;
+  font-size: 14px;
+  font-weight: 400;
+  letter-spacing: .04em;
+  cursor: pointer;
+  border: none;
+  padding: 12px 24px;
+  border-radius: 3px;
+  transition: all .2s;
+  position: relative;
+  overflow: hidden;
+}
+
+/* Primary — matte terracotta */
+.btn-primary {
+  background: var(--tc);
+  color: var(--chalk);
+  margin-bottom: 10px;
+}
+.btn-primary::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: rgba(0,0,0,0);
+  transition: background .2s;
+}
+.btn-primary:hover::after { background: rgba(0,0,0,.08); }
+.btn-primary:hover { transform: translateY(-1px); box-shadow: 0 6px 20px rgba(158,90,60,.22); }
+.btn-primary:active { transform: translateY(0); box-shadow: none; }
+
+/* Social / outline */
+.btn-social {
+  background: white;
+  color: #5c5450;
+  border: 1.5px solid #e0d9d2;
+  font-size: 13px;
+}
+.btn-social:hover { background: #f0e9e0; border-color: #b8aea4; }
+
+/* Google icon (inline SVG) */
+.g-icon {
+  width: 16px; height: 16px;
+  flex-shrink: 0;
+}
+
+/* Footer note */
+.form-note {
+  margin-top: 20px;
+  font-size: 11px;
+  color: var(--clay-grey);
+  text-align: center;
+  line-height: 1.6;
+  font-weight: 300;
+}
+.form-note a {
+  color: var(--ash);
+  text-decoration: none;
+  border-bottom: 1px solid transparent;
+  transition: color .2s, border-color .2s;
+  cursor: pointer;
+}
+.form-note a:hover { color: var(--tc); border-color: rgba(158,90,60,.3); }
+
+/* ─── RESPONSIVE ─────────────────────────────────────────────────── */
+@media (max-width: 900px) {
+  body { overflow: auto; }
+  .page { height: auto; }
+  .auth-shell { grid-template-columns: 1fr; }
+  .auth-left { display: none; }
+  .auth-right { padding: 48px 32px; min-height: 100vh; }
+}
+@media (max-width: 480px) {
+  .auth-right { padding: 36px 20px; }
+  .fg-row { grid-template-columns: 1fr; }
+}
+
+/* ─── TAB SWITCHER (demo nav) ────────────────────────────────────── */
+.demo-nav {
+  position: fixed;
+  top: 16px;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 999;
+  display: flex;
+  background: white;
+  border: 1px solid #e0d9d2;
+  border-radius: 100px;
+  padding: 4px;
+  gap: 2px;
+  box-shadow: 0 2px 16px rgba(58,50,48,.08);
+}
+.demo-tab {
+  font-family: 'DM Mono', monospace;
+  font-size: 10px;
+  letter-spacing: .12em;
+  text-transform: uppercase;
+  padding: 7px 20px;
+  border-radius: 100px;
+  border: none;
+  cursor: pointer;
+  background: transparent;
+  color: #8c847c;
+  transition: all .2s;
+}
+.demo-tab.active {
+  background: var(--tc);
+  color: white;
+}
+
+</style>
+  <!-- Google Identity Services -->
+  <meta name="google-signin-client_id" content="508634112541-jpebsbr1gs46s69hnqftn8ohj5l5s1hp.apps.googleusercontent.com">
+  <script src="https://accounts.google.com/gsi/client" async defer></script>
+</head>
+<body>
+
+<!-- Demo tab switcher -->
+<div class="demo-nav">
+  <button class="demo-tab active" onclick="showPage('login')">Sign In</button>
+  <button class="demo-tab" onclick="showPage('signup')">Sign Up</button>
+</div>
+
+
+<!-- ═══════════════════════════════════════════════════════════════
+     PAGE: LOGIN
+═══════════════════════════════════════════════════════════════════ -->
+<div class="page active" id="page-login">
+<div class="auth-shell">
+
+  <!-- Left panel -->
+  <aside class="auth-left">
+    <div class="auth-left-inner">
+
+      <a href="https://slabstudio.diabloatelier.com/slabstudio_landing" class="logo">
+        <div class="logo-mark"><svg width="100%" height="100%" viewBox="0 0 120 120" fill="none" xmlns="http://www.w3.org/2000/svg">
+  <rect x="0" y="0" width="120" height="120" rx="20" fill="#C4522A"/>
+  <path d="M48 22 L72 22 L76 34 L44 34 Z" fill="white" opacity=".95"/>
+  <path d="M44 34 C38 44 26 54 24 70 C22 86 34 98 60 98 C86 98 98 86 96 70 C94 54 82 44 76 34 Z" fill="white" opacity=".95"/>
+  <rect x="44" y="20" width="32" height="6" rx="3" fill="white"/>
+  <path d="M32 58 Q60 52 88 58" stroke="#C4522A" stroke-width="2.5" fill="none" stroke-linecap="round" opacity=".6"/>
+  <path d="M27 72 Q60 64 93 72" stroke="#C4522A" stroke-width="2.5" fill="none" stroke-linecap="round" opacity=".6"/>
+  <line x1="60" y1="22" x2="60" y2="97" stroke="#C4522A" stroke-width="1.5" stroke-dasharray="4 3" opacity=".35"/>
+</svg></div>
+        SlabStudio
+      </a>
+
+      <div class="left-headline">
+        <div class="left-tag">Ceramic template generator</div>
+        <h2>Welcome<br>back to the<br><em>studio.</em></h2>
+        <p>Your saved designs, clay profiles, and templates are right where you left them.</p>
+        <div style="margin-top:24px;opacity:.35">
+          <svg width="72" height="80" viewBox="0 0 120 140" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <circle cx="60" cy="68" r="50" fill="white"/>
+            <line x1="10" y1="54" x2="110" y2="54" stroke="#9e5a3c" stroke-width="4.5" stroke-linecap="round" opacity=".6"/>
+            <line x1="10" y1="68" x2="110" y2="68" stroke="#9e5a3c" stroke-width="4.5" stroke-linecap="round" opacity=".6"/>
+            <line x1="10" y1="82" x2="110" y2="82" stroke="#9e5a3c" stroke-width="4.5" stroke-linecap="round" opacity=".6"/>
+            <circle cx="44" cy="54" r="7" fill="#241a16"/>
+            <circle cx="76" cy="54" r="7" fill="#241a16"/>
+            <path d="M44 80 Q60 92 76 80" stroke="#241a16" stroke-width="4.5" fill="none" stroke-linecap="round"/>
+          </svg>
+        </div>
+
+        <div class="perks">
+          <div class="perk">
+            <div class="perk-dot"></div>
+            <div class="perk-text">
+              <strong>Your designs are safe</strong>
+              All saved forms sync to your account automatically.
+            </div>
+          </div>
+          <div class="perk">
+            <div class="perk-dot"></div>
+            <div class="perk-text">
+              <strong>Re-download anytime</strong>
+              All generated SVG templates are stored and re-downloadable.
+            </div>
+          </div>
+          <div class="perk">
+            <div class="perk-dot"></div>
+            <div class="perk-text">
+              <strong>Pick up where you left off</strong>
+              Profile editor restores your last active form on sign-in.
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="left-foot">© 2025 SlabStudio</div>
+    </div>
+
+    <!-- Decorative vessel silhouette -->
+    <svg class="vessel-deco" width="240" height="360" viewBox="0 0 240 360" fill="none" xmlns="http://www.w3.org/2000/svg">
+      <path d="M120 20 C80 20 52 40 44 80 C36 120 32 150 32 180 C32 230 52 280 80 310 C96 328 108 340 120 340 C132 340 144 328 160 310 C188 280 208 230 208 180 C208 150 204 120 196 80 C188 40 160 20 120 20Z" fill="white"/>
+    </svg>
+  </aside>
+
+  <!-- Right panel: form -->
+  <main class="auth-right">
+    <div class="form-wrap">
+
+      <div class="form-eyebrow">Sign in</div>
+      <h1 class="form-title">Good to<br>see you.</h1>
+      <p class="form-subtitle">
+        Don't have an account?
+        <a onclick="showPage('signup')">Start your free trial</a>
+      </p>
+
+      <div class="fg">
+        <label>Email address</label>
+        <input id="login-email" type="email" placeholder="you@studio.com" autocomplete="email">
+      </div>
+
+      <div class="fg">
+        <div class="pw-row">
+          <label>Password</label>
+          <a onclick="showPage('forgot')" style="cursor:pointer">Forgot password?</a>
+        </div>
+        <input id="login-password" type="password" placeholder="••••••••" autocomplete="current-password">
+      </div>
+
+      <div id="login-error" class="form-error" style="display:none"></div>
+
+      <button class="btn btn-primary" id="login-btn" onclick="handleLogin()">
+        Sign in to SlabStudio
+      </button>
+
+      <div class="divider">or continue with</div>
+
+      <button class="btn btn-social" onclick="handleGoogleAuth()">
+        <svg class="g-icon" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+          <path d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92c-.26 1.37-1.04 2.53-2.21 3.31v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.09z" fill="#4285F4"/>
+          <path d="M12 23c2.97 0 5.46-.98 7.28-2.66l-3.57-2.77c-.98.66-2.23 1.06-3.71 1.06-2.86 0-5.29-1.93-6.16-4.53H2.18v2.84C3.99 20.53 7.7 23 12 23z" fill="#34A853"/>
+          <path d="M5.84 14.09c-.22-.66-.35-1.36-.35-2.09s.13-1.43.35-2.09V7.07H2.18C1.43 8.55 1 10.22 1 12s.43 3.45 1.18 4.93l2.85-2.22.81-.62z" fill="#FBBC05"/>
+          <path d="M12 5.38c1.62 0 3.06.56 4.21 1.64l3.15-3.15C17.45 2.09 14.97 1 12 1 7.7 1 3.99 3.47 2.18 7.07l3.66 2.84c.87-2.6 3.3-4.53 6.16-4.53z" fill="#EA4335"/>
+        </svg>
+        Continue with Google
+      </button>
+
+      <p class="form-note">
+        By creating an account you agree to our <a href="https://slabstudio.diabloatelier.com/slabstudio_terms" target="_blank" style="color:var(--tc)">Terms of Service</a> and <a href="https://slabstudio.diabloatelier.com/slabstudio_privacy" target="_blank" style="color:var(--tc)">Privacy Policy</a>. We use only essential cookies — no tracking.</p>
+
+    </div>
+  </main>
+
+</div>
+</div><!-- /page-login -->
+
+
+<!-- ═══════════════════════════════════════════════════════════════
+     PAGE: SIGNUP
+═══════════════════════════════════════════════════════════════════ -->
+<div class="page" id="page-signup">
+<div class="auth-shell">
+
+  <!-- Left panel -->
+  <aside class="auth-left">
+    <div class="auth-left-inner">
+
+      <a href="https://slabstudio.diabloatelier.com/slabstudio_landing" class="logo">
+        <div class="logo-mark"><svg width="100%" height="100%" viewBox="0 0 120 120" fill="none" xmlns="http://www.w3.org/2000/svg">
+  <rect x="0" y="0" width="120" height="120" rx="20" fill="#C4522A"/>
+  <path d="M48 22 L72 22 L76 34 L44 34 Z" fill="white" opacity=".95"/>
+  <path d="M44 34 C38 44 26 54 24 70 C22 86 34 98 60 98 C86 98 98 86 96 70 C94 54 82 44 76 34 Z" fill="white" opacity=".95"/>
+  <rect x="44" y="20" width="32" height="6" rx="3" fill="white"/>
+  <path d="M32 58 Q60 52 88 58" stroke="#C4522A" stroke-width="2.5" fill="none" stroke-linecap="round" opacity=".6"/>
+  <path d="M27 72 Q60 64 93 72" stroke="#C4522A" stroke-width="2.5" fill="none" stroke-linecap="round" opacity=".6"/>
+  <line x1="60" y1="22" x2="60" y2="97" stroke="#C4522A" stroke-width="1.5" stroke-dasharray="4 3" opacity=".35"/>
+</svg></div>
+        SlabStudio
+      </a>
+
+      <div class="left-headline">
+        <div class="left-tag">14-day free trial</div>
+        <h2>Start building<br><em>precisely</em><br>today.</h2>
+        <p>Join 420 ceramic artists who generate geometrically exact slab templates in seconds.</p>
+
+        <div class="perks">
+          <div class="perk">
+            <div class="perk-dot"></div>
+            <div class="perk-text">
+              <strong>14 days free, no card needed</strong>
+              Full Studio access from the moment you sign up.
+            </div>
+          </div>
+          <div class="perk">
+            <div class="perk-dot"></div>
+            <div class="perk-text">
+              <strong>Unlimited templates</strong>
+              Round forms, faceted forms, any profile — no limits during trial.
+            </div>
+          </div>
+          <div class="perk">
+            <div class="perk-dot"></div>
+            <div class="perk-text">
+              <strong>Cancel any time</strong>
+              No commitment. Your designs are yours to export and keep.
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="left-foot">© 2025 SlabStudio</div>
+    </div>
+
+    <!-- Decorative vessel silhouette -->
+    <svg class="vessel-deco" width="240" height="360" viewBox="0 0 240 360" fill="none" xmlns="http://www.w3.org/2000/svg">
+      <path d="M120 20 C80 20 52 40 44 80 C36 120 32 150 32 180 C32 230 52 280 80 310 C96 328 108 340 120 340 C132 340 144 328 160 310 C188 280 208 230 208 180 C208 150 204 120 196 80 C188 40 160 20 120 20Z" fill="white"/>
+    </svg>
+  </aside>
+
+  <!-- Right panel: form -->
+  <main class="auth-right">
+    <div class="form-wrap">
+
+      <div class="form-eyebrow">Create account</div>
+      <h1 class="form-title">Join the<br>studio.</h1>
+      <p class="form-subtitle">
+        Already have an account?
+        <a onclick="showPage('login')">Sign in</a>
+      </p>
+
+      <!-- Plan summary badge -->
+      <div class="plan-badge">
+        <div class="plan-badge-left">
+          <div class="plan-name">Studio Plan — free trial</div>
+          <span class="plan-pill">Then €9 / month</span>
+        </div>
+        <div class="plan-badge-right">€0</div>
+      </div>
+
+      <div class="fg-row">
+        <div class="fg">
+          <label>First name</label>
+          <input id="signup-firstname" type="text" placeholder="Elena" autocomplete="given-name">
+        </div>
+        <div class="fg">
+          <label>Last name</label>
+          <input id="signup-lastname" type="text" placeholder="García" autocomplete="family-name">
+        </div>
+      </div>
+
+      <div class="fg">
+        <label>Email address</label>
+        <input id="signup-email" type="email" placeholder="you@studio.com" autocomplete="email">
+      </div>
+
+      <div class="fg">
+        <label>Password</label>
+        <input id="signup-password" type="password" placeholder="Choose a strong password" autocomplete="new-password">
+      </div>
+
+      <div id="signup-error" class="form-error" style="display:none"></div>
+
+      <button class="btn btn-primary" id="signup-btn" onclick="handleSignup()">
+        Start 14-day free trial
+      </button>
+
+      <div class="divider">or continue with</div>
+
+      <button class="btn btn-social" onclick="handleGoogleAuth()">
+        <svg class="g-icon" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+          <path d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92c-.26 1.37-1.04 2.53-2.21 3.31v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.09z" fill="#4285F4"/>
+          <path d="M12 23c2.97 0 5.46-.98 7.28-2.66l-3.57-2.77c-.98.66-2.23 1.06-3.71 1.06-2.86 0-5.29-1.93-6.16-4.53H2.18v2.84C3.99 20.53 7.7 23 12 23z" fill="#34A853"/>
+          <path d="M5.84 14.09c-.22-.66-.35-1.36-.35-2.09s.13-1.43.35-2.09V7.07H2.18C1.43 8.55 1 10.22 1 12s.43 3.45 1.18 4.93l2.85-2.22.81-.62z" fill="#FBBC05"/>
+          <path d="M12 5.38c1.62 0 3.06.56 4.21 1.64l3.15-3.15C17.45 2.09 14.97 1 12 1 7.7 1 3.99 3.47 2.18 7.07l3.66 2.84c.87-2.6 3.3-4.53 6.16-4.53z" fill="#EA4335"/>
+        </svg>
+        Continue with Google
+      </button>
+
+      <p class="form-note">
+        By creating an account you agree to our
+        <a href="https://slabstudio.diabloatelier.com/slabstudio_terms">Terms</a> and <a href="https://slabstudio.diabloatelier.com/slabstudio_privacy">Privacy</a>.
+        No credit card required.
+      </p>
+
+    </div>
+  </main>
+
+</div>
+</div><!-- /page-signup -->
+
+<!-- ─── FORGOT PASSWORD ──────────────────────────────────────────── -->
+<div class="page" id="page-forgot">
+  <div class="right-panel">
+    <div class="form-eyebrow">Password reset</div>
+    <h1 class="form-title">Forgot your<br>password?</h1>
+    <p class="form-subtitle">Enter your email and we'll send a reset link.</p>
+
+    <div class="fg">
+      <label>Email address</label>
+      <input id="forgot-email" type="email" placeholder="you@studio.com" autocomplete="email">
+    </div>
+
+    <div id="forgot-error" class="form-error" style="display:none"></div>
+    <div id="forgot-success" style="display:none;background:#eef5f0;border:1px solid #a8d4b3;border-radius:4px;padding:12px 14px;font-size:13px;color:#3a7d52;margin-bottom:16px"></div>
+
+    <button class="btn btn-primary" id="forgot-btn" onclick="handleForgot()">
+      Send reset link
+    </button>
+
+    <p class="form-note" style="margin-top:16px">
+      <a onclick="showPage('login')" style="cursor:pointer">← Back to sign in</a>
+    </p>
+  </div>
+</div><!-- /page-forgot -->
+
+
+<!-- ─── RESET PASSWORD ───────────────────────────────────────────── -->
+<div class="page" id="page-reset">
+  <div class="right-panel">
+    <div class="form-eyebrow">Set new password</div>
+    <h1 class="form-title">Choose a new<br>password.</h1>
+    <p class="form-subtitle">Pick something strong — at least 8 characters.</p>
+
+    <div class="fg">
+      <label>New password</label>
+      <input id="reset-password" type="password" placeholder="New password" autocomplete="new-password">
+    </div>
+    <div class="fg">
+      <label>Confirm password</label>
+      <input id="reset-confirm" type="password" placeholder="Confirm password" autocomplete="new-password">
+    </div>
+
+    <div id="reset-error" class="form-error" style="display:none"></div>
+
+    <button class="btn btn-primary" id="reset-btn" onclick="handleReset()">
+      Set new password
+    </button>
+  </div>
+</div><!-- /page-reset -->
+
+
+
+
+<script>
+// ─── API config ───────────────────────────────────────────────────
+// In production this would be '' (same origin). Set to your server
+// address during local development e.g. 'http://localhost:3000'
+const API_BASE = window.SS_API_BASE || 'https://web-production-c0039.up.railway.app';
+
+// ─── Token store ─────────────────────────────────────────────────
+const Auth = {
+  set(accessToken, refreshToken, user) {
+    localStorage.setItem('ss_access',  accessToken);
+    localStorage.setItem('ss_refresh', refreshToken);
+    localStorage.setItem('ss_user',    JSON.stringify(user));
+  },
+  clear() {
+    ['ss_access','ss_refresh','ss_user'].forEach(k => localStorage.removeItem(k));
+  },
+  get accessToken()  { return localStorage.getItem('ss_access'); },
+  get refreshToken() { return localStorage.getItem('ss_refresh'); },
+  get user()         { try { return JSON.parse(localStorage.getItem('ss_user')); } catch { return null; } },
+  get isLoggedIn()   { return !!this.accessToken; },
+};
+
+// ─── On load: redirect if already authenticated ───────────────────
+window.addEventListener('DOMContentLoaded', () => {
+  if (Auth.isLoggedIn) {
+    window.location.href = '/slabstudio_dashboard';
+    return;
+  }
+  // Read URL params — ?mode=signup|reset|forgot  &token=xxx
+  const params = new URLSearchParams(window.location.search);
+  const mode   = params.get('mode');
+  const token  = params.get('token');
+
+  if (mode === 'reset' && token) {
+    window._resetToken = token;
+    showPage('reset');
+  } else if (mode === 'signup') {
+    showPage('signup');
+  } else if (mode === 'forgot') {
+    showPage('forgot');
+  }
+
+  // Allow Enter key to submit
+  document.addEventListener('keydown', e => {
+    if (e.key !== 'Enter') return;
+    const active = document.querySelector('.page.active');
+    if (!active) return;
+    if (active.id === 'page-login')   handleLogin();
+    if (active.id === 'page-signup')  handleSignup();
+    if (active.id === 'page-forgot')  handleForgot();
+    if (active.id === 'page-reset')   handleReset();
+  });
+});
+
+// ─── Page switcher ────────────────────────────────────────────────
+function showPage(id) {
+  document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+  document.querySelectorAll('.demo-tab').forEach(t => t.classList.remove('active'));
+  const pg = document.getElementById('page-' + id);
+  if (pg) pg.classList.add('active');
+  const tabs = document.querySelectorAll('.demo-tab');
+  if (id === 'login')  tabs[0].classList.add('active');
+  if (id === 'signup') tabs[1].classList.add('active');
+  // Hide tab bar for forgot/reset flows
+  const tabBar = document.querySelector('.demo-tabs');
+  if (tabBar) tabBar.style.display = (id === 'forgot' || id === 'reset') ? 'none' : '';
+  showError('login-error', '');
+  showError('signup-error', '');
+  showError('forgot-error', '');
+  showError('reset-error', '');
+}
+
+// ─── UI helpers ───────────────────────────────────────────────────
+function showError(id, msg) {
+  const el = document.getElementById(id);
+  if (!el) return;
+  if (msg) { el.textContent = msg; el.style.display = 'block'; }
+  else     { el.textContent = '';  el.style.display = 'none'; }
+}
+
+function setLoading(btnId, loading, defaultText) {
+  const btn = document.getElementById(btnId);
+  if (!btn) return;
+  btn.disabled = loading;
+  btn.textContent = loading ? 'Please wait…' : defaultText;
+}
+
+// ─── API call helper ─────────────────────────────────────────────
+// apiFetch — generic fetch with optional body and method (used by Google OAuth)
+async function apiFetch(path, opts = {}) {
+  const res = await fetch(API_BASE + path, {
+    method:  opts.method || 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body:    opts.body || undefined,
+  });
+  const data = await res.json();
+  if (!res.ok) throw new Error(data.error || `Request failed (${res.status})`);
+  return data;
+}
+
+async function apiPost(path, body) {
+  const res = await fetch(API_BASE + path, {
+    method : 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body   : JSON.stringify(body),
+  });
+  const data = await res.json();
+  if (!res.ok) throw new Error(data.error || `Request failed (${res.status})`);
+  return data;
+}
+
+// ─── LOGIN ───────────────────────────────────────────────────────
+async function handleLogin() {
+  const email    = document.getElementById('login-email').value.trim();
+  const password = document.getElementById('login-password').value;
+
+  showError('login-error', '');
+
+  if (!email || !password) {
+    return showError('login-error', 'Please enter your email and password.');
+  }
+
+  setLoading('login-btn', true, 'Sign in to SlabStudio');
+  try {
+    const data = await apiPost('/api/auth/login', { email, password });
+    Auth.set(data.accessToken, data.refreshToken, data.user);
+    // Brief success flash before redirect
+    const btn = document.getElementById('login-btn');
+    btn.textContent = '✓ Signed in — redirecting…';
+    btn.style.background = '#4a7c59';
+    setTimeout(() => { window.location.href = '/slabstudio_dashboard'; }, 600);
+  } catch (err) {
+    showError('login-error', err.message);
+    setLoading('login-btn', false, 'Sign in to SlabStudio');
+  }
+}
+
+// ─── SIGNUP ──────────────────────────────────────────────────────
+async function handleSignup() {
+  const firstName = document.getElementById('signup-firstname').value.trim();
+  const lastName  = document.getElementById('signup-lastname').value.trim();
+  const email     = document.getElementById('signup-email').value.trim();
+  const password  = document.getElementById('signup-password').value;
+
+  showError('signup-error', '');
+
+  if (!firstName) return showError('signup-error', 'Please enter your first name.');
+  if (!email)     return showError('signup-error', 'Please enter your email address.');
+  if (!password)  return showError('signup-error', 'Please choose a password.');
+  if (password.length < 8) return showError('signup-error', 'Password must be at least 8 characters.');
+
+  const name = [firstName, lastName].filter(Boolean).join(' ');
+
+  setLoading('signup-btn', true, 'Start 14-day free trial');
+  try {
+    const data = await apiPost('/api/auth/register', { name, email, password });
+    Auth.set(data.accessToken, data.refreshToken, data.user);
+    const btn = document.getElementById('signup-btn');
+    btn.textContent = '✓ Account created — redirecting…';
+    btn.style.background = '#4a7c59';
+    setTimeout(() => { window.location.href = '/slabstudio_dashboard'; }, 600);
+  } catch (err) {
+    showError('signup-error', err.message);
+    setLoading('signup-btn', false, 'Start 14-day free trial');
+  }
+}
+
+// ─── FORGOT PASSWORD ─────────────────────────────────────────────
+async function handleForgot() {
+  const em = document.getElementById('forgot-email').value.trim();
+  showError('forgot-error', '');
+  document.getElementById('forgot-success').style.display = 'none';
+  if (!em) return showError('forgot-error', 'Please enter your email address.');
+  setLoading('forgot-btn', true, 'Send reset link');
+  try {
+    await apiPost('/api/auth/forgot-password', { email: em });
+    document.getElementById('forgot-success').textContent =
+      'Reset link sent — check your inbox (and spam folder).';
+    document.getElementById('forgot-success').style.display = 'block';
+    setLoading('forgot-btn', false, 'Send reset link');
+  } catch (err) {
+    // Always show success to prevent user enumeration
+    document.getElementById('forgot-success').textContent =
+      'If that email exists, a reset link has been sent.';
+    document.getElementById('forgot-success').style.display = 'block';
+    setLoading('forgot-btn', false, 'Send reset link');
+  }
+}
+
+// ─── RESET PASSWORD ───────────────────────────────────────────────
+async function handleReset() {
+  const pw  = document.getElementById('reset-password').value;
+  const pw2 = document.getElementById('reset-confirm').value;
+  showError('reset-error', '');
+  if (!pw || pw.length < 8) return showError('reset-error', 'Password must be at least 8 characters.');
+  if (pw !== pw2)           return showError('reset-error', 'Passwords do not match.');
+  if (!window._resetToken)  return showError('reset-error', 'Invalid reset link. Please request a new one.');
+  setLoading('reset-btn', true, 'Set new password');
+  try {
+    await apiPost('/api/auth/reset-password', { token: window._resetToken, newPassword: pw });
+    const btn = document.getElementById('reset-btn');
+    btn.textContent = '✓ Password updated — signing you in…';
+    btn.style.background = '#4a7c59';
+    setTimeout(() => showPage('login'), 1800);
+  } catch (err) {
+    showError('reset-error', err.message);
+    setLoading('reset-btn', false, 'Set new password');
+  }
+}
+
+// ══════════════════════════════════════════════════
+//  GOOGLE OAUTH
+// ══════════════════════════════════════════════════
+const GOOGLE_CLIENT_ID = window.GOOGLE_CLIENT_ID || '508634112541-jpebsbr1gs46s69hnqftn8ohj5l5s1hp.apps.googleusercontent.com';
+
+function handleGoogleAuth() {
+  if (!GOOGLE_CLIENT_ID) {
+    // GOOGLE_CLIENT_ID is set — this branch should not be reached
+    console.warn('Google Client ID missing');
+    return;
+    return;
+  }
+  // Use Google's One Tap / popup flow
+  google.accounts.id.initialize({
+    client_id:    GOOGLE_CLIENT_ID,
+    callback:     onGoogleCredential,
+    auto_select:  false,
+    cancel_on_tap_outside: true,
+  });
+  google.accounts.id.prompt((notification) => {
+    if (notification.isNotDisplayed() || notification.isSkippedMoment()) {
+      // Fallback to popup
+      const client = google.accounts.oauth2.initTokenClient({
+        client_id: GOOGLE_CLIENT_ID,
+        scope:     'openid email profile',
+        callback:  onGoogleToken,
+      });
+      client.requestAccessToken({ prompt: 'select_account' });
+    }
+  });
+}
+
+async function onGoogleCredential(response) {
+  // response.credential is a JWT id_token
+  try {
+    setLoading(true);
+    const data = await apiFetch('/api/auth/google', {
+      method: 'POST',
+      body:   JSON.stringify({ id_token: response.credential }),
+    });
+    onAuthSuccess(data);
+  } catch(e) {
+    setLoading(false);
+    showError('login-error', e.message || 'Google sign-in failed.');
+  }
+}
+
+async function onGoogleToken(response) {
+  if (response.error) {
+    showError('login-error', 'Google sign-in was cancelled.');
+    return;
+  }
+  try {
+    setLoading(true);
+    const data = await apiFetch('/api/auth/google', {
+      method: 'POST',
+      body:   JSON.stringify({ access_token: response.access_token }),
+    });
+    onAuthSuccess(data);
+  } catch(e) {
+    setLoading(false);
+    showError('login-error', e.message || 'Google sign-in failed.');
+  }
+}
+
+function onAuthSuccess(data) {
+  localStorage.setItem('ss_access',  data.accessToken);
+  localStorage.setItem('ss_refresh', data.refreshToken);
+  localStorage.setItem('ss_user',    JSON.stringify(data.user));
+  const redirect = new URLSearchParams(window.location.search).get('redirect')
+    || 'https://slabstudio.diabloatelier.com/slabstudio_dashboard';
+  window.location.href = redirect;
+}
+
+</script>
+
+
+<!-- Legal footer -->
+<div style="text-align:center;padding:20px;font-family:'DM Mono',monospace;font-size:10px;
+color:var(--ash,#a09080);letter-spacing:.04em;border-top:1px solid var(--linen,#e8e0d4);margin-top:auto">
+  © 2026 Diablo Atelier SRL &nbsp;·&nbsp;
+  <a href="https://slabstudio.diabloatelier.com/slabstudio_terms" target="_blank" style="color:inherit">Terms</a> &nbsp;·&nbsp;
+  <a href="https://slabstudio.diabloatelier.com/slabstudio_privacy" target="_blank" style="color:inherit">Privacy</a> &nbsp;·&nbsp;
+  <a href="https://slabstudio.diabloatelier.com/slabstudio_cookies" target="_blank" style="color:inherit">Cookies</a> &nbsp;·&nbsp;
+  <a href="https://slabstudio.diabloatelier.com/slabstudio_refunds" target="_blank" style="color:inherit">Refunds</a> &nbsp;·&nbsp;
+  <a href="mailto:hello@diabloatelier.com" style="color:inherit">hello@diabloatelier.com</a>
+</div>
+
+<!-- Google not-configured toast -->
+<div id="_google_toast" style="position:fixed;bottom:24px;left:50%;transform:translateX(-50%);
+  background:var(--kiln);color:white;font-family:'Jost',sans-serif;font-size:13px;
+  padding:10px 20px;border-radius:6px;z-index:999;opacity:0;transition:opacity .3s;
+  pointer-events:none;white-space:nowrap;box-shadow:0 4px 16px rgba(0,0,0,.2)">
+  Google sign-in coming soon — please use email for now
+</div>
+</body>
+</html>

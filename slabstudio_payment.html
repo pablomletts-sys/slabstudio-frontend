@@ -1,0 +1,1144 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>SlabStudio — Checkout</title>
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200%20120%20120%22%3E%0A%20%20%3Crect%20width%3D%22120%22%20height%3D%22120%22%20rx%3D%2222%22%20fill%3D%22%23EF9F27%22/%3E%0A%20%20%3Ccircle%20cx%3D%2260%22%20cy%3D%2262%22%20r%3D%2246%22%20fill%3D%22%23D85A30%22%20opacity%3D%22.18%22/%3E%0A%20%20%3Cline%20x1%3D%2214%22%20y1%3D%2248%22%20x2%3D%22106%22%20y2%3D%2248%22%20stroke%3D%22white%22%20stroke-width%3D%226%22%20stroke-linecap%3D%22round%22%20opacity%3D%22.75%22/%3E%0A%20%20%3Cline%20x1%3D%2214%22%20y1%3D%2264%22%20x2%3D%22106%22%20y2%3D%2264%22%20stroke%3D%22white%22%20stroke-width%3D%226%22%20stroke-linecap%3D%22round%22%20opacity%3D%22.75%22/%3E%0A%20%20%3Cline%20x1%3D%2214%22%20y1%3D%2280%22%20x2%3D%22106%22%20y2%3D%2280%22%20stroke%3D%22white%22%20stroke-width%3D%226%22%20stroke-linecap%3D%22round%22%20opacity%3D%22.75%22/%3E%0A%20%20%3Ccircle%20cx%3D%2242%22%20cy%3D%2238%22%20r%3D%229%22%20fill%3D%22white%22%20opacity%3D%22.9%22/%3E%0A%20%20%3Ccircle%20cx%3D%2278%22%20cy%3D%2238%22%20r%3D%229%22%20fill%3D%22white%22%20opacity%3D%22.9%22/%3E%0A%20%20%3Cpath%20d%3D%22M40%2090%20Q60%20104%2080%2090%22%20stroke%3D%22white%22%20stroke-width%3D%226%22%20fill%3D%22none%22%20stroke-linecap%3D%22round%22/%3E%0A%3C/svg%3E">
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,600;1,300;1,400;1,600&family=Jost:wght@300;400;500&family=DM+Mono:wght@300;400&display=swap" rel="stylesheet">
+<style>
+/* ─── TOKENS ─────────────────────────────────────────────── */
+:root {
+  --tc:#b85c38; --tc-light:#d4784f; --tc-pale:#e8a882;
+  --sand:#e8d5b7; --sand-light:#f2e8d5; --cream:#faf4ec;
+  --bark:#6b4c35; --umber:#8c6245; --stone:#a08878;
+  --kiln:#241510; --soil:#3d2510; --moss:#6a7d5e;
+  --ok:#3a7d52; --ok-bg:#eef5f0; --ok-border:#a8d4b3;
+  --err:#b84040; --err-bg:#fdf0f0; --err-border:#e8c0c0;
+}
+*,*::before,*::after { box-sizing:border-box; margin:0; padding:0; }
+html { height:100%; }
+body { font-family:'Jost',sans-serif; font-weight:300; background:var(--cream); color:var(--soil); min-height:100vh; overflow-x:hidden; }
+a { text-decoration:none; }
+
+/* ─── NAV ──────────────────────────────────────────────── */
+.checkout-nav {
+  height:60px;
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  padding:0 40px;
+  background:white;
+  border-bottom:1px solid #e8e2dc;
+  position:sticky;
+  top:0;
+  z-index:100;
+}
+.nav-logo {
+  display:flex; align-items:center; gap:10px;
+  font-family:'Cormorant Garamond',serif; font-size:20px;
+  font-weight:600; color:var(--kiln); letter-spacing:-.01em;
+}
+.logo-pot {
+  width:30px; height:30px; background:var(--tc);
+  border-radius:8px; display:flex;
+  align-items:center; justify-content:center; font-size:13px;
+  transition:transform .3s;
+}
+.nav-logo:hover .logo-pot { transform:rotate(-8deg); }
+.nav-secure {
+  display:flex; align-items:center; gap:6px;
+  font-family:'DM Mono',monospace; font-size:10px;
+  letter-spacing:.1em; text-transform:uppercase; color:#b8aea4;
+}
+.nav-secure-icon { font-size:13px; }
+.nav-back {
+  font-size:13px; color:#8c847c; cursor:pointer;
+  display:flex; align-items:center; gap:5px;
+  transition:color .2s;
+}
+.nav-back:hover { color:var(--tc); }
+
+/* ─── CHECKOUT SHELL ────────────────────────────────────── */
+.checkout-shell {
+  display:grid;
+  grid-template-columns:1fr 460px;
+  min-height:calc(100vh - 60px);
+}
+
+/* ─── LEFT: FORM PANEL ──────────────────────────────────── */
+.form-panel {
+  padding:52px 56px;
+  background:white;
+  border-right:1px solid #e8e2dc;
+  display:flex;
+  flex-direction:column;
+}
+.form-panel-inner { max-width:480px; }
+
+/* Steps */
+.checkout-steps {
+  display:flex; align-items:center; gap:0; margin-bottom:44px;
+}
+.cs { display:flex; align-items:center; gap:8px; cursor:default; }
+.cs-dot {
+  width:24px; height:24px; border-radius:50%;
+  border:1.5px solid #e0d9d2; display:flex;
+  align-items:center; justify-content:center;
+  font-family:'DM Mono',monospace; font-size:10px;
+  color:#b8aea4; transition:all .2s; flex-shrink:0;
+}
+.cs.done .cs-dot  { background:var(--ok); border-color:var(--ok); color:white; }
+.cs.active .cs-dot { background:var(--tc); border-color:var(--tc); color:white; }
+.cs-label { font-size:12px; color:#b8aea4; letter-spacing:.03em; white-space:nowrap; transition:color .2s; }
+.cs.active .cs-label { color:var(--kiln); font-weight:400; }
+.cs.done .cs-label  { color:var(--ok); }
+.cs-line { flex:1; height:1px; background:#e8e2dc; margin:0 10px; min-width:20px; }
+
+/* Section labels */
+.form-section { margin-bottom:36px; }
+.form-section-title {
+  font-family:'DM Mono',monospace; font-size:10px;
+  letter-spacing:.18em; text-transform:uppercase;
+  color:#b8aea4; margin-bottom:20px; padding-bottom:10px;
+  border-bottom:1px solid #e8e2dc;
+}
+
+/* Plan switcher */
+.plan-switcher { display:grid; grid-template-columns:1fr 1fr; gap:10px; margin-bottom:4px; }
+.plan-opt {
+  border:1.5px solid #e0d9d2; border-radius:5px;
+  padding:14px 16px; cursor:pointer; transition:all .2s;
+  position:relative; background:white;
+}
+.plan-opt:hover { border-color:rgba(184,92,56,.3); background:rgba(184,92,56,.02); }
+.plan-opt.selected { border-color:var(--tc); background:rgba(184,92,56,.04); }
+.plan-opt-name {
+  font-family:'Cormorant Garamond',serif; font-size:18px;
+  font-weight:600; color:var(--kiln); margin-bottom:2px;
+}
+.plan-opt-price { font-family:'DM Mono',monospace; font-size:11px; color:var(--stone); }
+.plan-opt-check {
+  position:absolute; top:10px; right:10px;
+  width:18px; height:18px; border-radius:50%;
+  background:var(--tc); color:white;
+  font-size:10px; display:none;
+  align-items:center; justify-content:center;
+}
+.plan-opt.selected .plan-opt-check { display:flex; }
+
+/* Billing period */
+.billing-toggle-row { display:flex; gap:8px; margin-top:8px; }
+.billing-btn {
+  flex:1; padding:9px; border:1.5px solid #e0d9d2; border-radius:4px;
+  background:white; cursor:pointer; text-align:center;
+  font-family:'Jost',sans-serif; font-size:12.5px; font-weight:300;
+  color:#8c847c; transition:all .2s;
+}
+.billing-btn:hover { border-color:rgba(184,92,56,.3); color:var(--tc); }
+.billing-btn.active { border-color:var(--tc); color:var(--tc); background:rgba(184,92,56,.05); font-weight:400; }
+.billing-save {
+  font-family:'DM Mono',monospace; font-size:9px; letter-spacing:.08em;
+  background:var(--moss); color:white; padding:2px 7px;
+  border-radius:100px; margin-left:4px; vertical-align:middle;
+}
+
+/* Form fields */
+.fg { display:flex; flex-direction:column; gap:6px; margin-bottom:16px; }
+.fg:last-child { margin-bottom:0; }
+.fg label {
+  font-size:11px; letter-spacing:.1em; text-transform:uppercase;
+  color:#8c847c; font-family:'DM Mono',monospace;
+}
+.fg input, .fg select {
+  background:#faf6f2; border:1.5px solid #e0d9d2;
+  padding:11px 14px; font-size:14px; font-family:'Jost',sans-serif;
+  font-weight:300; color:var(--kiln); border-radius:3px;
+  outline:none; transition:border-color .15s, background .15s;
+  appearance:none;
+}
+.fg input:focus, .fg select:focus {
+  border-color:var(--tc); background:white;
+}
+.fg input.error, .fg select.error {
+  border-color:var(--err);
+}
+.fg input::placeholder { color:#c8c0b8; }
+.field-row { display:grid; grid-template-columns:1fr 1fr; gap:12px; }
+.field-row-3 { display:grid; grid-template-columns:1.8fr 1fr 1fr; gap:12px; }
+
+/* Card field special */
+.card-input-wrap { position:relative; }
+.card-input-wrap input { padding-right:80px; font-family:'DM Mono',monospace; letter-spacing:.08em; }
+.card-brand {
+  position:absolute; right:12px; top:50%; transform:translateY(-50%);
+  font-family:'DM Mono',monospace; font-size:10px; letter-spacing:.08em;
+  color:#b8aea4; pointer-events:none; transition:all .2s;
+}
+.card-brand.visa  { color:#1a1f71; }
+.card-brand.mc    { color:#eb001b; }
+.card-brand.amex  { color:#2e77bc; }
+
+/* Field hint */
+.fg-hint { font-size:11px; color:#b8aea4; margin-top:2px; }
+
+/* Coupon */
+.coupon-row { display:grid; grid-template-columns:1fr auto; gap:8px; align-items:start; }
+.coupon-row .fg { margin-bottom:0; }
+.coupon-apply {
+  margin-top:23px; /* align with input */
+  padding:11px 18px; background:transparent; border:1.5px solid #e0d9d2;
+  color:#8c847c; font-family:'Jost',sans-serif; font-size:13px;
+  border-radius:3px; cursor:pointer; white-space:nowrap; transition:all .2s;
+}
+.coupon-apply:hover { border-color:var(--tc); color:var(--tc); }
+.coupon-msg { font-size:12px; margin-top:5px; }
+.coupon-msg.ok  { color:var(--ok); }
+.coupon-msg.err { color:var(--err); }
+
+/* Submit button */
+.submit-btn {
+  width:100%; padding:15px; background:var(--tc); color:white;
+  border:none; border-radius:4px; font-family:'Jost',sans-serif;
+  font-size:15px; font-weight:400; letter-spacing:.04em;
+  cursor:pointer; transition:all .25s; margin-top:8px;
+  display:flex; align-items:center; justify-content:center; gap:10px;
+}
+.submit-btn:hover:not(:disabled) {
+  background:#884d33;
+  transform:translateY(-1px);
+  box-shadow:0 8px 24px rgba(184,92,56,.28);
+}
+.submit-btn:disabled { opacity:.65; cursor:not-allowed; transform:none; box-shadow:none; }
+.submit-btn .spin {
+  width:16px; height:16px; border:2px solid rgba(255,255,255,.35);
+  border-top-color:white; border-radius:50%;
+  animation:spin .7s linear infinite;
+}
+.legal-note {
+  font-size:11px; color:#b8aea4; text-align:center; margin-top:14px;
+  line-height:1.65; font-family:'DM Mono',monospace; letter-spacing:.02em;
+}
+.legal-note a { color:#b8aea4; border-bottom:1px solid #d4cbc1; }
+.legal-note a:hover { color:var(--tc); border-color:var(--tc); }
+
+/* ─── RIGHT: ORDER SUMMARY ──────────────────────────────── */
+.summary-panel {
+  background:var(--sand-light);
+  padding:52px 44px;
+  position:sticky;
+  top:60px;
+  height:calc(100vh - 60px);
+  overflow-y:auto;
+  display:flex;
+  flex-direction:column;
+}
+.summary-label {
+  font-family:'DM Mono',monospace; font-size:10px;
+  letter-spacing:.2em; text-transform:uppercase;
+  color:#b8aea4; margin-bottom:28px;
+}
+.summary-plan {
+  background:white; border:1px solid #e0d9d2; border-radius:8px;
+  padding:22px 20px; margin-bottom:20px;
+  box-shadow:0 2px 8px rgba(58,50,48,.04);
+}
+.summary-plan-top {
+  display:flex; justify-content:space-between; align-items:flex-start;
+  margin-bottom:14px;
+}
+.summary-plan-name {
+  font-family:'Cormorant Garamond',serif; font-size:22px;
+  font-weight:600; color:var(--kiln);
+}
+.summary-plan-badge {
+  font-family:'DM Mono',monospace; font-size:9px; letter-spacing:.12em;
+  text-transform:uppercase; background:var(--tc); color:white;
+  padding:3px 10px; border-radius:100px;
+}
+.summary-plan-desc { font-size:12.5px; color:var(--stone); line-height:1.55; }
+.summary-features { list-style:none; margin-top:14px; border-top:1px solid #e8e2dc; padding-top:14px; }
+.summary-features li {
+  font-size:12.5px; color:var(--umber); padding:4px 0;
+  display:flex; align-items:center; gap:8px; font-weight:300;
+}
+.summary-features li::before {
+  content:'✓'; color:var(--ok); font-size:12px; flex-shrink:0;
+}
+
+/* Price breakdown */
+.price-breakdown { margin-bottom:16px; }
+.pb-row {
+  display:flex; justify-content:space-between; align-items:center;
+  padding:9px 0; border-bottom:1px solid #e0d9d2;
+  font-size:13px;
+}
+.pb-row:last-child { border-bottom:none; }
+.pb-label { color:var(--stone); }
+.pb-val { color:var(--kiln); font-family:'DM Mono',monospace; font-size:12px; }
+.pb-val.discount { color:var(--ok); }
+.pb-row.total { border-top:2px solid #d4cbc1; margin-top:4px; padding-top:14px; border-bottom:none; }
+.pb-row.total .pb-label { color:var(--kiln); font-weight:500; font-size:14px; }
+.pb-row.total .pb-val {
+  color:var(--tc); font-family:'Cormorant Garamond',serif;
+  font-size:26px; font-weight:300; line-height:1;
+}
+
+/* Trust signals */
+.trust-block { margin-top:auto; padding-top:24px; }
+.trust-item {
+  display:flex; align-items:flex-start; gap:12px;
+  padding:10px 0; border-bottom:1px solid #e0d9d2;
+}
+.trust-item:last-child { border-bottom:none; }
+.trust-icon { font-size:16px; flex-shrink:0; margin-top:1px; }
+.trust-text {}
+.trust-title { font-size:12.5px; font-weight:400; color:var(--kiln); }
+.trust-desc  { font-size:11.5px; color:var(--stone); margin-top:1px; line-height:1.45; }
+
+/* ─── SUCCESS STATE ─────────────────────────────────────── */
+#success-overlay {
+  display:none; position:fixed; inset:0; z-index:200;
+  background:var(--cream);
+  flex-direction:column; align-items:center; justify-content:center;
+  padding:40px;
+}
+#success-overlay.show { display:flex; }
+.success-inner { max-width:520px; text-align:center; }
+.success-icon {
+  width:96px; height:96px;
+  display:flex; align-items:center; justify-content:center;
+  margin:0 auto 28px;
+  animation:popIn .5s cubic-bezier(.175,.885,.32,1.275) forwards;
+  opacity:0;
+}
+.success-eyebrow {
+  font-family:'DM Mono',monospace; font-size:10px;
+  letter-spacing:.2em; text-transform:uppercase;
+  color:var(--ok); margin-bottom:14px;
+  opacity:0; animation:fadeUp .5s .25s forwards;
+}
+.success-title {
+  font-family:'Cormorant Garamond',serif;
+  font-size:clamp(36px,5vw,54px); font-weight:300;
+  color:var(--kiln); line-height:1.07; margin-bottom:14px;
+  letter-spacing:-.02em;
+  opacity:0; animation:fadeUp .5s .35s forwards;
+}
+.success-title em { font-style:italic; color:var(--tc); }
+.success-sub {
+  font-size:15px; color:var(--umber); line-height:1.7;
+  max-width:400px; margin:0 auto 36px; font-weight:300;
+  opacity:0; animation:fadeUp .5s .45s forwards;
+}
+.success-next {
+  display:grid; grid-template-columns:1fr 1fr 1fr;
+  gap:12px; margin-bottom:36px;
+  opacity:0; animation:fadeUp .5s .55s forwards;
+}
+.sn-item {
+  padding:16px; background:white; border:1px solid #e0d9d2;
+  border-radius:6px; text-align:center;
+}
+.sn-icon { font-size:22px; margin-bottom:8px; }
+.sn-label { font-size:12px; color:var(--kiln); font-weight:400; margin-bottom:3px; }
+.sn-desc  { font-size:11px; color:var(--stone); line-height:1.4; }
+.success-btn {
+  display:inline-flex; align-items:center; justify-content:center; gap:8px;
+  background:var(--tc); color:white; padding:14px 44px;
+  border-radius:3px; font-family:'Jost',sans-serif; font-size:15px;
+  font-weight:400; cursor:pointer; border:none; transition:all .2s;
+  opacity:0; animation:fadeUp .5s .65s forwards;
+}
+.success-btn:hover { background:#884d33; transform:translateY(-1px); box-shadow:0 8px 24px rgba(184,92,56,.28); }
+
+/* ─── FORM ERROR MESSAGE ────────────────────────────────── */
+.form-error {
+  background:var(--err-bg); border:1px solid var(--err-border);
+  border-radius:4px; padding:11px 14px;
+  font-size:13px; color:var(--err); margin-top:4px;
+  display:none;
+}
+.form-error.show { display:block; }
+
+/* ─── ANIMATIONS ────────────────────────────────────────── */
+@keyframes fadeUp { from{opacity:0;transform:translateY(18px)} to{opacity:1;transform:translateY(0)} }
+@keyframes spin   { to{transform:rotate(360deg)} }
+@keyframes popIn  { from{opacity:0;transform:scale(.6)} to{opacity:1;transform:scale(1)} }
+
+/* ─── RESPONSIVE ────────────────────────────────────────── */
+@media(max-width:960px) {
+  .checkout-shell { grid-template-columns:1fr; }
+  .summary-panel { position:static; height:auto; order:-1; padding:32px 24px; }
+  .trust-block { display:none; }
+  .success-next { grid-template-columns:1fr; }
+}
+@media(max-width:640px) {
+  .checkout-nav { padding:0 20px; }
+  .form-panel { padding:32px 24px; }
+  .checkout-steps { display:none; }
+  .field-row, .field-row-3 { grid-template-columns:1fr; }
+  .plan-switcher { grid-template-columns:1fr; }
+  .success-next { grid-template-columns:1fr; }
+}
+</style>
+</head>
+<body>
+
+<!-- ═══════════ NAV ═══════════════════════════════════════ -->
+<nav class="checkout-nav">
+  <a href="https://slabstudio.diabloatelier.com/slabstudio_pricing" class="nav-back">← Back to pricing</a>
+  <a href="https://slabstudio.diabloatelier.com/slabstudio_landing" class="nav-logo">
+    <div class="logo-pot"><svg width="100%" height="100%" viewBox="0 0 120 120" fill="none" xmlns="http://www.w3.org/2000/svg">
+  <circle cx="60" cy="62" r="50" fill="#EF9F27"/>
+  <line x1="10" y1="48" x2="110" y2="48" stroke="#D85A30" stroke-width="5" stroke-linecap="round" opacity=".55"/>
+  <line x1="10" y1="64" x2="110" y2="64" stroke="#D85A30" stroke-width="5" stroke-linecap="round" opacity=".55"/>
+  <line x1="10" y1="80" x2="110" y2="80" stroke="#D85A30" stroke-width="5" stroke-linecap="round" opacity=".55"/>
+  <circle cx="42" cy="44" r="8" fill="#412402"/>
+  <circle cx="78" cy="44" r="8" fill="#412402"/>
+  <circle cx="45" cy="41" r="3" fill="white" opacity=".45"/>
+  <circle cx="81" cy="41" r="3" fill="white" opacity=".45"/>
+  <path d="M40 84 Q60 98 80 84" stroke="#412402" stroke-width="5.5" fill="none" stroke-linecap="round"/>
+</svg></div>
+    SlabStudio
+  </a>
+  <div class="nav-secure">
+    <span class="nav-secure-icon">🔒</span>
+    Secure checkout
+  </div>
+</nav>
+
+<!-- ═══════════ CHECKOUT SHELL ═══════════════════════════ -->
+<div class="checkout-shell">
+
+  <!-- ─── LEFT: PAYMENT FORM ─────────────────────────────── -->
+  <div class="form-panel">
+    <div class="form-panel-inner">
+
+      <!-- Steps indicator -->
+      <div class="checkout-steps" id="checkout-steps">
+        <div class="cs done" id="cs-plan">
+          <div class="cs-dot">✓</div>
+          <div class="cs-label">Plan</div>
+        </div>
+        <div class="cs-line"></div>
+        <div class="cs active" id="cs-payment">
+          <div class="cs-dot">2</div>
+          <div class="cs-label">Payment</div>
+        </div>
+        <div class="cs-line"></div>
+        <div class="cs" id="cs-confirm">
+          <div class="cs-dot">3</div>
+          <div class="cs-label">Confirm</div>
+        </div>
+      </div>
+
+      <!-- SECTION 1: Plan selection -->
+      <div class="form-section">
+        <div class="form-section-title">Your plan</div>
+        <div class="plan-switcher">
+          <div class="plan-opt selected" id="opt-studio" onclick="selectPlan('studio')">
+            <div class="plan-opt-name">Studio</div>
+            <div class="plan-opt-price" id="opt-studio-price">$50 / year</div>
+            <div class="plan-opt-check">✓</div>
+          </div>
+          <div class="plan-opt" id="opt-institution" onclick="selectPlan('institution')">
+            <div class="plan-opt-name">Institution</div>
+            <div class="plan-opt-price">Custom · Contact us</div>
+            <div class="plan-opt-check">✓</div>
+          </div>
+        </div>
+
+        <!-- Billing toggle (only for Studio) -->
+        <div id="billing-toggle-wrap" style="display:none" style="margin-top:10px">
+          <div class="billing-toggle-row">
+            <button class="billing-btn active" id="bill-mo" onclick="setBilling('monthly')">
+              Monthly — $50/mo
+            </button>
+            <button class="billing-btn" id="bill-yr" onclick="setBilling('annual')">
+              Annual — $4.17/mo <span class="billing-save">–30%</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- Institution contact note (hidden by default) -->
+        <div id="institution-note" style="display:none;margin-top:12px;padding:14px;background:rgba(184,92,56,.06);border:1px solid rgba(184,92,56,.15);border-radius:4px;font-size:13px;color:var(--umber);line-height:1.6">
+          Institution plans are set up with a custom quote. We'll send you an invoice — no card required upfront.<br>
+          <a href="/cdn-cgi/l/email-protection#c5ada0a9a9aa85b6a9a4a7b6b1b0a1acaaeba4b5b5" style="color:var(--tc);border-bottom:1px solid rgba(184,92,56,.3)"><span class="__cf_email__" data-cfemail="0169646d6d6e41726d606372757465686e2f607171">[email&#160;protected]</span></a> · or fill the form below and we'll reach out.
+        </div>
+      </div>
+
+      <!-- SECTION 2: Account -->
+      <div class="form-section">
+        <div class="form-section-title">Account</div>
+        <div class="fg">
+          <label>Email address</label>
+          <input type="email" id="email" placeholder="you@studio.com" autocomplete="email" oninput="validateEmail()">
+        </div>
+        <div class="field-row">
+          <div class="fg">
+            <label>First name</label>
+            <input type="text" id="fname" placeholder="Clara" autocomplete="given-name">
+          </div>
+          <div class="fg">
+            <label>Last name</label>
+            <input type="text" id="lname" placeholder="Voss" autocomplete="family-name">
+          </div>
+        </div>
+        <div id="account-note" style="font-size:12px;color:#b8aea4;margin-top:-4px;font-family:'DM Mono',monospace;letter-spacing:.02em">
+          We'll create your SlabStudio account with these details.
+        </div>
+      </div>
+
+      <!-- SECTION 3: Card payment -->
+      <div class="form-section" id="card-section">
+        <div class="form-section-title">Payment details</div>
+
+        <div class="fg">
+          <label>Card number</label>
+          <div class="card-input-wrap">
+            <input type="text" id="card-number" placeholder="1234 5678 9012 3456"
+              maxlength="19" autocomplete="cc-number"
+              oninput="formatCard(this)" onblur="validateCard()">
+            <span class="card-brand" id="card-brand">CARD</span>
+          </div>
+        </div>
+
+        <div class="field-row">
+          <div class="fg">
+            <label>Cardholder name</label>
+            <input type="text" id="card-name" placeholder="Clara Voss" autocomplete="cc-name">
+          </div>
+        </div>
+
+        <div class="field-row">
+          <div class="fg">
+            <label>Expiry</label>
+            <input type="text" id="expiry" placeholder="MM / YY" maxlength="7"
+              autocomplete="cc-exp" oninput="formatExpiry(this)" onblur="validateExpiry()">
+          </div>
+          <div class="fg">
+            <label>CVC</label>
+            <input type="text" id="cvc" placeholder="123" maxlength="4"
+              autocomplete="cc-csc" oninput="this.value=this.value.replace(/\D/g,'')" onblur="validateCvc()">
+          </div>
+        </div>
+      </div>
+
+      <!-- SECTION 4: Billing address -->
+      <div class="form-section">
+        <div class="form-section-title">Billing address</div>
+        <div class="fg">
+          <label>Country</label>
+          <select id="country" onchange="updateVatVisibility()">
+            <option value="">Select country…</option>
+            <option value="AT">Austria</option>
+            <option value="BE">Belgium</option>
+            <option value="HR">Croatia</option>
+            <option value="CZ">Czech Republic</option>
+            <option value="DK">Denmark</option>
+            <option value="FI">Finland</option>
+            <option value="FR">France</option>
+            <option value="DE">Germany</option>
+            <option value="GR">Greece</option>
+            <option value="HU">Hungary</option>
+            <option value="IE">Ireland</option>
+            <option value="IT">Italy</option>
+            <option value="NL">Netherlands</option>
+            <option value="NO">Norway</option>
+            <option value="PL">Poland</option>
+            <option value="PT">Portugal</option>
+            <option value="RO">Romania</option>
+            <option value="ES">Spain</option>
+            <option value="SE">Sweden</option>
+            <option value="CH">Switzerland</option>
+            <option value="GB">United Kingdom</option>
+            <option value="US">United States</option>
+            <option value="AU">Australia</option>
+            <option value="JP">Japan</option>
+            <option value="OTHER">Other</option>
+          </select>
+        </div>
+        <div class="fg">
+          <label>Address line 1</label>
+          <input type="text" id="addr1" placeholder="Street address" autocomplete="address-line1">
+        </div>
+        <div class="field-row">
+          <div class="fg">
+            <label>City</label>
+            <input type="text" id="city" placeholder="Amsterdam" autocomplete="address-level2">
+          </div>
+          <div class="fg">
+            <label>Postcode</label>
+            <input type="text" id="postcode" placeholder="1234 AB" autocomplete="postal-code">
+          </div>
+        </div>
+
+        <!-- VAT number (EU only) -->
+        <div class="fg" id="vat-row" style="display:none">
+          <label>VAT number <span style="color:#b8aea4;font-size:10px;letter-spacing:0;text-transform:none">(optional · for reverse charge)</span></label>
+          <input type="text" id="vat" placeholder="NL123456789B01">
+          <div class="fg-hint">EU businesses can enter their VAT number to receive a reverse-charge invoice.</div>
+        </div>
+      </div>
+
+      <!-- SECTION 5: Coupon -->
+      <div class="form-section">
+        <div class="form-section-title">Discount code</div>
+        <div class="coupon-row">
+          <div class="fg">
+            <label>Promo code</label>
+            <input type="text" id="coupon" placeholder="STUDIO30" style="text-transform:uppercase" oninput="this.value=this.value.toUpperCase()">
+          </div>
+          <button class="coupon-apply" onclick="applyCoupon()">Apply</button>
+        </div>
+        <div class="coupon-msg" id="coupon-msg"></div>
+      </div>
+
+      <!-- Error message -->
+      <div class="form-error" id="form-error"></div>
+
+      <!-- Submit -->
+      <button class="submit-btn" id="submit-btn" onclick="submitPayment()">
+        <span id="submit-label">Continue to Stripe →</span>
+      </button>
+      <p class="legal-note">
+        You'll be taken to Stripe's secure payment page to enter your card details.
+        By completing your purchase you agree to our
+        <a href="https://slabstudio.diabloatelier.com/slabstudio_landing#terms">Terms of Service</a> and <a href="https://slabstudio.diabloatelier.com/slabstudio_landing#privacy">Privacy Policy</a>.
+        Subscription renews automatically — cancel any time from Account Settings.
+      </p>
+
+    </div>
+  </div>
+
+  <!-- ─── RIGHT: ORDER SUMMARY ─────────────────────────── -->
+  <div class="summary-panel">
+    <div class="summary-label">Order summary</div>
+
+    <!-- Plan card -->
+    <div class="summary-plan">
+      <div class="summary-plan-top">
+        <div class="summary-plan-name" id="sum-plan-name">Studio</div>
+        <div class="summary-plan-badge" id="sum-plan-badge">Professional</div>
+      </div>
+      <div class="summary-plan-desc" id="sum-plan-desc">
+        Unlimited templates, round &amp; faceted forms, custom shrinkage, full cloud library.
+      </div>
+      <ul class="summary-features" id="sum-features">
+        <li>Unlimited template generations</li>
+        <li>Round + faceted forms</li>
+        <li>Unlimited saved designs &amp; library</li>
+        <li>Custom shrinkage profiles</li>
+        <li>Design sharing &amp; export</li>
+        <li>Priority email support</li>
+      </ul>
+    </div>
+
+    <!-- Price breakdown -->
+    <div class="price-breakdown" id="price-breakdown">
+      <div class="pb-row">
+        <span class="pb-label" id="sum-period-label">Studio annual</span>
+        <span class="pb-val" id="sum-subtotal">$50</span>
+      </div>
+      <div class="pb-row" id="sum-discount-row" style="display:none">
+        <span class="pb-label" id="sum-discount-label">Discount</span>
+        <span class="pb-val discount" id="sum-discount-val">−€0.00</span>
+      </div>
+      <div class="pb-row" id="sum-vat-row" style="display:none">
+        <span class="pb-label">VAT (20%)</span>
+        <span class="pb-val" id="sum-vat-val">€0.00</span>
+      </div>
+      <div class="pb-row total">
+        <span class="pb-label">Total due today</span>
+        <span class="pb-val" id="sum-total">$50</span>
+      </div>
+      <div style="font-size:11px;color:#b8aea4;font-family:'DM Mono',monospace;margin-top:10px;line-height:1.6" id="sum-renewal-note">
+        Renews annually. Cancel any time.
+      </div>
+    </div>
+
+    <!-- Trust signals -->
+    <div class="trust-block">
+      <div class="trust-item">
+        <span class="trust-icon">🔒</span>
+        <div class="trust-text">
+          <div class="trust-title">256-bit SSL encryption</div>
+          <div class="trust-desc">Your card details are encrypted and never stored on our servers. Processed by Stripe.</div>
+        </div>
+      </div>
+      <div class="trust-item">
+        <span class="trust-icon">↩</span>
+        <div class="trust-text">
+          <div class="trust-title">Cancel any time</div>
+          <div class="trust-desc">No long-term commitment. Cancel from Account Settings in seconds — effective immediately.</div>
+        </div>
+      </div>
+      <div class="trust-item">
+        <span class="trust-icon">📄</span>
+        <div class="trust-text">
+          <div class="trust-title">VAT invoices available</div>
+          <div class="trust-desc">Download PDF invoices for every payment from your account. EU businesses can add their VAT number for reverse-charge invoicing.</div>
+        </div>
+      </div>
+      <div class="trust-item">
+        <span class="trust-icon">🏺</span>
+        <div class="trust-text">
+          <div class="trust-title">14-day money-back guarantee</div>
+          <div class="trust-desc">Not happy? Email us within 14 days of your first charge for a full refund, no questions asked.</div>
+        </div>
+      </div>
+    </div>
+
+  </div>
+</div>
+
+<!-- ═══════════ SUCCESS OVERLAY ═══════════════════════════ -->
+<div id="success-overlay">
+  <div class="success-inner">
+    <div class="success-icon">
+  <svg width="96" height="96" viewBox="0 0 120 120" fill="none" xmlns="http://www.w3.org/2000/svg">
+    <circle cx="60" cy="62" r="50" fill="#EF9F27"/>
+    <line x1="10" y1="48" x2="110" y2="48" stroke="#D85A30" stroke-width="5" stroke-linecap="round" opacity=".55"/>
+    <line x1="10" y1="64" x2="110" y2="64" stroke="#D85A30" stroke-width="5" stroke-linecap="round" opacity=".55"/>
+    <line x1="10" y1="80" x2="110" y2="80" stroke="#D85A30" stroke-width="5" stroke-linecap="round" opacity=".55"/>
+    <circle cx="42" cy="44" r="8" fill="#412402"/>
+    <circle cx="78" cy="44" r="8" fill="#412402"/>
+    <circle cx="45" cy="41" r="3" fill="white" opacity=".45"/>
+    <circle cx="81" cy="41" r="3" fill="white" opacity=".45"/>
+    <path d="M40 84 Q60 98 80 84" stroke="#412402" stroke-width="5.5" fill="none" stroke-linecap="round"/>
+    <line x1="60" y1="12" x2="60" y2="4" stroke="#EF9F27" stroke-width="5" stroke-linecap="round"/>
+    <line x1="60" y1="4" x2="52" y2="-2" stroke="#EF9F27" stroke-width="3.5" stroke-linecap="round"/>
+    <line x1="60" y1="4" x2="68" y2="-2" stroke="#EF9F27" stroke-width="3.5" stroke-linecap="round"/>
+  </svg>
+</div>
+    <div class="success-eyebrow">Payment confirmed</div>
+    <h1 class="success-title">Welcome to<br><em>Studio.</em></h1>
+    <p class="success-sub">Your subscription is active. Everything is unlocked — unlimited templates, faceted forms, and your full design library. Let's build something.</p>
+    <div class="success-next">
+      <div class="sn-item">
+        <div class="sn-icon">✦</div>
+        <div class="sn-label">Generate templates</div>
+        <div class="sn-desc">Open the tool and start building your first vessel</div>
+      </div>
+      <div class="sn-item">
+        <div class="sn-icon">⬡</div>
+        <div class="sn-label">Try faceted forms</div>
+        <div class="sn-desc">Unlock hexagonal mugs, octagonal vases, and more</div>
+      </div>
+      <div class="sn-item">
+        <div class="sn-icon">💾</div>
+        <div class="sn-label">Build your library</div>
+        <div class="sn-desc">Save your best forms for instant re-use</div>
+      </div>
+    </div>
+    <button class="success-btn" onclick="goToDashboard()">
+      Go to your studio →
+    </button>
+  </div>
+</div>
+
+<script>
+/* ══════════════════════════════════════════════════════════
+   STATE
+══════════════════════════════════════════════════════════ */
+const state = {
+  plan      : 'studio',
+  billing   : 'annual',
+  coupon    : null,
+  couponPct : 0,
+  country   : '',
+};
+
+const PRICES = {
+  studio: { annual:50 },
+};
+
+const EU_COUNTRIES = ['AT','BE','HR','CZ','DK','FI','FR','DE','GR','HU','IE','IT','NL','PL','PT','RO','ES','SE'];
+
+/* ══════════════════════════════════════════════════════════
+   AUTH — check if user is already signed in
+══════════════════════════════════════════════════════════ */
+const API_BASE = window.SS_API_BASE || 'https://web-production-c0039.up.railway.app';
+
+const Auth = {
+  get accessToken() { return localStorage.getItem('ss_access'); },
+  get user()        { try { return JSON.parse(localStorage.getItem('ss_user')); } catch { return null; } },
+};
+
+window.addEventListener('DOMContentLoaded', async () => {
+  // Pre-fill email/name if signed in
+  const user = Auth.user;
+  if (user) {
+    document.getElementById('email').value = user.email || '';
+    const parts = (user.name || '').split(' ');
+    document.getElementById('fname').value = parts[0] || '';
+    document.getElementById('lname').value = parts.slice(1).join(' ') || '';
+    document.getElementById('account-note').textContent = 'Upgrading your existing SlabStudio account.';
+  }
+
+  // Read URL params
+  const params    = new URLSearchParams(location.search);
+  const urlPlan   = params.get('plan');
+  const urlBill   = params.get('billing');
+  const urlStatus = params.get('status');
+  const sessionId = params.get('session_id');
+
+  if (urlPlan === 'institution') selectPlan('institution');
+  setBilling('annual'); // annual-only
+
+  // ── Handle Stripe return ──────────────────────────────────
+  if (urlStatus === 'success' && sessionId) {
+    // Stripe redirected back after successful payment
+    await handleReturnFromStripe(sessionId);
+    return; // don't render the form, just show success
+  }
+  if (urlStatus === 'cancel') {
+    // User hit "back" on Stripe's page — show a soft message
+    const errEl = document.getElementById('form-error');
+    errEl.textContent = 'Payment cancelled. Your details are saved — complete your purchase below whenever you\'re ready.';
+    errEl.classList.add('show');
+  }
+
+  updateSummary();
+});
+
+/* ══════════════════════════════════════════════════════════
+   PLAN + BILLING
+══════════════════════════════════════════════════════════ */
+function selectPlan(plan) {
+  state.plan = plan;
+  document.getElementById('opt-studio').classList.toggle('selected', plan === 'studio');
+  document.getElementById('opt-institution').classList.toggle('selected', plan === 'institution');
+  document.getElementById('billing-toggle-wrap').style.display   = plan === 'studio'      ? '' : 'none';
+  document.getElementById('institution-note').style.display      = plan === 'institution' ? '' : 'none';
+  // Card section hidden for Studio — Stripe's hosted page handles card entry
+  document.getElementById('card-section').style.display          = 'none';
+  document.getElementById('submit-label').textContent = plan === 'studio'
+    ? 'Continue to Stripe →' : 'Request institution quote';
+  updateSummary();
+}
+
+function setBilling(period) {
+  state.billing = period;
+  document.getElementById('bill-mo').classList.toggle('active', period === 'monthly');
+  document.getElementById('bill-yr').classList.toggle('active', period === 'annual');
+  updateSummary();
+}
+
+/* ══════════════════════════════════════════════════════════
+   SUMMARY UPDATE
+══════════════════════════════════════════════════════════ */
+function updateSummary() {
+  if (state.plan === 'institution') {
+    document.getElementById('sum-plan-name').textContent  = 'Institution';
+    document.getElementById('sum-plan-badge').textContent = 'Education & Studio';
+    document.getElementById('sum-plan-desc').textContent  = 'For ceramics departments, teaching studios, and community kilns. Up to 50 student seats.';
+    document.getElementById('sum-features').innerHTML = [
+      'Everything in Studio',
+      'Up to 50 student seats',
+      'Shared institution library',
+      'Class template sets',
+      'Instructor admin panel',
+      'Annual invoicing',
+      'Dedicated onboarding',
+    ].map(f => `<li>${f}</li>`).join('');
+    document.getElementById('sum-period-label').textContent = 'Institution plan';
+    document.getElementById('sum-subtotal').textContent     = 'Custom';
+    document.getElementById('sum-total').textContent        = 'Custom';
+    document.getElementById('sum-renewal-note').textContent = 'Pricing based on seat count and term.';
+    document.getElementById('sum-discount-row').style.display = 'none';
+    return;
+  }
+
+  // Studio
+  const isAnnual = true; // annual-only plan
+  const base  = PRICES.studio.annual;
+  const label = isAnnual ? 'Studio — $50/year' : 'Studio annual';
+
+  document.getElementById('sum-plan-name').textContent  = 'Studio';
+  document.getElementById('sum-plan-badge').textContent = 'Professional';
+  document.getElementById('sum-plan-desc').textContent  = 'Unlimited templates, round & faceted forms, custom shrinkage, full cloud library.';
+  document.getElementById('sum-features').innerHTML = [
+    'Unlimited template generations',
+    'Round + faceted forms',
+    'Unlimited saved designs & library',
+    'Custom shrinkage profiles',
+    'Design sharing & export',
+    'Priority email support',
+  ].map(f => `<li>${f}</li>`).join('');
+
+  document.getElementById('sum-period-label').textContent = label;
+  document.getElementById('opt-studio-price').textContent  = isAnnual ? '$50 / year ($4.17/mo)' : '$50 / year';
+  document.getElementById('sum-renewal-note').textContent  = isAnnual
+    ? 'Renews annually at $50. Cancel any time.'
+    : 'Renews annually. Cancel any time.';
+
+  let net = base;
+  let discountAmt = 0;
+  if (state.couponPct > 0) {
+    discountAmt = +(base * state.couponPct / 100).toFixed(2);
+    net = +(base - discountAmt).toFixed(2);
+    document.getElementById('sum-discount-row').style.display  = '';
+    document.getElementById('sum-discount-label').textContent  = `Coupon (${state.couponPct}% off)`;
+    document.getElementById('sum-discount-val').textContent    = `−€${discountAmt.toFixed(2)}`;
+  } else {
+    document.getElementById('sum-discount-row').style.display = 'none';
+  }
+
+  // VAT (only if EU country selected and no VAT number)
+  const countryVal = (document.getElementById('country')?.value) || '';
+  const vatNum     = (document.getElementById('vat')?.value || '').trim();
+  const showVat    = EU_COUNTRIES.includes(countryVal) && !vatNum;
+  const vatAmt     = showVat ? +(net * 0.20).toFixed(2) : 0;
+  document.getElementById('sum-vat-row').style.display = showVat ? '' : 'none';
+  if (showVat) document.getElementById('sum-vat-val').textContent = `€${vatAmt.toFixed(2)}`;
+
+  const total = +(net + vatAmt).toFixed(2);
+  document.getElementById('sum-subtotal').textContent = `€${base.toFixed(2)}`;
+  document.getElementById('sum-total').textContent    = `€${total % 1 === 0 ? total : total.toFixed(2)}`;
+}
+
+/* ══════════════════════════════════════════════════════════
+   VAT VISIBILITY
+══════════════════════════════════════════════════════════ */
+function updateVatVisibility() {
+  const country = document.getElementById('country').value;
+  const isEU    = EU_COUNTRIES.includes(country);
+  document.getElementById('vat-row').style.display = isEU ? '' : 'none';
+  updateSummary();
+}
+
+/* ══════════════════════════════════════════════════════════
+   CARD FORMATTING
+══════════════════════════════════════════════════════════ */
+function formatCard(el) {
+  let v = el.value.replace(/\D/g, '').slice(0, 16);
+  el.value = v.replace(/(.{4})/g, '$1 ').trim();
+
+  // Brand detection
+  const brand = document.getElementById('card-brand');
+  brand.className = 'card-brand';
+  if (/^4/.test(v))       { brand.textContent = 'VISA';  brand.classList.add('visa'); }
+  else if (/^5[1-5]/.test(v) || /^2[2-7]/.test(v)) { brand.textContent = 'MC';    brand.classList.add('mc'); }
+  else if (/^3[47]/.test(v)) { brand.textContent = 'AMEX'; brand.classList.add('amex'); }
+  else { brand.textContent = 'CARD'; }
+}
+
+function formatExpiry(el) {
+  let v = el.value.replace(/\D/g, '').slice(0, 4);
+  if (v.length >= 3) v = v.slice(0,2) + ' / ' + v.slice(2);
+  else if (v.length === 2 && el.value.length > 2) v = v + ' / ';
+  el.value = v;
+}
+
+/* ══════════════════════════════════════════════════════════
+   VALIDATION
+══════════════════════════════════════════════════════════ */
+function setErr(id, hasErr) {
+  const el = document.getElementById(id);
+  if (el) el.classList.toggle('error', hasErr);
+  return hasErr;
+}
+
+function validateEmail() {
+  const v = document.getElementById('email').value;
+  return !setErr('email', !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v));
+}
+function validateCard() {
+  const v = document.getElementById('card-number').value.replace(/\s/g,'');
+  return !setErr('card-number', v.length < 13);
+}
+function validateExpiry() {
+  const v = document.getElementById('expiry').value.replace(/\s/g,'').replace('/','');
+  const mo = parseInt(v.slice(0,2)); const yr = parseInt('20'+v.slice(2));
+  const now = new Date(); const nowYr = now.getFullYear(); const nowMo = now.getMonth()+1;
+  const valid = v.length===4 && mo>=1 && mo<=12 && (yr>nowYr||(yr===nowYr&&mo>=nowMo));
+  return !setErr('expiry', !valid);
+}
+function validateCvc() {
+  const v = document.getElementById('cvc').value;
+  return !setErr('cvc', v.length < 3);
+}
+
+function validateAll() {
+  const email = validateEmail();
+  const fname = document.getElementById('fname').value.trim().length > 0;
+  const lname = document.getElementById('lname').value.trim().length > 0;
+  setErr('fname', !fname); setErr('lname', !lname);
+
+  if (state.plan === 'institution') return email && fname && lname;
+
+  const card  = validateCard();
+  const name  = document.getElementById('card-name').value.trim().length > 0;
+  const exp   = validateExpiry();
+  const cvc   = validateCvc();
+  const country = document.getElementById('country').value.length > 0;
+  setErr('card-name', !name); setErr('country', !country);
+  return email && fname && lname && card && name && exp && cvc && country;
+}
+
+/* ══════════════════════════════════════════════════════════
+   COUPON
+   Codes are validated against Stripe on the server side.
+   We just store the raw code here; Stripe rejects bad ones.
+══════════════════════════════════════════════════════════ */
+function applyCoupon() {
+  const code = document.getElementById('coupon').value.trim().toUpperCase();
+  const msg  = document.getElementById('coupon-msg');
+  if (!code) { msg.textContent = ''; return; }
+  // Store the raw code — Stripe validates it during checkout
+  state.coupon = code;
+  msg.className   = 'coupon-msg ok';
+  msg.textContent = `✓ Code "${code}" will be applied at checkout`;
+  document.getElementById('coupon').disabled = true;
+  updateSummary();
+}
+
+/* ══════════════════════════════════════════════════════════
+   SUBMIT — calls /api/stripe/create-checkout then redirects
+   to Stripe's hosted payment page.
+══════════════════════════════════════════════════════════ */
+async function submitPayment() {
+  const errEl = document.getElementById('form-error');
+  errEl.classList.remove('show');
+
+  // Institution flow — no card, just email confirmation
+  if (state.plan === 'institution') {
+    const email = document.getElementById('email').value.trim();
+    const fname = document.getElementById('fname').value.trim();
+    if (!email || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+      setErr('email', true);
+      errEl.textContent = 'Please enter a valid email address.';
+      errEl.classList.add('show');
+      return;
+    }
+    showSuccess('institution');
+    return;
+  }
+
+  // Studio — validate email + name (card entry handled by Stripe)
+  const emailOk = validateEmail();
+  const fname   = document.getElementById('fname').value.trim();
+  const lname   = document.getElementById('lname').value.trim();
+  setErr('fname', !fname); setErr('lname', !lname);
+  if (!emailOk || !fname || !lname) {
+    errEl.textContent = 'Please fill in your name and email address.';
+    errEl.classList.add('show');
+    return;
+  }
+
+  const btn   = document.getElementById('submit-btn');
+  const label = document.getElementById('submit-label');
+  btn.disabled = true;
+  label.innerHTML = '<span class="spin"></span> Redirecting to Stripe…';
+
+  // Advance step indicator
+  document.getElementById('cs-payment').classList.remove('active');
+  document.getElementById('cs-payment').classList.add('done');
+  document.getElementById('cs-payment').querySelector('.cs-dot').textContent = '✓';
+  document.getElementById('cs-confirm').classList.add('active');
+
+  try {
+    // Must be signed in to create a checkout session
+    const token = Auth.accessToken;
+    if (!token) {
+      // Redirect to auth, come back after login
+      sessionStorage.setItem('ss_post_login', location.href);
+      window.location.href = '/slabstudio_auth?mode=signup';
+      return;
+    }
+
+    const res = await fetch(API_BASE + '/api/stripe/create-checkout', {
+      method  : 'POST',
+      headers : {
+        'Content-Type'  : 'application/json',
+        'Authorization' : `Bearer ${token}`,
+      },
+      body: JSON.stringify({
+        billing : state.billing,
+        coupon  : state.coupon || undefined,
+      }),
+    });
+
+    const data = await res.json();
+
+    if (!res.ok) {
+      // Already subscribed — redirect to account page
+      if (data.alreadySubscribed) {
+        window.location.href = '/slabstudio_account';
+        return;
+      }
+      throw new Error(data.error || 'Could not create checkout session.');
+    }
+
+    // Redirect to Stripe's hosted checkout page
+    window.location.href = data.url;
+
+  } catch (e) {
+    // Reset step indicator
+    document.getElementById('cs-payment').classList.add('active');
+    document.getElementById('cs-payment').classList.remove('done');
+    document.getElementById('cs-payment').querySelector('.cs-dot').textContent = '2';
+    document.getElementById('cs-confirm').classList.remove('active');
+    document.getElementById('cs-confirm').querySelector('.cs-dot').textContent = '3';
+
+    btn.disabled = false;
+    label.textContent = 'Continue to Stripe →';
+    errEl.textContent = e.message || 'Something went wrong. Please try again.';
+    errEl.classList.add('show');
+    errEl.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+  }
+}
+
+/* ══════════════════════════════════════════════════════════
+   SUCCESS
+   Stripe redirects back to ?status=success&session_id=...
+   We show the overlay and optionally refresh the user's
+   plan in localStorage by re-fetching /api/auth/me.
+══════════════════════════════════════════════════════════ */
+function showSuccess(type) {
+  const overlay = document.getElementById('success-overlay');
+
+  if (type === 'institution') {
+    overlay.querySelector('.success-title').innerHTML   = 'Request<br><em>received.</em>';
+    overlay.querySelector('.success-sub').textContent   =
+      "We'll reply within one business day with a custom quote. Check your inbox at " +
+      (document.getElementById('email').value || 'the address you provided') + '.';
+    overlay.querySelector('.success-eyebrow').textContent = 'Request sent';
+    overlay.querySelector('.success-icon').textContent    = '✉';
+  }
+
+  overlay.classList.add('show');
+  document.body.style.overflow = 'hidden';
+}
+
+async function handleReturnFromStripe(sessionId) {
+  // Stripe has redirected back after payment — refresh plan in localStorage
+  const token = Auth.accessToken;
+  if (token) {
+    try {
+      const res  = await fetch(API_BASE + '/api/auth/me', { headers: { 'Authorization': `Bearer ${token}` } });
+      const data = await res.json();
+      if (data.user) localStorage.setItem('ss_user', JSON.stringify(data.user));
+    } catch (_) { /* non-fatal */ }
+  }
+
+  // Complete the step indicator
+  ['cs-plan','cs-payment','cs-confirm'].forEach(id => {
+    const el = document.getElementById(id);
+    el.classList.remove('active');
+    el.classList.add('done');
+    el.querySelector('.cs-dot').textContent = '✓';
+  });
+
+  showSuccess('studio');
+}
+
+function goToDashboard() {
+  window.location.href = Auth.accessToken ? '/slabstudio_dashboard' : '/slabstudio_auth';
+}
+
+/* ══════════════════════════════════════════════════════════
+   NAV SCROLL SHADOW
+══════════════════════════════════════════════════�

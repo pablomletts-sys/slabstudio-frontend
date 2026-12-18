@@ -1,0 +1,862 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>SlabStudio — Pricing</title>
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200%20120%20120%22%3E%0A%20%20%3Crect%20width%3D%22120%22%20height%3D%22120%22%20rx%3D%2222%22%20fill%3D%22%23EF9F27%22/%3E%0A%20%20%3Ccircle%20cx%3D%2260%22%20cy%3D%2262%22%20r%3D%2246%22%20fill%3D%22%23D85A30%22%20opacity%3D%22.18%22/%3E%0A%20%20%3Cline%20x1%3D%2214%22%20y1%3D%2248%22%20x2%3D%22106%22%20y2%3D%2248%22%20stroke%3D%22white%22%20stroke-width%3D%226%22%20stroke-linecap%3D%22round%22%20opacity%3D%22.75%22/%3E%0A%20%20%3Cline%20x1%3D%2214%22%20y1%3D%2264%22%20x2%3D%22106%22%20y2%3D%2264%22%20stroke%3D%22white%22%20stroke-width%3D%226%22%20stroke-linecap%3D%22round%22%20opacity%3D%22.75%22/%3E%0A%20%20%3Cline%20x1%3D%2214%22%20y1%3D%2280%22%20x2%3D%22106%22%20y2%3D%2280%22%20stroke%3D%22white%22%20stroke-width%3D%226%22%20stroke-linecap%3D%22round%22%20opacity%3D%22.75%22/%3E%0A%20%20%3Ccircle%20cx%3D%2242%22%20cy%3D%2238%22%20r%3D%229%22%20fill%3D%22white%22%20opacity%3D%22.9%22/%3E%0A%20%20%3Ccircle%20cx%3D%2278%22%20cy%3D%2238%22%20r%3D%229%22%20fill%3D%22white%22%20opacity%3D%22.9%22/%3E%0A%20%20%3Cpath%20d%3D%22M40%2090%20Q60%20104%2080%2090%22%20stroke%3D%22white%22%20stroke-width%3D%226%22%20fill%3D%22none%22%20stroke-linecap%3D%22round%22/%3E%0A%3C/svg%3E">
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,600;1,300;1,400;1,600&family=Jost:wght@300;400;500&family=DM+Mono:wght@300;400&display=swap" rel="stylesheet">
+<style>
+/* ─── TOKENS ─────────────────────────────────────────── */
+:root {
+  --tc:#b85c38; --tc-light:#d4784f; --tc-pale:#e8a882;
+  --sand:#e8d5b7; --sand-light:#f2e8d5; --cream:#faf4ec;
+  --bark:#6b4c35; --umber:#8c6245; --stone:#a08878;
+  --kiln:#241510; --soil:#3d2510; --slip:#f5ede0; --moss:#6a7d5e;
+}
+*,*::before,*::after { box-sizing:border-box; margin:0; padding:0; }
+html { scroll-behavior:smooth; }
+body { font-family:'Jost',sans-serif; font-weight:300; background:var(--cream); color:var(--soil); overflow-x:hidden; }
+a { text-decoration:none; }
+
+/* ─── NAV ─────────────────────────────────────────────── */
+nav { position:fixed; top:0; left:0; right:0; z-index:100; height:64px; display:flex; align-items:center; padding:0 48px; background:rgba(255,255,255,.96); backdrop-filter:blur(14px); border-bottom:1px solid #e8e2dc; transition:box-shadow .3s; }
+.nav-logo { display:flex; align-items:center; gap:10px; font-family:'Cormorant Garamond',serif; font-size:21px; font-weight:600; color:var(--kiln); letter-spacing:-.01em; }
+.logo-pot { width:32px; height:32px; background:var(--tc); border-radius:8px; display:flex; align-items:center; justify-content:center; font-size:14px; transition:transform .3s; }
+.nav-logo:hover .logo-pot { transform:rotate(-8deg); }
+.nav-links { display:flex; align-items:center; gap:32px; margin-left:44px; list-style:none; }
+.nav-links a { font-size:13px; font-weight:300; color:#8c847c; letter-spacing:.03em; transition:color .2s; }
+.nav-links a:hover, .nav-links a.active { color:var(--tc); }
+.nav-cta { margin-left:auto; display:flex; align-items:center; gap:10px; }
+.btn { display:inline-flex; align-items:center; justify-content:center; gap:7px; font-family:'Jost',sans-serif; font-size:13px; font-weight:400; letter-spacing:.04em; cursor:pointer; border:none; padding:9px 22px; border-radius:3px; transition:all .2s; white-space:nowrap; }
+.btn-ghost { background:transparent; color:#8c847c; border:1.5px solid #e0d9d2; }
+.btn-ghost:hover { color:var(--tc); border-color:rgba(184,92,56,.35); background:rgba(158,90,60,.04); }
+.btn-primary { background:var(--tc); color:white; }
+.btn-primary:hover { background:#884d33; transform:translateY(-1px); box-shadow:0 6px 20px rgba(158,90,60,.25); }
+.btn-lg { padding:13px 34px; font-size:15px; }
+.btn-full { width:100%; justify-content:center; }
+.btn-ghost-inv { background:transparent; border:1.5px solid #d4cbc1; color:#8c847c; }
+.btn-ghost-inv:hover { border-color:var(--tc); color:var(--tc); background:rgba(158,90,60,.04); }
+.btn-cream { background:white; color:var(--tc); border:1.5px solid white; }
+.btn-cream:hover { background:#f0e9e0; }
+
+/* ─── HERO ─────────────────────────────────────────────── */
+.page-hero { padding:130px 48px 80px; background:white; position:relative; overflow:hidden; border-bottom:1px solid #e8e2dc; text-align:center; }
+.page-hero::before { content:''; position:absolute; inset:0; background-image:linear-gradient(#e8e2dc 1px,transparent 1px),linear-gradient(90deg,#e8e2dc 1px,transparent 1px); background-size:40px 40px; opacity:.45; pointer-events:none; }
+.page-hero::after { content:''; position:absolute; left:50%; top:-120px; transform:translateX(-50%); width:600px; height:400px; background:radial-gradient(ellipse,rgba(184,92,56,.07) 0%,transparent 70%); pointer-events:none; }
+.hero-inner { max-width:720px; margin:0 auto; position:relative; z-index:1; }
+.eyebrow-tag { font-family:'DM Mono',monospace; font-size:10px; letter-spacing:.2em; text-transform:uppercase; color:var(--tc); margin-bottom:20px; display:flex; align-items:center; justify-content:center; gap:10px; opacity:0; animation:fadeUp .6s .1s forwards; }
+.eyebrow-tag::before, .eyebrow-tag::after { content:''; width:20px; height:1px; background:var(--tc); }
+.page-hero h1 { font-family:'Cormorant Garamond',serif; font-size:clamp(44px,6vw,74px); font-weight:300; line-height:1.05; color:var(--kiln); letter-spacing:-.025em; margin-bottom:20px; opacity:0; animation:fadeUp .6s .2s forwards; }
+.page-hero h1 em { font-style:italic; color:var(--tc); }
+.page-hero-sub { font-size:17px; line-height:1.72; color:var(--umber); font-weight:300; opacity:0; animation:fadeUp .6s .3s forwards; }
+
+/* ─── BILLING TOGGLE ──────────────────────────────────── */
+.toggle-wrap { display:flex; align-items:center; justify-content:center; gap:14px; margin-top:36px; opacity:0; animation:fadeUp .6s .4s forwards; }
+.billing-toggle { display:inline-flex; align-items:center; background:#f0e9e0; border:1px solid #d4cbc1; border-radius:100px; padding:3px; }
+.tog { padding:9px 26px; border-radius:100px; border:none; cursor:pointer; font-family:'Jost',sans-serif; font-size:13px; font-weight:300; letter-spacing:.04em; background:transparent; color:#8c847c; transition:all .2s; }
+.tog.active { background:var(--tc); color:white; font-weight:400; }
+.save-badge { font-family:'DM Mono',monospace; font-size:10px; background:var(--moss); color:white; padding:4px 12px; border-radius:100px; letter-spacing:.07em; opacity:0; transform:scale(.9); transition:opacity .25s, transform .25s; pointer-events:none; }
+.save-badge.show { opacity:1; transform:scale(1); }
+
+/* ─── PRICING CARDS ───────────────────────────────────── */
+.plans-section { padding:0 48px 80px; background:white; }
+.plans-inner { max-width:1000px; margin:0 auto; }
+.plans-grid { display:grid; grid-template-columns:1fr 1fr 1fr; gap:1px; background:#d4cbc1; border:1px solid #d4cbc1; border-radius:10px; overflow:hidden; }
+.plan-card { padding:44px 36px; background:white; position:relative; display:flex; flex-direction:column; }
+.plan-card.featured { background:var(--tc); }
+.plan-card.enterprise { background:#f7f3ef; }
+.popular-badge { position:absolute; top:-1px; left:50%; transform:translateX(-50%); background:var(--kiln); color:var(--cream); font-family:'DM Mono',monospace; font-size:9px; letter-spacing:.14em; text-transform:uppercase; padding:4px 16px; border-radius:0 0 6px 6px; white-space:nowrap; }
+.plan-tier { font-family:'DM Mono',monospace; font-size:10px; letter-spacing:.18em; text-transform:uppercase; color:#b8aea4; margin-bottom:8px; }
+.plan-card.featured .plan-tier { color:rgba(255,255,255,.5); }
+.plan-card.enterprise .plan-tier { color:#b8aea4; }
+.plan-name { font-family:'Cormorant Garamond',serif; font-size:30px; font-weight:600; color:var(--kiln); margin-bottom:8px; }
+.plan-card.featured .plan-name { color:white; }
+.plan-tagline { font-size:12.5px; color:var(--stone); font-weight:300; line-height:1.5; margin-bottom:24px; min-height:38px; }
+.plan-card.featured .plan-tagline { color:rgba(255,255,255,.65); }
+.plan-price-row { display:flex; align-items:baseline; gap:6px; margin-bottom:6px; }
+.plan-price { font-family:'Cormorant Garamond',serif; font-size:54px; font-weight:300; color:var(--kiln); line-height:1; }
+.plan-card.featured .plan-price { color:white; }
+.plan-price-per { font-size:13px; color:var(--stone); font-weight:300; }
+.plan-card.featured .plan-price-per { color:rgba(255,255,255,.55); }
+.plan-price-annual { font-size:11px; color:var(--stone); margin-bottom:28px; min-height:16px; font-family:'DM Mono',monospace; }
+.plan-card.featured .plan-price-annual { color:rgba(255,255,255,.5); }
+.plan-divider { height:1px; background:#e8e2dc; margin-bottom:24px; }
+.plan-card.featured .plan-divider { background:rgba(255,255,255,.2); }
+.plan-card.enterprise .plan-divider { background:#e0d9d2; }
+.plan-features { list-style:none; flex:1; margin-bottom:28px; }
+.plan-features li { padding:8px 0; border-bottom:1px solid #e8e2dc; font-size:13px; color:#5c5450; font-weight:300; display:flex; align-items:flex-start; gap:10px; line-height:1.4; }
+.plan-card.featured .plan-features li { color:rgba(255,255,255,.82); border-color:rgba(255,255,255,.15); }
+.plan-card.enterprise .plan-features li { border-color:#e0d9d2; }
+.plan-features li:last-child { border-bottom:none; }
+.feat-check { color:#4a9c6e; font-size:14px; flex-shrink:0; margin-top:1px; }
+.plan-card.featured .feat-check { color:rgba(255,255,255,.8); }
+.feat-dash { color:#b8aea4; font-family:'DM Mono',monospace; font-size:11px; flex-shrink:0; margin-top:2px; }
+.plan-note { font-family:'DM Mono',monospace; font-size:10px; color:#b8aea4; text-align:center; margin-top:12px; letter-spacing:.04em; min-height:18px; }
+.plan-card.featured .plan-note { color:rgba(255,255,255,.4); }
+
+/* ─── PRICING NOTES ───────────────────────────────────── */
+.pricing-footnotes { max-width:1000px; margin:20px auto 0; display:flex; justify-content:center; gap:40px; flex-wrap:wrap; }
+.pf-item { display:flex; align-items:center; gap:8px; font-size:12px; color:#b8aea4; font-family:'DM Mono',monospace; letter-spacing:.03em; }
+.pf-icon { font-size:14px; }
+
+/* ─── SECTION SHARED ──────────────────────────────────── */
+.section { padding:96px 48px; }
+.section-inner { max-width:1180px; margin:0 auto; }
+.eyebrow { font-family:'DM Mono',monospace; font-size:10px; letter-spacing:.2em; text-transform:uppercase; color:var(--tc); margin-bottom:14px; display:flex; align-items:center; gap:10px; }
+.eyebrow::before { content:''; width:20px; height:1px; background:var(--tc); }
+.section-h { font-family:'Cormorant Garamond',serif; font-size:clamp(34px,4.2vw,52px); font-weight:300; color:var(--kiln); line-height:1.1; letter-spacing:-.02em; margin-bottom:14px; }
+.section-h em { font-style:italic; color:var(--tc); }
+.section-sub { font-size:16px; color:var(--umber); max-width:540px; line-height:1.7; font-weight:300; }
+
+/* ─── FEATURE COMPARISON TABLE ────────────────────────── */
+.comparison { background:var(--sand-light); }
+.comp-wrap { overflow-x:auto; margin-top:48px; }
+.comp-table { width:100%; border-collapse:collapse; min-width:600px; }
+.comp-table thead tr { background:white; }
+.comp-table th { padding:16px 20px; text-align:left; border-bottom:2px solid #e8e2dc; }
+.comp-th-label { font-family:'DM Mono',monospace; font-size:10px; letter-spacing:.15em; text-transform:uppercase; color:#b8aea4; }
+.comp-th-plan { font-family:'Cormorant Garamond',serif; font-size:22px; font-weight:600; }
+.comp-th-plan.free { color:var(--stone); }
+.comp-th-plan.studio { color:var(--tc); }
+.comp-th-plan.enterprise { color:var(--kiln); }
+.comp-th-price { font-family:'DM Mono',monospace; font-size:11px; color:#b8aea4; margin-top:2px; letter-spacing:.04em; }
+.comp-category { background:#f0e9e0; }
+.comp-cat-label { padding:10px 20px; font-family:'DM Mono',monospace; font-size:9px; letter-spacing:.18em; text-transform:uppercase; color:var(--stone); font-weight:400; }
+.comp-table td { padding:13px 20px; font-size:13px; border-bottom:1px solid #e8e2dc; color:var(--umber); font-weight:300; vertical-align:middle; }
+.comp-table tr:last-child td { border-bottom:none; }
+.comp-table td:first-child { color:var(--kiln); font-weight:400; }
+.comp-table td.featured-col { background:rgba(184,92,56,.04); }
+.check { color:#4a9c6e; font-size:16px; }
+.cross { color:#d4cbc1; font-size:18px; font-family:'DM Mono',monospace; }
+.val { font-family:'DM Mono',monospace; font-size:11.5px; color:var(--tc); }
+
+/* ─── TRIAL EXPLAINER ─────────────────────────────────── */
+.trial-section { background:white; }
+.trial-grid { display:grid; grid-template-columns:1fr 1fr; gap:64px; align-items:center; margin-top:12px; }
+.trial-copy p { font-size:15px; color:var(--umber); line-height:1.75; font-weight:300; margin-bottom:16px; }
+.trial-steps { display:flex; flex-direction:column; gap:0; margin-top:32px; }
+.trial-step { display:flex; gap:18px; padding:16px 0; border-bottom:1px solid #e8e2dc; }
+.trial-step:last-child { border-bottom:none; }
+.trial-step-num { width:28px; height:28px; border-radius:50%; background:rgba(184,92,56,.1); border:1px solid rgba(184,92,56,.2); display:flex; align-items:center; justify-content:center; font-family:'DM Mono',monospace; font-size:11px; color:var(--tc); flex-shrink:0; }
+.trial-step-body {}
+.trial-step-title { font-size:13.5px; font-weight:500; color:var(--kiln); margin-bottom:3px; }
+.trial-step-desc { font-size:13px; color:var(--stone); font-weight:300; line-height:1.55; }
+.trial-vis { background:var(--sand-light); border:1px solid #e0d9d2; border-radius:10px; overflow:hidden; }
+.trial-vis-header { background:white; padding:16px 20px; border-bottom:1px solid #e0d9d2; display:flex; align-items:center; justify-content:space-between; }
+.trial-vis-title { font-family:'Cormorant Garamond',serif; font-size:18px; font-weight:600; color:var(--kiln); }
+.trial-vis-badge { font-family:'DM Mono',monospace; font-size:9px; letter-spacing:.12em; background:var(--tc); color:white; padding:3px 10px; border-radius:100px; text-transform:uppercase; }
+.trial-timeline { padding:24px 20px; }
+.tl-item { display:flex; gap:16px; margin-bottom:0; position:relative; }
+.tl-item::before { content:''; position:absolute; left:9px; top:26px; bottom:-4px; width:1px; background:#e0d9d2; }
+.tl-item:last-child::before { display:none; }
+.tl-dot { width:20px; height:20px; border-radius:50%; flex-shrink:0; margin-top:2px; display:flex; align-items:center; justify-content:center; font-size:10px; }
+.tl-dot.today { background:var(--tc); color:white; }
+.tl-dot.mid { background:#e0d9d2; color:#b8aea4; }
+.tl-dot.end { background:#f0e9e0; border:1px solid #e0d9d2; color:#b8aea4; }
+.tl-dot.after { background:#f0e9e0; border:1px dashed #d4cbc1; color:#d4cbc1; }
+.tl-body { padding-bottom:20px; }
+.tl-day { font-family:'DM Mono',monospace; font-size:10px; letter-spacing:.1em; text-transform:uppercase; color:#b8aea4; margin-bottom:3px; }
+.tl-title { font-size:13.5px; font-weight:400; color:var(--kiln); margin-bottom:2px; }
+.tl-desc { font-size:12px; color:var(--stone); font-weight:300; line-height:1.5; }
+.tl-highlight { background:rgba(184,92,56,.07); border:1px solid rgba(184,92,56,.15); border-radius:4px; padding:6px 10px; margin-top:6px; font-size:11.5px; color:var(--tc); font-family:'DM Mono',monospace; }
+
+/* ─── TESTIMONIALS ────────────────────────────────────── */
+.testimonials-section { background:var(--sand-light); }
+.testi-grid { display:grid; grid-template-columns:repeat(3,1fr); gap:18px; margin-top:48px; }
+.testi-card { background:white; border:1px solid #e8e2dc; border-radius:8px; padding:30px 26px; position:relative; }
+.testi-quote { font-family:'Cormorant Garamond',serif; font-size:68px; line-height:1; color:#d4cbc1; position:absolute; top:10px; left:18px; }
+.testi-text { font-family:'Cormorant Garamond',serif; font-size:16px; font-style:italic; font-weight:300; color:#3a3230; line-height:1.65; padding-top:18px; margin-bottom:20px; }
+.testi-person { display:flex; align-items:center; gap:10px; }
+.testi-avatar { width:34px; height:34px; border-radius:50%; display:flex; align-items:center; justify-content:center; font-size:13px; font-weight:500; color:white; flex-shrink:0; }
+.testi-name { font-size:13px; font-weight:500; color:#3a3230; }
+.testi-role { font-size:11px; color:#8c847c; margin-top:2px; }
+.testi-plan { font-family:'DM Mono',monospace; font-size:9px; letter-spacing:.1em; text-transform:uppercase; padding:2px 8px; border-radius:100px; margin-top:4px; display:inline-block; }
+.testi-plan.free { background:#f0e9e0; color:var(--stone); }
+.testi-plan.studio { background:rgba(184,92,56,.1); color:var(--tc); }
+
+/* ─── FAQ ─────────────────────────────────────────────── */
+.faq-section { background:white; }
+.faq-cols { display:grid; grid-template-columns:1fr 1fr; gap:64px; margin-top:48px; align-items:start; }
+.faq-list {}
+.faq-item { border-bottom:1px solid #e8e2dc; overflow:hidden; }
+.faq-q { display:flex; justify-content:space-between; align-items:center; padding:18px 0; cursor:pointer; font-size:14.5px; font-weight:400; color:var(--kiln); gap:16px; user-select:none; }
+.faq-q:hover { color:var(--tc); }
+.faq-toggle { width:22px; height:22px; border:1px solid #e0d9d2; border-radius:50%; display:flex; align-items:center; justify-content:center; font-size:14px; color:#b8aea4; flex-shrink:0; transition:all .2s; }
+.faq-item.open .faq-toggle { background:var(--tc); border-color:var(--tc); color:white; transform:rotate(45deg); }
+.faq-a { max-height:0; overflow:hidden; transition:max-height .35s ease; }
+.faq-a-inner { padding-bottom:18px; font-size:13.5px; color:var(--umber); line-height:1.75; font-weight:300; }
+.faq-item.open .faq-a { max-height:300px; }
+.faq-side { background:var(--sand-light); border:1px solid #e0d9d2; border-radius:8px; padding:28px; }
+.faq-side h4 { font-family:'Cormorant Garamond',serif; font-size:22px; font-weight:600; color:var(--kiln); margin-bottom:12px; }
+.faq-side p { font-size:13px; color:var(--umber); line-height:1.7; font-weight:300; margin-bottom:18px; }
+.contact-options { display:flex; flex-direction:column; gap:10px; }
+.contact-opt { display:flex; align-items:center; gap:12px; padding:12px 14px; background:white; border:1px solid #e0d9d2; border-radius:5px; font-size:13px; color:var(--umber); transition:border-color .2s; cursor:pointer; }
+.contact-opt:hover { border-color:rgba(184,92,56,.3); color:var(--tc); }
+.contact-opt-icon { font-size:16px; }
+
+/* ─── CTA ─────────────────────────────────────────────── */
+.cta-banner { padding:96px 48px; text-align:center; position:relative; overflow:hidden; background:linear-gradient(135deg,var(--bark) 0%,var(--tc) 50%,#cc7a4a 100%); }
+.cta-banner::before { content:''; position:absolute; inset:0; background:radial-gradient(ellipse 80% 60% at 50% 50%,rgba(255,255,255,.07),transparent); }
+.cta-banner h2 { font-family:'Cormorant Garamond',serif; font-size:clamp(38px,5vw,62px); font-weight:300; color:var(--cream); line-height:1.07; margin-bottom:16px; position:relative; z-index:1; }
+.cta-banner h2 em { font-style:italic; }
+.cta-banner p { font-size:16px; color:rgba(250,244,236,.7); margin-bottom:36px; font-weight:300; position:relative; z-index:1; }
+.cta-wrap { position:relative; z-index:1; display:flex; justify-content:center; gap:14px; flex-wrap:wrap; }
+.btn-cta { background:var(--cream); color:var(--tc); font-size:15px; padding:14px 44px; border-radius:3px; }
+.btn-cta:hover { background:white; transform:translateY(-2px); box-shadow:0 12px 32px rgba(0,0,0,.2); }
+.btn-cta-ghost { background:transparent; color:rgba(250,244,236,.8); border:1.5px solid rgba(250,244,236,.35); font-size:15px; padding:14px 32px; border-radius:3px; }
+.btn-cta-ghost:hover { border-color:rgba(250,244,236,.7); color:var(--cream); }
+
+/* ─── FOOTER ──────────────────────────────────────────── */
+footer { background:white; padding:64px 48px 40px; border-top:1px solid #e8e2dc; }
+.footer-grid { max-width:1180px; margin:0 auto; display:grid; grid-template-columns:1.5fr 1fr 1fr 1fr; gap:48px; margin-bottom:52px; }
+.footer-brand p { font-size:13px; color:#b8aea4; line-height:1.7; margin-top:14px; font-weight:300; }
+.footer-col h5 { font-family:'DM Mono',monospace; font-size:10px; letter-spacing:.18em; text-transform:uppercase; color:#b8aea4; margin-bottom:18px; font-weight:400; }
+.footer-col ul { list-style:none; }
+.footer-col li { margin-bottom:10px; }
+.footer-col a { font-size:13px; color:#8c847c; font-weight:300; transition:color .2s; }
+.footer-col a:hover { color:var(--tc); }
+.footer-bottom { max-width:1180px; margin:0 auto; display:flex; justify-content:space-between; align-items:center; padding-top:24px; border-top:1px solid #e8e2dc; }
+.footer-bottom p { font-family:'DM Mono',monospace; font-size:11px; color:#b8aea4; }
+
+/* ─── ANIMATIONS ──────────────────────────────────────── */
+@keyframes fadeUp { from{opacity:0;transform:translateY(20px)} to{opacity:1;transform:translateY(0)} }
+.reveal { opacity:0; transform:translateY(24px); transition:opacity .65s ease, transform .65s ease; }
+.reveal.visible { opacity:1; transform:translateY(0); }
+
+/* ─── RESPONSIVE ──────────────────────────────────────── */
+@media(max-width:1024px) {
+  .plans-grid { grid-template-columns:1fr; max-width:420px; margin:0 auto; }
+  .testi-grid { grid-template-columns:1fr 1fr; }
+  .faq-cols { grid-template-columns:1fr; gap:36px; }
+  .trial-grid { grid-template-columns:1fr; gap:40px; }
+  nav { padding:0 24px; }
+  .nav-links { display:none; }
+}
+@media(max-width:640px) {
+  .page-hero { padding:100px 24px 60px; }
+  .section, .plans-section { padding:64px 24px; }
+  .testi-grid { grid-template-columns:1fr; }
+  .footer-grid { grid-template-columns:1fr 1fr; gap:32px; }
+  footer { padding:48px 24px 32px; }
+  .footer-bottom { flex-direction:column; gap:8px; text-align:center; }
+  .pricing-footnotes { flex-direction:column; align-items:center; gap:12px; }
+  .cta-wrap { flex-direction:column; align-items:center; }
+}
+</style>
+</head>
+<body>
+
+<!-- ═══ NAV ═══ -->
+<nav id="main-nav">
+  <a href="/slabstudio_landing" class="nav-logo">
+    <div class="logo-pot"><svg width="100%" height="100%" viewBox="0 0 120 120" fill="none" xmlns="http://www.w3.org/2000/svg">
+  <circle cx="60" cy="62" r="50" fill="#EF9F27"/>
+  <line x1="10" y1="48" x2="110" y2="48" stroke="#D85A30" stroke-width="5" stroke-linecap="round" opacity=".55"/>
+  <line x1="10" y1="64" x2="110" y2="64" stroke="#D85A30" stroke-width="5" stroke-linecap="round" opacity=".55"/>
+  <line x1="10" y1="80" x2="110" y2="80" stroke="#D85A30" stroke-width="5" stroke-linecap="round" opacity=".55"/>
+  <circle cx="42" cy="44" r="8" fill="#412402"/>
+  <circle cx="78" cy="44" r="8" fill="#412402"/>
+  <circle cx="45" cy="41" r="3" fill="white" opacity=".45"/>
+  <circle cx="81" cy="41" r="3" fill="white" opacity=".45"/>
+  <path d="M40 84 Q60 98 80 84" stroke="#412402" stroke-width="5.5" fill="none" stroke-linecap="round"/>
+</svg></div>
+    SlabStudio
+  </a>
+  <ul class="nav-links">
+    <li><a href="/slabstudio_landing#features">Features</a></li>
+    <li><a href="/slabstudio_landing#how">How it works</a></li>
+    <li><a href="/slabstudio_pricing" class="active">Pricing</a></li>
+  </ul>
+  <div class="nav-cta" id="nav-cta">
+    <button class="btn btn-ghost" onclick="navSignIn()">Sign in</button>
+    <button class="btn btn-primary" onclick="navSignUp()">Start free trial</button>
+  </div>
+</nav>
+
+<!-- ═══ HERO ═══ -->
+<div class="page-hero">
+  <div class="hero-inner">
+    <div class="eyebrow-tag">Pricing</div>
+    <h1>Simple pricing.<br><em>Honest value.</em></h1>
+    <p class="page-hero-sub">Start free forever. Upgrade when you're ready for unlimited templates, faceted forms, and cloud library storage. No hidden fees, no per-download charges.</p>
+    <div class="toggle-wrap" style="display:none">
+      <div class="billing-toggle">
+        <button class="tog active" id="tog-mo" onclick="setBilling('mo')">Annual</button>
+        <button class="tog"        id="tog-yr" onclick="setBilling('yr')">Annual</button>
+      </div>
+      <span class="save-badge" id="save-badge">Save 30%</span>
+    </div>
+  </div>
+</div>
+
+<!-- ═══ PLAN CARDS ═══ -->
+<div class="plans-section">
+  <div class="plans-inner">
+    <div class="plans-grid">
+
+      <!-- FREE -->
+      <div class="plan-card">
+        <div class="plan-tier">Starter</div>
+        <div class="plan-name">Free</div>
+        <div class="plan-tagline">Everything you need to explore slab-building templates.</div>
+        <div class="plan-price-row">
+          <div class="plan-price">€0</div>
+          <div class="plan-price-per">/ forever</div>
+        </div>
+        <div class="plan-price-annual">&nbsp;</div>
+        <div class="plan-divider"></div>
+        <ul class="plan-features">
+          <li><span class="feat-check">✓</span> 5 templates per month</li>
+          <li><span class="feat-check">✓</span> Round forms</li>
+          <li><span class="feat-check">✓</span> All 5 clay body presets</li>
+          <li><span class="feat-check">✓</span> SVG download</li>
+          <li><span class="feat-check">✓</span> 3 saved designs</li>
+          <li><span class="feat-check">✓</span> 10 library shapes</li>
+          <li><span class="feat-dash">—</span> Faceted forms</li>
+          <li><span class="feat-dash">—</span> Custom shrinkage</li>
+          <li><span class="feat-dash">—</span> Design sharing</li>
+          <li><span class="feat-dash">—</span> Priority support</li>
+        </ul>
+        <button class="btn btn-full btn-ghost-inv" onclick="navSignUp()">Get started free</button>
+        <div class="plan-note">No credit card required</div>
+      </div>
+
+      <!-- STUDIO -->
+      <div class="plan-card featured" style="position:relative;overflow:visible">
+        <div style="position:absolute;top:-52px;right:16px">
+          <svg width="52" height="52" viewBox="0 0 120 120" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <circle cx="60" cy="62" r="50" fill="#EF9F27"/>
+            <line x1="10" y1="48" x2="110" y2="48" stroke="white" stroke-width="6" stroke-linecap="round" opacity=".7"/>
+            <line x1="10" y1="64" x2="110" y2="64" stroke="white" stroke-width="6" stroke-linecap="round" opacity=".7"/>
+            <line x1="10" y1="80" x2="110" y2="80" stroke="white" stroke-width="6" stroke-linecap="round" opacity=".7"/>
+            <circle cx="42" cy="44" r="8" fill="white" opacity=".9"/>
+            <circle cx="78" cy="44" r="8" fill="white" opacity=".9"/>
+            <path d="M40 84 Q60 98 80 84" stroke="white" stroke-width="6" fill="none" stroke-linecap="round"/>
+          </svg>
+        </div>
+        <div class="popular-badge">Most popular</div>
+        <div class="plan-tier">Professional</div>
+        <div class="plan-name">Studio</div>
+        <div class="plan-tagline">Unlimited everything. For working potters and production studios.</div>
+        <div class="plan-price-row">
+          <div class="plan-price" id="price-num">$50</div>
+          <div class="plan-price-per" id="price-per">/ year</div>
+        </div>
+        <div class="plan-price-annual" id="price-annual">&nbsp;</div>
+        <div class="plan-divider"></div>
+        <ul class="plan-features">
+          <li><span class="feat-check">✓</span> <strong>Unlimited</strong> templates</li>
+          <li><span class="feat-check">✓</span> Round + <strong>faceted forms</strong></li>
+          <li><span class="feat-check">✓</span> All 5 clay body presets</li>
+          <li><span class="feat-check">✓</span> SVG download</li>
+          <li><span class="feat-check">✓</span> <strong>Unlimited</strong> saved designs</li>
+          <li><span class="feat-check">✓</span> <strong>Unlimited</strong> library shapes</li>
+          <li><span class="feat-check">✓</span> Custom shrinkage %</li>
+          <li><span class="feat-check">✓</span> Design sharing &amp; export</li>
+          <li><span class="feat-check">✓</span> Priority email support</li>
+          <li><span class="feat-check">✓</span> Early feature access</li>
+        </ul>
+        <button class="btn btn-full btn-cream" onclick="goToPayment('studio','annual')">Start 14-day free trial</button>
+        <div class="plan-note">No card required · Cancel any time</div>
+      </div>
+
+      <!-- STUDIO / INSTITUTION -->
+      <div class="plan-card enterprise">
+        <div class="plan-tier">Education &amp; Studio</div>
+        <div class="plan-name">Institution</div>
+        <div class="plan-tagline">For ceramics departments, teaching studios, and community kilns.</div>
+        <div class="plan-price-row">
+          <div class="plan-price" style="font-size:42px;color:var(--kiln)">Custom</div>
+        </div>
+        <div class="plan-price-annual">&nbsp;</div>
+        <div class="plan-divider"></div>
+        <ul class="plan-features">
+          <li><span class="feat-check">✓</span> Everything in Studio</li>
+          <li><span class="feat-check">✓</span> Up to 50 student seats</li>
+          <li><span class="feat-check">✓</span> Shared design library</li>
+          <li><span class="feat-check">✓</span> Class template sets</li>
+          <li><span class="feat-check">✓</span> Instructor admin panel</li>
+          <li><span class="feat-check">✓</span> Annual invoicing</li>
+          <li><span class="feat-check">✓</span> Dedicated onboarding</li>
+          <li><span class="feat-check">✓</span> Phone &amp; email support</li>
+          <li><span class="feat-check">✓</span> SLA guarantee</li>
+          <li><span class="feat-check">✓</span> Custom integrations</li>
+        </ul>
+        <button class="btn btn-full btn-ghost-inv" onclick="window.location.href='mailto:hello@slabstudio.app'">Contact us</button>
+        <div class="plan-note">Starts from €49/month</div>
+      </div>
+
+    </div>
+
+    <div class="pricing-footnotes">
+      <div class="pf-item"><span class="pf-icon">🔒</span> Secure payment via Stripe</div>
+      <div class="pf-item"><span class="pf-icon">↩</span> Cancel or downgrade any time</div>
+      <div class="pf-item"><span class="pf-icon">📄</span> VAT invoice available</div>
+      <div class="pf-item"><span class="pf-icon">✉</span> <a href="/cdn-cgi/l/email-protection" class="__cf_email__" data-cfemail="a0c8c5cccccfe0d3ccc1c2d3d4d5c4c9cf8ec1d0d0">[email&#160;protected]</a></div>
+    </div>
+  </div>
+</div>
+
+<!-- ═══ COMPARISON TABLE ═══ -->
+<section class="section comparison">
+  <div class="section-inner">
+    <div class="eyebrow reveal">Full breakdown</div>
+    <h2 class="section-h reveal">Compare plans<br><em>feature by feature.</em></h2>
+    <div class="comp-wrap reveal">
+      <table class="comp-table">
+        <thead>
+          <tr>
+            <th style="width:40%"><span class="comp-th-label">Feature</span></th>
+            <th><div class="comp-th-plan free">Free</div><div class="comp-th-price">€0 forever</div></th>
+            <th><div class="comp-th-plan studio">Studio</div><div class="comp-th-price">$50/year</div></th>
+            <th><div class="comp-th-plan enterprise">Institution</div><div class="comp-th-price">Custom</div></th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr class="comp-category"><td colspan="4" class="comp-cat-label">Templates &amp; Generation</td></tr>
+          <tr>
+            <td>Monthly template generations</td>
+            <td><span class="val">5</span></td>
+            <td class="featured-col"><span class="val">Unlimited</span></td>
+            <td><span class="val">Unlimited</span></td>
+          </tr>
+          <tr>
+            <td>Round form templates</td>
+            <td><span class="check">✓</span></td>
+            <td class="featured-col"><span class="check">✓</span></td>
+            <td><span class="check">✓</span></td>
+          </tr>
+          <tr>
+            <td>Faceted form templates (4–12 sides)</td>
+            <td><span class="cross">—</span></td>
+            <td class="featured-col"><span class="check">✓</span></td>
+            <td><span class="check">✓</span></td>
+          </tr>
+          <tr>
+            <td>Profile control points</td>
+            <td><span class="val">Unlimited</span></td>
+            <td class="featured-col"><span class="val">Unlimited</span></td>
+            <td><span class="val">Unlimited</span></td>
+          </tr>
+          <tr>
+            <td>Base &amp; profile rib templates</td>
+            <td><span class="check">✓</span></td>
+            <td class="featured-col"><span class="check">✓</span></td>
+            <td><span class="check">✓</span></td>
+          </tr>
+
+          <tr class="comp-category"><td colspan="4" class="comp-cat-label">Clay &amp; Shrinkage</td></tr>
+          <tr>
+            <td>Clay body presets</td>
+            <td><span class="val">5 presets</span></td>
+            <td class="featured-col"><span class="val">5 presets</span></td>
+            <td><span class="val">5 presets</span></td>
+          </tr>
+          <tr>
+            <td>Custom shrinkage percentage</td>
+            <td><span class="cross">—</span></td>
+            <td class="featured-col"><span class="check">✓</span></td>
+            <td><span class="check">✓</span></td>
+          </tr>
+          <tr>
+            <td>Per-design shrinkage override</td>
+            <td><span class="cross">—</span></td>
+            <td class="featured-col"><span class="check">✓</span></td>
+            <td><span class="check">✓</span></td>
+          </tr>
+
+          <tr class="comp-category"><td colspan="4" class="comp-cat-label">Storage &amp; Library</td></tr>
+          <tr>
+            <td>Saved designs</td>
+            <td><span class="val">3</span></td>
+            <td class="featured-col"><span class="val">Unlimited</span></td>
+            <td><span class="val">Unlimited</span></td>
+          </tr>
+          <tr>
+            <td>Personal shape library</td>
+            <td><span class="val">10 shapes</span></td>
+            <td class="featured-col"><span class="val">Unlimited</span></td>
+            <td><span class="val">Unlimited</span></td>
+          </tr>
+          <tr>
+            <td>Shared institution library</td>
+            <td><span class="cross">—</span></td>
+            <td class="featured-col"><span class="cross">—</span></td>
+            <td><span class="check">✓</span></td>
+          </tr>
+          <tr>
+            <td>Template file storage (SVG)</td>
+            <td><span class="val">30 days</span></td>
+            <td class="featured-col"><span class="val">Forever</span></td>
+            <td><span class="val">Forever</span></td>
+          </tr>
+
+          <tr class="comp-category"><td colspan="4" class="comp-cat-label">Export &amp; Sharing</td></tr>
+          <tr>
+            <td>SVG download</td>
+            <td><span class="check">✓</span></td>
+            <td class="featured-col"><span class="check">✓</span></td>
+            <td><span class="check">✓</span></td>
+          </tr>
+          <tr>
+            <td>Design JSON export &amp; import</td>
+            <td><span class="check">✓</span></td>
+            <td class="featured-col"><span class="check">✓</span></td>
+            <td><span class="check">✓</span></td>
+          </tr>
+          <tr>
+            <td>Shareable design link</td>
+            <td><span class="cross">—</span></td>
+            <td class="featured-col"><span class="check">✓</span></td>
+            <td><span class="check">✓</span></td>
+          </tr>
+
+          <tr class="comp-category"><td colspan="4" class="comp-cat-label">Support</td></tr>
+          <tr>
+            <td>Community forum access</td>
+            <td><span class="check">✓</span></td>
+            <td class="featured-col"><span class="check">✓</span></td>
+            <td><span class="check">✓</span></td>
+          </tr>
+          <tr>
+            <td>Priority email support</td>
+            <td><span class="cross">—</span></td>
+            <td class="featured-col"><span class="check">✓</span></td>
+            <td><span class="check">✓</span></td>
+          </tr>
+          <tr>
+            <td>Dedicated onboarding</td>
+            <td><span class="cross">—</span></td>
+            <td class="featured-col"><span class="cross">—</span></td>
+            <td><span class="check">✓</span></td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+</section>
+
+<!-- ═══ TRIAL EXPLAINER ═══ -->
+<section class="section trial-section">
+  <div class="section-inner">
+    <div class="eyebrow reveal">Free trial</div>
+    <h2 class="section-h reveal">14 days of Studio.<br><em>No card. No catch.</em></h2>
+    <div class="trial-grid reveal">
+      <div class="trial-copy">
+        <p>Every new account starts with a 14-day free trial of Studio — full unlimited access to every feature, including faceted forms, custom shrinkage, unlimited library shapes, and design sharing.</p>
+        <p>After 14 days you can subscribe to Studio ($50/yearnth) or stay on the free tier with 5 templates per month. Nothing is deleted if you downgrade; your designs and library shapes remain in read-only access until you upgrade again.</p>
+        <div class="trial-steps">
+          <div class="trial-step">
+            <div class="trial-step-num">1</div>
+            <div class="trial-step-body">
+              <div class="trial-step-title">Create your account</div>
+              <div class="trial-step-desc">Email and password. No credit card, no payment details, nothing to cancel.</div>
+            </div>
+          </div>
+          <div class="trial-step">
+            <div class="trial-step-num">2</div>
+            <div class="trial-step-body">
+              <div class="trial-step-title">Full Studio access for 14 days</div>
+              <div class="trial-step-desc">Generate unlimited templates, save to your library, try faceted forms.</div>
+            </div>
+          </div>
+          <div class="trial-step">
+            <div class="trial-step-num">3</div>
+            <div class="trial-step-body">
+              <div class="trial-step-title">Decide on day 13</div>
+              <div class="trial-step-desc">We'll remind you before your trial ends. Subscribe or stay free — both are fine.</div>
+            </div>
+          </div>
+          <div class="trial-step">
+            <div class="trial-step-num">4</div>
+            <div class="trial-step-body">
+              <div class="trial-step-title">Your work is always yours</div>
+              <div class="trial-step-desc">All SVG files you generated are downloadable before, during, and after the trial.</div>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div>
+        <div class="trial-vis">
+          <div class="trial-vis-header">
+            <div class="trial-vis-title">Trial timeline</div>
+            <div class="trial-vis-badge">Studio Trial</div>
+          </div>
+          <div class="trial-timeline">
+            <div class="tl-item">
+              <div class="tl-dot today">🏺</div>
+              <div class="tl-body">
+                <div class="tl-day">Day 1 — Today</div>
+                <div class="tl-title">Account created</div>
+                <div class="tl-desc">Full Studio access unlocked immediately. Start generating templates right away.</div>
+                <div class="tl-highlight">Unlimited templates · Faceted forms · Full library</div>
+              </div>
+            </div>
+            <div class="tl-item">
+              <div class="tl-dot mid">7</div>
+              <div class="tl-body">
+                <div class="tl-day">Day 7</div>
+                <div class="tl-title">Halfway reminder</div>
+                <div class="tl-desc">A gentle email noting your trial is half-way through. No pressure.</div>
+              </div>
+            </div>
+            <div class="tl-item">
+              <div class="tl-dot mid">13</div>
+              <div class="tl-body">
+                <div class="tl-day">Day 13</div>
+                <div class="tl-title">Final reminder</div>
+                <div class="tl-desc">One email before expiry. If you don't subscribe, your account moves to Free — no charge.</div>
+              </div>
+            </div>
+            <div class="tl-item">
+              <div class="tl-dot end">14</div>
+              <div class="tl-body">
+                <div class="tl-day">Day 14</div>
+                <div class="tl-title">Trial ends</div>
+                <div class="tl-desc">Subscribe to continue Studio, or stay on Free. Your designs stay in your account.</div>
+              </div>
+            </div>
+            <div class="tl-item">
+              <div class="tl-dot after">∞</div>
+              <div class="tl-body">
+                <div class="tl-day">After</div>
+                <div class="tl-title">Free plan continues</div>
+                <div class="tl-desc">5 templates/month, 3 saved designs, 10 library shapes. No card ever charged.</div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ═══ TESTIMONIALS ═══ -->
+<section class="section testimonials-section">
+  <div class="section-inner">
+    <div class="eyebrow reveal">What artists say</div>
+    <h2 class="section-h reveal">Worth every cent.<br>Or <em>nothing at all.</em></h2>
+    <div class="testi-grid reveal">
+      <div class="testi-card">
+        <div class="testi-quote">&ldquo;</div>
+        <p class="testi-text">I've been on the free plan for two months and it covers everything I need. Five templates a month is plenty for a hobbyist. The quality is the same as the paid tier.</p>
+        <div class="testi-person">
+          <div class="testi-avatar" style="background:#8c847c">K</div>
+          <div>
+            <div class="testi-name">Kirsten Hofer</div>
+            <div class="testi-role">Hobby ceramicist · Vienna</div>
+            <div class="testi-plan free">Free plan</div>
+          </div>
+        </div>
+      </div>
+      <div class="testi-card">
+        <div class="testi-quote">&ldquo;</div>
+        <p class="testi-text">I upgraded to Studio after the trial and immediately made back the subscription cost in time saved on my first production run. It's genuinely the most useful tool in my studio.</p>
+        <div class="testi-person">
+          <div class="testi-avatar" style="background:var(--tc)">R</div>
+          <div>
+            <div class="testi-name">Rajan Mehta</div>
+            <div class="testi-role">Production Potter · Jaipur</div>
+            <div class="testi-plan studio">Studio plan</div>
+          </div>
+        </div>
+      </div>
+      <div class="testi-card">
+        <div class="testi-quote">&ldquo;</div>
+        <p class="testi-text">The institution plan transformed how I teach. Every student has their own account linked to our shared library. A class template set that used to take a Sunday takes five minutes now.</p>
+        <div class="testi-person">
+          <div class="testi-avatar" style="background:var(--moss)">S</div>
+          <div>
+            <div class="testi-name">Sara Villareal</div>
+            <div class="testi-role">Ceramics Educator · Barcelona</div>
+            <div class="testi-plan studio">Institution plan</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ═══ FAQ ═══ -->
+<section class="section faq-section">
+  <div class="section-inner">
+    <div class="eyebrow reveal">Questions</div>
+    <h2 class="section-h reveal">Pricing FAQ</h2>
+    <div class="faq-cols reveal">
+      <div class="faq-list">
+        <div class="faq-item">
+          <div class="faq-q">Do I need a credit card for the trial? <span class="faq-toggle">+</span></div>
+          <div class="faq-a"><div class="faq-a-inner">No. You create an account with an email address and password only. No payment details are requested during the trial. If you choose to subscribe after the trial you'll enter card details at that point — never before.</div></div>
+        </div>
+        <div class="faq-item">
+          <div class="faq-q">What happens when the trial ends? <span class="faq-toggle">+</span></div>
+          <div class="faq-a"><div class="faq-a-inner">Your account automatically moves to the Free plan. You keep all your designs and library shapes in read-only mode. You can still download any SVG files you generated during the trial. You'll be able to generate 5 new templates per month on the free plan going forward.</div></div>
+        </div>
+        <div class="faq-item">
+          <div class="faq-q">Can I cancel any time? <span class="faq-toggle">+</span></div>
+          <div class="faq-a"><div class="faq-a-inner">Yes. Cancel from your Account Settings page at any time. Your subscription continues until the end of the billing period you've already paid for, then moves to the Free plan. No cancellation fees.</div></div>
+        </div>
+        <div class="faq-item">
+          <div class="faq-q">What does "template" mean in the limits? <span class="faq-toggle">+</span></div>
+          <div class="faq-a"><div class="faq-a-inner">One "template generation" means clicking the Generate button once — which produces the full set of panels for your vessel (body strips, base, profile rib). A typical vase generates 3–12 panels in one generation. The limit counts button presses, not individual SVG files downloaded.</div></div>
+        </div>
+        <div class="faq-item">
+          <div class="faq-q">Is there an annual billing option? <span class="faq-toggle">+</span></div>
+          <div class="faq-a"><div class="faq-a-inner">SlabStudio Studio is billed annually at $50/year. There is no monthly option — annual billing keeps the price low for everyone.</div></div>
+        </div>
+        <div class="faq-item">
+          <div class="faq-q">Do you offer student or educator discounts? <span class="faq-toggle">+</span></div>
+          <div class="faq-a"><div class="faq-a-inner">Yes. Students at accredited ceramics programmes get 50% off Studio. Educators get the Institution plan at a significant discount. Email <a href="/cdn-cgi/l/email-protection" class="__cf_email__" data-cfemail="5b333e3737341b28373a39282f2e3f3234753a2b2b">[email&#160;protected]</a> with your institution affiliation and we'll sort you out.</div></div>
+        </div>
+        <div class="faq-item">
+          <div class="faq-q">Can I get a VAT invoice? <span class="faq-toggle">+</span></div>
+          <div class="faq-a"><div class="faq-a-inner">Yes. EU businesses can add their VAT number to their billing profile and receive reverse-charge invoices. Individual VAT-registered subscribers in EU countries can also enter their VAT number to remove VAT from their subscription. Contact us if you need invoices for reimbursement.</div></div>
+        </div>
+      </div>
+      <div>
+        <div class="faq-side">
+          <h4>Still have questions?</h4>
+          <p>We're a small team and we actually respond to emails. Ask us anything about the tool, your specific use case, institution pricing, or anything else.</p>
+          <div class="contact-options">
+            <div class="contact-opt" onclick="window.location.href='mailto:hello@slabstudio.app'">
+              <span class="contact-opt-icon">✉</span>
+              <a href="/cdn-cgi/l/email-protection" class="__cf_email__" data-cfemail="620a070e0e0d22110e0300111617060b0d4c031212">[email&#160;protected]</a>
+            </div>
+            <div class="contact-opt">
+              <span class="contact-opt-icon">💬</span>
+              Community forum
+            </div>
+            <div class="contact-opt">
+              <span class="contact-opt-icon">📖</span>
+              Documentation
+            </div>
+          </div>
+          <div style="margin-top:24px;padding:16px;background:white;border:1px solid #e0d9d2;border-radius:6px">
+            <div style="font-family:'DM Mono',monospace;font-size:9px;letter-spacing:.14em;text-transform:uppercase;color:#b8aea4;margin-bottom:8px">Response time</div>
+            <div style="font-size:13px;color:var(--umber)">We aim to reply to all emails within <strong style="font-weight:500;color:var(--kiln)">24 hours</strong>, typically much faster. Studio subscribers get priority in the queue.</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ═══ CTA ═══ -->
+<section class="cta-banner">
+  <h2>Start building<br><em>better pots today.</em></h2>
+  <p>Free trial. No card. First templates in under a minute.</p>
+  <div class="cta-wrap">
+    <button class="btn btn-cta" onclick="goToPayment('studio','annual')">Start free trial</button>
+    <a href="/slabstudio_landing#how" class="btn btn-cta-ghost">See how it works →</a>
+  </div>
+</section>
+
+<!-- ═══ FOOTER ═══ -->
+<footer>
+  <div class="footer-grid">
+    <div class="footer-brand">
+      <a href="/slabstudio_landing" class="nav-logo">
+        <div class="logo-pot"><svg width="100%" height="100%" viewBox="0 0 120 120" fill="none" xmlns="http://www.w3.org/2000/svg">
+  <circle cx="60" cy="62" r="50" fill="#EF9F27"/>
+  <line x1="10" y1="48" x2="110" y2="48" stroke="#D85A30" stroke-width="5" stroke-linecap="round" opacity=".55"/>
+  <line x1="10" y1="64" x2="110" y2="64" stroke="#D85A30" stroke-width="5" stroke-linecap="round" opacity=".55"/>
+  <line x1="10" y1="80" x2="110" y2="80" stroke="#D85A30" stroke-width="5" stroke-linecap="round" opacity=".55"/>
+  <circle cx="42" cy="44" r="8" fill="#412402"/>
+  <circle cx="78" cy="44" r="8" fill="#412402"/>
+  <circle cx="45" cy="41" r="3" fill="white" opacity=".45"/>
+  <circle cx="81" cy="41" r="3" fill="white" opacity=".45"/>
+  <path d="M40 84 Q60 98 80 84" stroke="#412402" stroke-width="5.5" fill="none" stroke-linecap="round"/>
+</svg></div>
+        SlabStudio
+      </a>
+      <p>Geometrically precise slab-building templates for ceramic artists. Made with care for the craft.</p>
+    </div>
+    <div class="footer-col"><h5>Product</h5><ul>
+      <li><a href="/slabstudio_landing#features">Features</a></li>
+      <li><a href="/slabstudio_landing#how">How it works</a></li>
+      <li><a href="/slabstudio_pricing">Pricing</a></li>
+      <li><a href="/slabstudio_tool">Try the tool</a></li>
+    </ul></div>
+    <div class="footer-col"><h5>Support</h5><ul>
+      <li><a href="https://slabstudio.diabloatelier.com/slabstudio_landing#how">Documentation</a></li>
+      <li><a href="https://slabstudio.diabloatelier.com/slabstudio_landing#how">Tutorials</a></li>
+      <li><a href="https://slabstudio.diabloatelier.com/slabstudio_landing#features">Community</a></li>
+      <li><a href="/cdn-cgi/l/email-protection#e9818c858586a99a85888b9a9d9c8d8086c7889999">Contact</a></li>
+    </ul></div>
+    <div class="footer-col"><h5>Company</h5><ul>
+      <li><a href="https://slabstudio.diabloatelier.com/slabstudio_landing">About</a></li>
+      <li><a href="https://slabstudio.diabloatelier.com/slabstudio_privacy">Privacy</a></li>
+      <li><a href="https://slabstudio.diabloatelier.com/slabstudio_terms">Terms</a></li>
+    </ul></div>
+  </div>
+  <div class="footer-bottom">
+    <p>© 2025 SlabStudio · All rights reserved</p>
+    <p>Crafted for ceramic artists everywhere</p>
+  </div>
+</footer>
+
+<script data-cfasync="false" src="/cdn-cgi/scripts/5c5dd728/cloudflare-static/email-decode.min.js"></script><script data-cfasync="false" src="/cdn-cgi/scripts/5c5dd728/cloudflare-static/email-decode.min.js"></script><script>
+/* ── AUTH ── */
+const Auth = {
+  get accessToken() { return localStorage.getItem('ss_access'); },
+  get user()        { try { return JSON.parse(localStorage.getItem('ss_user')); } catch { return null; } },
+  clear()           { ['ss_access','ss_refresh','ss_user'].forEach(k => localStorage.removeItem(k)); },
+};
+function navSignIn()  { window.location.href = 'https://slabstudio.diabloatelier.com/slabstudio_auth'; }
+function navSignUp()  {
+  if (Auth.accessToken) { window.location.href = 'https://slabstudio.diabloatelier.com/slabstudio_dashboard'; return; }
+  window.location.href = 'https://slabstudio.diabloatelier.com/slabstudio_auth';
+}
+function navLogout() {
+  const rt = localStorage.getItem('ss_refresh');
+  if (rt) fetch('/api/auth/logout', { method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify({refreshToken:rt}) }).catch(()=>{});
+  Auth.clear();
+  window.location.href = '/slabstudio_landing';
+}
+function initNav() {
+  const cta = document.getElementById('nav-cta');
+  if (!cta) return;
+  const user = Auth.user;
+  if (user) {
+    const f = user.name.split(' ')[0];
+    cta.innerHTML = `<button class="btn btn-ghost" onclick="window.location.href = 'https://slabstudio.diabloatelier.com/slabstudio_dashboard'">Dashboard</button><button class="btn btn-primary" onclick="navLogout()">Sign out, ${f}</button>`;
+  }
+}
+
+/* ── PAYMENT ROUTING ── */
+function goToPayment(plan, billing) {
+  const b = billing || currentBilling;
+  window.location.href = 'https://slabstudio.diabloatelier.com/slabstudio_payment?plan=' + plan + '&billing=' + b;
+}
+
+/* ── BILLING TOGGLE ── */
+let billing = 'mo';
+let currentBilling = 'monthly';
+function setBilling(mode) {
+  billing = mode;
+  currentBilling = mode === 'yr' ? 'annual' : 'monthly';
+  document.getElementById('tog-mo').classList.toggle('active', mode === 'mo');
+  document.getElementById('tog-yr').classList.toggle('active', mode === 'yr');
+  const badge = document.getElementById('save-badge');
+  if (mode === 'yr') {
+    document.getElementById('price-num').textContent  = '$4\.17';
+    document.getElementById('price-per').textContent  = '/ year';
+    document.getElementById('price-annual').textContent = '$50 billed annually';
+    badge.classList.add('show');
+  } else {
+    document.getElementById('price-num').textContent  = '$50';
+    document.getElementById('price-per').textContent  = '/ year';
+    document.getElementById('price-annual').textContent = '';
+    badge.classList.remove('show');
+  }
+}
+
+/* ── SCROLL REVEAL ── */
+const observer = new IntersectionObserver(
+  entries => entries.forEach(e => { if (e.isIntersecting) e.target.classList.add('visible'); }),
+  { threshold: .1 }
+);
+document.querySelectorAll('.reveal').forEach(el => observer.observe(el));
+
+/* ─

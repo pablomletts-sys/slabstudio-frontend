@@ -1,0 +1,49 @@
+# SlabStudio — Netlify redirects
+
+# ── Force HTTPS ───────────────────────────────────────────────
+http://slabstudio.diabloatelier.com/*  https://slabstudio.diabloatelier.com/:splat  301!
+
+
+# ── API proxy to Railway ──────────────────────────────────────
+/api/*  https://web-production-c0039.up.railway.app/api/:splat  200
+
+# ── New content pages ─────────────────────────────────────────
+/slabstudio_about        /slabstudio_about.html        200
+/slabstudio_support      /slabstudio_support.html      200
+/slabstudio_community    /slabstudio_community.html    200
+/about                   /slabstudio_about.html        200
+/support                 /slabstudio_support.html      200
+/community               /slabstudio_community.html    200
+/tutorials               /slabstudio_support.html      200
+/docs                    /slabstudio_support.html      200
+
+# ── Legal pages ───────────────────────────────────────────────
+/slabstudio_terms        /slabstudio_terms.html        200
+/slabstudio_privacy      /slabstudio_privacy.html      200
+/slabstudio_cookies      /slabstudio_cookies.html      200
+/slabstudio_refunds      /slabstudio_refunds.html      200
+/slabstudio_aup          /slabstudio_aup.html          200
+/terms                   /slabstudio_terms.html        200
+/privacy                 /slabstudio_privacy.html      200
+/cookies                 /slabstudio_cookies.html      200
+/refunds                 /slabstudio_refunds.html      200
+
+# ── Page routes (with and without .html) ─────────────────────
+/slabstudio_tool        /slabstudio_tool.html        200
+/slabstudio_dashboard   /slabstudio_dashboard.html   200
+/slabstudio_account     /slabstudio_account.html     200
+/slabstudio_auth        /slabstudio_auth.html        200
+/slabstudio_pricing     /slabstudio_pricing.html     200
+/slabstudio_payment     /slabstudio_payment.html     200
+/slabstudio_landing     /slabstudio_landing.html     200
+
+# ── Short clean URLs ──────────────────────────────────────────
+/tool        /slabstudio_tool.html        200
+/dashboard   /slabstudio_dashboard.html   200
+/account     /slabstudio_account.html     200
+/auth        /slabstudio_auth.html        200
+/login       /slabstudio_auth.html        200
+/pricing     /slabstudio_pricing.html     200
+
+# ── Root → landing ────────────────────────────────────────────
+/  /slabstudio_landing.html  200

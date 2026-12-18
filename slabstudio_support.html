@@ -1,0 +1,422 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Support & Tutorials — SlabStudio</title>
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200%20120%20120%22%3E%3Crect%20width%3D%22120%22%20height%3D%22120%22%20rx%3D%2220%22%20fill%3D%22%23C4522A%22/%3E%3Cpath%20d%3D%22M48%2022L72%2022L76%2034L44%2034Z%22%20fill%3D%22white%22/%3E%3Cpath%20d%3D%22M44%2034C38%2044%2026%2054%2024%2070C22%2086%2034%2098%2060%2098C86%2098%2098%2086%2096%2070C94%2054%2082%2044%2076%2034Z%22%20fill%3D%22white%22/%3E%3Crect%20x%3D%2244%22%20y%3D%2220%22%20width%3D%2232%22%20height%3D%226%22%20rx%3D%223%22%20fill%3D%22white%22/%3E%3C/svg%3E">
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,600;1,400&family=Jost:wght@300;400;500&family=DM+Mono:wght@300;400&display=swap" rel="stylesheet">
+<style>
+:root{--tc:#C4522A;--tc-light:#d4784f;--kiln:#241510;--soil:#3d2510;--cream:#faf4ec;
+  --bark:#6b4c35;--stone:#a08878;--slip:#f5ede0;--sand:#e8d5b7;--linen:#ede5d8;}
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth}
+body{font-family:'Jost',sans-serif;font-weight:300;background:var(--cream);color:var(--soil);line-height:1.7}
+a{color:var(--tc);text-decoration:none}
+a:hover{text-decoration:underline}
+
+/* NAV */
+nav{position:fixed;top:0;left:0;right:0;z-index:100;height:60px;display:flex;align-items:center;
+  padding:0 48px;background:rgba(255,255,255,.96);backdrop-filter:blur(8px);
+  border-bottom:1px solid rgba(0,0,0,.06);justify-content:space-between}
+.nav-logo{display:flex;align-items:center;gap:10px;text-decoration:none;color:var(--kiln)}
+.logo-pot{width:32px;height:32px;border-radius:8px;overflow:hidden;flex-shrink:0}
+.nav-brand{font-family:'Cormorant Garamond',serif;font-size:19px}
+.nav-back{font-size:12px;font-family:'DM Mono',monospace;color:var(--stone);
+  letter-spacing:.06em;text-transform:uppercase;padding:6px 14px;border:1px solid var(--sand);
+  border-radius:4px;transition:all .2s}
+.nav-back:hover{color:var(--tc);border-color:var(--tc);text-decoration:none}
+
+/* PAGE LAYOUT */
+.page-wrap{max-width:900px;margin:0 auto;padding:90px 24px 80px}
+
+/* TAB NAV */
+.tab-nav{display:flex;gap:0;border-bottom:2px solid var(--sand);margin-bottom:48px;margin-top:32px}
+.tab-btn{padding:12px 24px;font-family:'DM Mono',monospace;font-size:11px;letter-spacing:.08em;
+  text-transform:uppercase;color:var(--stone);background:none;border:none;cursor:pointer;
+  border-bottom:2px solid transparent;margin-bottom:-2px;transition:all .2s}
+.tab-btn.active{color:var(--tc);border-bottom-color:var(--tc)}
+.tab-btn:hover{color:var(--kiln)}
+.tab-panel{display:none}
+.tab-panel.active{display:block}
+
+/* PAGE HEADER */
+.page-header{padding:20px 0 0}
+.eyebrow{font-family:'DM Mono',monospace;font-size:10px;letter-spacing:.12em;text-transform:uppercase;
+  color:var(--tc);margin-bottom:10px}
+.page-title{font-family:'Cormorant Garamond',serif;font-size:44px;font-weight:400;
+  color:var(--kiln);line-height:1.1;margin-bottom:14px}
+.page-sub{font-size:16px;color:var(--bark);max-width:560px;line-height:1.65}
+
+/* DOCS */
+.docs-grid{display:grid;grid-template-columns:220px 1fr;gap:40px;margin-top:8px}
+.docs-sidebar{position:sticky;top:80px;align-self:start}
+.docs-nav-group{margin-bottom:20px}
+.docs-nav-label{font-family:'DM Mono',monospace;font-size:9px;letter-spacing:.12em;
+  text-transform:uppercase;color:var(--stone);margin-bottom:6px;padding:0 8px}
+.docs-nav a{display:block;padding:7px 10px;font-size:13px;color:var(--bark);border-radius:4px;
+  transition:all .15s}
+.docs-nav a:hover,.docs-nav a.active{background:var(--slip);color:var(--kiln);text-decoration:none}
+.docs-content h2{font-family:'Cormorant Garamond',serif;font-size:28px;font-weight:400;
+  color:var(--kiln);margin:40px 0 12px;padding-top:8px}
+.docs-content h2:first-child{margin-top:0}
+.docs-content h3{font-size:14px;font-weight:500;color:var(--bark);margin:20px 0 6px;
+  text-transform:uppercase;letter-spacing:.04em;font-family:'DM Mono',monospace;font-size:11px}
+.docs-content p{margin-bottom:14px;font-size:14.5px;color:var(--soil)}
+.docs-content ul,.docs-content ol{margin:0 0 14px 18px}
+.docs-content li{margin-bottom:5px;font-size:14.5px;color:var(--soil)}
+.callout{background:var(--slip);border-left:3px solid var(--tc);padding:12px 16px;
+  border-radius:0 6px 6px 0;margin:16px 0;font-size:13.5px}
+.callout strong{color:var(--kiln)}
+.step-row{display:flex;gap:16px;margin-bottom:20px;align-items:flex-start}
+.step-num{width:28px;height:28px;border-radius:50%;background:var(--tc);color:white;
+  font-family:'DM Mono',monospace;font-size:11px;display:flex;align-items:center;
+  justify-content:center;flex-shrink:0;margin-top:1px}
+.step-body h4{font-size:14px;font-weight:500;color:var(--kiln);margin-bottom:4px}
+.step-body p{font-size:13.5px;color:var(--soil);margin:0}
+hr.doc-divider{border:none;border-top:1px solid var(--linen);margin:32px 0}
+
+/* TUTORIALS — TikTok embed grid */
+.tut-header{display:flex;justify-content:space-between;align-items:center;margin-bottom:28px;
+  flex-wrap:wrap;gap:12px}
+.tut-title{font-family:'Cormorant Garamond',serif;font-size:28px;color:var(--kiln)}
+.tiktok-note{background:var(--slip);border:1px solid var(--sand);border-radius:8px;
+  padding:16px 20px;margin-bottom:28px;font-size:13.5px;color:var(--bark)}
+.tiktok-note strong{color:var(--kiln)}
+.tiktok-note a{color:var(--tc)}
+.video-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:20px}
+.video-card{background:white;border:1px solid var(--sand);border-radius:10px;overflow:hidden}
+.video-embed{position:relative;width:100%;background:#1a1a2e;min-height:420px;
+  display:flex;align-items:center;justify-content:center}
+.video-embed iframe{width:100%;border:none;min-height:420px}
+.video-info{padding:14px 16px}
+.video-title{font-size:14px;font-weight:500;color:var(--kiln);margin-bottom:4px}
+.video-meta{font-family:'DM Mono',monospace;font-size:10px;color:var(--stone);
+  text-transform:uppercase;letter-spacing:.06em}
+
+/* FAQ */
+.faq-list{margin-top:8px}
+.faq-item{border-bottom:1px solid var(--linen);padding:18px 0}
+.faq-q{font-size:15px;font-weight:400;color:var(--kiln);cursor:pointer;
+  display:flex;justify-content:space-between;align-items:center;gap:12px;
+  list-style:none;user-select:none}
+.faq-q::after{content:'+';font-family:'DM Mono',monospace;font-size:18px;color:var(--tc);
+  flex-shrink:0;transition:transform .2s}
+.faq-item.open .faq-q::after{transform:rotate(45deg)}
+.faq-a{font-size:14px;color:var(--bark);line-height:1.7;max-height:0;overflow:hidden;
+  transition:max-height .3s ease,padding .3s}
+.faq-item.open .faq-a{max-height:400px;padding-top:10px}
+
+/* CONTACT */
+.contact-grid{display:grid;grid-template-columns:1fr 1fr;gap:32px;margin-top:24px}
+.contact-card{background:white;border:1px solid var(--sand);border-radius:10px;padding:24px}
+.contact-card-icon{width:40px;height:40px;background:var(--slip);border-radius:10px;
+  display:flex;align-items:center;justify-content:center;margin-bottom:14px}
+.contact-card h3{font-family:'Cormorant Garamond',serif;font-size:20px;color:var(--kiln);margin-bottom:6px}
+.contact-card p{font-size:13.5px;color:var(--stone);margin-bottom:12px;line-height:1.6}
+.contact-card a.btn{display:inline-block;background:var(--tc);color:white;padding:9px 18px;
+  border-radius:4px;font-size:12px;transition:background .2s}
+.contact-card a.btn:hover{background:var(--tc-light);text-decoration:none}
+
+/* FOOTER */
+footer{background:#1a0e08;color:rgba(255,255,255,.4);text-align:center;padding:20px;
+  font-size:11px;font-family:'DM Mono',monospace;letter-spacing:.04em}
+footer a{color:rgba(255,255,255,.5)}
+
+@media(max-width:768px){
+  nav{padding:0 20px}
+  .page-wrap{padding:80px 20px 60px}
+  .docs-grid{grid-template-columns:1fr}
+  .docs-sidebar{position:static}
+  .contact-grid{grid-template-columns:1fr}
+  .page-title{font-size:32px}
+}
+</style>
+</head>
+<body>
+
+<nav>
+  <a href="https://slabstudio.diabloatelier.com/slabstudio_landing" class="nav-logo">
+    <div class="logo-pot">
+      <svg width="100%" height="100%" viewBox="0 0 120 120" fill="none">
+        <rect width="120" height="120" rx="20" fill="#C4522A"/>
+        <path d="M48 22L72 22L76 34L44 34Z" fill="white" opacity=".95"/>
+        <path d="M44 34C38 44 26 54 24 70C22 86 34 98 60 98C86 98 98 86 96 70C94 54 82 44 76 34Z" fill="white" opacity=".95"/>
+        <rect x="44" y="20" width="32" height="6" rx="3" fill="white"/>
+      </svg>
+    </div>
+    <span class="nav-brand">SlabStudio</span>
+  </a>
+  <a href="https://slabstudio.diabloatelier.com/slabstudio_landing" class="nav-back">← Back to site</a>
+</nav>
+
+<div class="page-wrap">
+  <div class="page-header">
+    <div class="eyebrow">Help Center</div>
+    <h1 class="page-title">Support & Tutorials</h1>
+    <p class="page-sub">Documentation, step-by-step guides, video tutorials, and direct support for SlabStudio.</p>
+  </div>
+
+  <!-- TAB NAV -->
+  <div class="tab-nav">
+    <button class="tab-btn active" onclick="switchTab('docs')">Documentation</button>
+    <button class="tab-btn" onclick="switchTab('tutorials')">Tutorials</button>
+    <button class="tab-btn" onclick="switchTab('faq')">FAQ</button>
+    <button class="tab-btn" onclick="switchTab('contact')">Contact</button>
+  </div>
+
+  <!-- ─── DOCS TAB ─────────────────────────────────── -->
+  <div id="tab-docs" class="tab-panel active">
+    <div class="docs-grid">
+      <div class="docs-sidebar">
+        <div class="docs-nav-group">
+          <div class="docs-nav-label">Getting started</div>
+          <div class="docs-nav">
+            <a href="#gs-create" class="active" onclick="scrollTo('#gs-create')">Creating an account</a>
+            <a href="#gs-first">Your first template</a>
+            <a href="#gs-download">Downloading & printing</a>
+          </div>
+        </div>
+        <div class="docs-nav-group">
+          <div class="docs-nav-label">The tool</div>
+          <div class="docs-nav">
+            <a href="#tool-setup">Step 1 — Setup</a>
+            <a href="#tool-profile">Step 2 — Profile</a>
+            <a href="#tool-facets">Step 3 — Facets</a>
+            <a href="#tool-library">Step 4 — Library</a>
+            <a href="#tool-generate">Step 5 — Generate</a>
+            <a href="#tool-decorate">Step 6 — Decorate</a>
+          </div>
+        </div>
+        <div class="docs-nav-group">
+          <div class="docs-nav-label">Concepts</div>
+          <div class="docs-nav">
+            <a href="#concept-shrinkage">Shrinkage</a>
+            <a href="#concept-panels">Panels & arcs</a>
+            <a href="#concept-paper">Paper sizes</a>
+          </div>
+        </div>
+      </div>
+      <div class="docs-content">
+
+        <h2 id="gs-create">Creating an account</h2>
+        <div class="step-row"><div class="step-num">1</div><div class="step-body"><h4>Go to the auth page</h4><p>Visit <a href="https://slabstudio.diabloatelier.com/slabstudio_auth">slabstudio.diabloatelier.com/slabstudio_auth</a> and click "Sign Up".</p></div></div>
+        <div class="step-row"><div class="step-num">2</div><div class="step-body"><h4>Enter your details</h4><p>First name, last name, email, and a password. All new accounts are on the free beta plan — no credit card required.</p></div></div>
+        <div class="step-row"><div class="step-num">3</div><div class="step-body"><h4>Start making templates</h4><p>You'll be taken to your dashboard. Click "New template" to open the tool.</p></div></div>
+
+        <hr class="doc-divider">
+
+        <h2 id="gs-first">Your first template</h2>
+        <p>The tool is a 6-step wizard. You can always go back to any step by clicking the step indicators at the top.</p>
+        <div class="step-row"><div class="step-num">1</div><div class="step-body"><h4>Setup</h4><p>Name your design, choose your clay body (or enter custom shrinkage), and set the dimensions — height and maximum width in centimetres.</p></div></div>
+        <div class="step-row"><div class="step-num">2</div><div class="step-body"><h4>Profile</h4><p>Draw the silhouette of your vessel. Click and drag the control points on the profile curve. The 3D preview updates in real time.</p></div></div>
+        <div class="step-row"><div class="step-num">3</div><div class="step-body"><h4>Facets</h4><p>Choose round (0 faces) or faceted. For faceted forms, set the number of sides. The 3D viewer shows the result — left drag to spin, right drag to roll.</p></div></div>
+        <div class="step-row"><div class="step-num">4</div><div class="step-body"><h4>Library</h4><p>Optionally save this shape to your personal library for future use.</p></div></div>
+        <div class="step-row"><div class="step-num">5</div><div class="step-body"><h4>Generate</h4><p>Choose A4 or A3 paper size and click Generate. Your templates appear as panel cards ready to download.</p></div></div>
+        <div class="step-row"><div class="step-num">6</div><div class="step-body"><h4>Decorate</h4><p>Optionally add patterns, freehand drawings, or imported images to your templates before printing.</p></div></div>
+
+        <hr class="doc-divider">
+
+        <h2 id="gs-download">Downloading & printing</h2>
+        <div class="callout"><strong>Always print at 100% scale.</strong> Do not use "Fit to page" in your printer dialog — this will scale your templates and they won't match your clay dimensions.</div>
+        <p>After generating, click <strong>Download PDF</strong> to get all panels as a single PDF. You can also download individual panels. Print on standard A4 or A3 paper. Cut along the outer edge of each panel.</p>
+
+        <hr class="doc-divider">
+
+        <h2 id="concept-shrinkage">Understanding shrinkage compensation</h2>
+        <p>Clay shrinks during drying and firing. A vessel you build at 20cm tall may finish at 17.6cm after a cone 10 stoneware firing (12% shrinkage). SlabStudio compensates for this automatically — your templates are already oversized by the correct amount so the fired piece matches your target dimensions.</p>
+        <h3>Common shrinkage rates</h3>
+        <ul>
+          <li><strong>Stoneware (cone 6-10):</strong> 10–13% — use 12% as a starting point</li>
+          <li><strong>Porcelain:</strong> 12–15%</li>
+          <li><strong>Earthenware:</strong> 6–10%</li>
+          <li><strong>Terracotta:</strong> 5–8%</li>
+        </ul>
+        <div class="callout"><strong>Calibrate your clay:</strong> Make a 10cm test tile, fire it, measure again. The difference is your shrinkage rate. Enter this exact rate in SlabStudio for precise results.</div>
+
+        <hr class="doc-divider">
+
+        <h2 id="concept-panels">Panels and arc strips</h2>
+        <p>A round slab-built vessel is constructed from curved strip panels — each one is a section of a conical or cylindrical surface. SlabStudio calculates the exact geometry of each strip so that when assembled, they form a smooth, closed surface.</p>
+        <p>If your vessel profile changes direction (e.g. widens then narrows), SlabStudio automatically splits it into independent strips at each inflection point. Each strip is generated as a separate template panel.</p>
+
+        <hr class="doc-divider">
+
+        <h2 id="concept-paper">A4 vs A3 paper</h2>
+        <p>Large vessels may require multiple A4 sheets per panel — the tool tiles them automatically with alignment marks. Switching to A3 reduces the sheet count by roughly half and is recommended for vessels over 25cm tall or wide. You will need an A3-capable printer for A3 output.</p>
+
+      </div>
+    </div>
+  </div>
+
+  <!-- ─── TUTORIALS TAB ─────────────────────────────── -->
+  <div id="tab-tutorials" class="tab-panel">
+    <div class="tut-header">
+      <h2 class="tut-title">Video tutorials</h2>
+      <a href="https://www.tiktok.com/@Slab_Studio" target="_blank" rel="noopener"
+         style="display:flex;align-items:center;gap:8px;font-family:'DM Mono',monospace;
+         font-size:11px;color:var(--tc);letter-spacing:.06em;text-transform:uppercase">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><path d="M19.59 6.69a4.83 4.83 0 01-3.77-4.25V2h-3.45v13.67a2.89 2.89 0 01-2.88 2.5 2.89 2.89 0 01-2.89-2.89 2.89 2.89 0 012.89-2.89c.28 0 .54.04.79.1V9.01a6.33 6.33 0 00-.79-.05 6.34 6.34 0 00-6.34 6.34 6.34 6.34 0 006.34 6.34 6.34 6.34 0 006.33-6.34V8.69a8.27 8.27 0 004.83 1.56V6.78a4.85 4.85 0 01-1.06-.09z"/></svg>
+        @Slab_Studio on TikTok
+      </a>
+    </div>
+
+    <div class="tiktok-note">
+      <strong>New tutorials posted regularly on TikTok.</strong> Watch them here or follow
+      <a href="https://www.tiktok.com/@Slab_Studio" target="_blank" rel="noopener">@diabloatelier</a>
+      for the latest. Each video covers a specific technique or feature of SlabStudio.
+    </div>
+
+    <div id="video-grid" class="video-grid">
+      <!-- Videos injected by JS from TIKTOK_VIDEOS array -->
+    </div>
+
+    <div id="no-videos" style="display:none;text-align:center;padding:60px 20px;color:var(--stone)">
+      <div style="font-family:'Cormorant Garamond',serif;font-size:24px;margin-bottom:10px">Coming soon</div>
+      <p style="font-size:14px">Tutorial videos will appear here as they're published.<br>
+      Follow <a href="https://www.tiktok.com/@Slab_Studio" target="_blank">@Slab_Studio on TikTok</a> to stay updated.</p>
+    </div>
+  </div>
+
+  <!-- ─── FAQ TAB ─────────────────────────────────── -->
+  <div id="tab-faq" class="tab-panel">
+    <h2 style="font-family:'Cormorant Garamond',serif;font-size:28px;color:var(--kiln);margin-bottom:24px">Frequently asked questions</h2>
+    <div class="faq-list" id="faqList"></div>
+  </div>
+
+  <!-- ─── CONTACT TAB ─────────────────────────────── -->
+  <div id="tab-contact" class="tab-panel">
+    <h2 style="font-family:'Cormorant Garamond',serif;font-size:28px;color:var(--kiln);margin-bottom:8px">Get in touch</h2>
+    <p style="color:var(--bark);font-size:15px;margin-bottom:28px">We typically respond within one business day.</p>
+    <div class="contact-grid">
+      <div class="contact-card">
+        <div class="contact-card-icon">
+          <svg width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="#C4522A" stroke-width="1.5" stroke-linecap="round"><path d="M3 5h14l-7 7-7-7z"/><rect x="3" y="5" width="14" height="10" rx="2"/></svg>
+        </div>
+        <h3>Email support</h3>
+        <p>For account issues, billing questions, or anything that needs a real conversation.</p>
+        <a href="mailto:hello@diabloatelier.com" class="btn">hello@diabloatelier.com</a>
+      </div>
+      <div class="contact-card">
+        <div class="contact-card-icon">
+          <svg width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="#C4522A" stroke-width="1.5" stroke-linecap="round"><circle cx="10" cy="10" r="8"/><path d="M10 6v4l3 3"/></svg>
+        </div>
+        <h3>Response time</h3>
+        <p>We aim to reply within 24 hours Monday–Friday. Weekend replies may take longer.</p>
+        <a href="mailto:hello@diabloatelier.com?subject=SlabStudio%20Support" class="btn">Send a message</a>
+      </div>
+      <div class="contact-card">
+        <div class="contact-card-icon">
+          <svg width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="#C4522A" stroke-width="1.5" stroke-linecap="round"><path d="M17 12a5 5 0 01-5 5H5l-2 2V7a5 5 0 015-5h4"/><circle cx="15" cy="5" r="3"/></svg>
+        </div>
+        <h3>Community gallery</h3>
+        <p>Share your vessel designs and see what other potters are making with SlabStudio.</p>
+        <a href="https://slabstudio.diabloatelier.com/slabstudio_community" class="btn">Visit gallery</a>
+      </div>
+      <div class="contact-card">
+        <div class="contact-card-icon">
+          <svg width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="#C4522A" stroke-width="1.5" stroke-linecap="round"><path d="M3 17L8 12L11 15L16 8L19 11"/><path d="M3 17L19 17"/></svg>
+        </div>
+        <h3>Feature requests</h3>
+        <p>Have an idea for SlabStudio? We read every suggestion. Email us with "Feature idea:" in the subject.</p>
+        <a href="mailto:hello@diabloatelier.com?subject=Feature%20idea%3A%20" class="btn">Suggest a feature</a>
+      </div>
+    </div>
+  </div>
+</div>
+
+<footer>
+  © 2026 Diablo Atelier SRL · SlabStudio ·
+  <a href="https://slabstudio.diabloatelier.com/slabstudio_terms">Terms</a> ·
+  <a href="https://slabstudio.diabloatelier.com/slabstudio_privacy">Privacy</a> ·
+  <a href="mailto:hello@diabloatelier.com">hello@diabloatelier.com</a>
+</footer>
+
+<script>
+// ── TikTok videos — add URLs here as you post them ─────────────
+// Format: { url: 'TikTok video URL', title: 'Video title', topic: 'topic tag' }
+const TIKTOK_VIDEOS = [
+  // ADD YOUR TIKTOK VIDEOS HERE — example:
+  // { url: 'https://www.tiktok.com/@Slab_Studio/video/1234567890', title: 'How to make your first slab template', topic: 'Getting started' },
+  // { url: 'https://www.tiktok.com/@Slab_Studio/video/0987654321', title: 'Shrinkage compensation explained', topic: 'Concepts' },
+];
+
+// ── Render video grid ──────────────────────────────────────────
+async function renderVideos() {
+  const grid = document.getElementById('video-grid');
+  const noVideos = document.getElementById('no-videos');
+  if (!TIKTOK_VIDEOS.length) {
+    noVideos.style.display = 'block';
+    return;
+  }
+  noVideos.style.display = 'none';
+  for (const v of TIKTOK_VIDEOS) {
+    try {
+      // Use TikTok oEmbed API to get embed HTML
+      const res = await fetch(
+        `https://www.tiktok.com/oembed?url=${encodeURIComponent(v.url)}`
+      );
+      const data = await res.json();
+      const card = document.createElement('div');
+      card.className = 'video-card';
+      card.innerHTML = `
+        <div class="video-embed">${data.html || '<p style="color:white;padding:20px">Loading…</p>'}</div>
+        <div class="video-info">
+          <div class="video-title">${v.title || data.title || 'SlabStudio tutorial'}</div>
+          <div class="video-meta">${v.topic || ''}</div>
+        </div>`;
+      grid.appendChild(card);
+    } catch(e) {
+      console.warn('Could not load TikTok embed for', v.url);
+    }
+  }
+}
+
+// ── Tab switching ──────────────────────────────────────────────
+function switchTab(name) {
+  document.querySelectorAll('.tab-btn').forEach((b,i) => {
+    b.classList.toggle('active', ['docs','tutorials','faq','contact'][i] === name);
+  });
+  document.querySelectorAll('.tab-panel').forEach(p => {
+    p.classList.remove('active');
+  });
+  document.getElementById('tab-' + name).classList.add('active');
+  if (name === 'tutorials' && !window._videosLoaded) {
+    window._videosLoaded = true;
+    renderVideos();
+  }
+}
+
+// ── FAQ data ───────────────────────────────────────────────────
+const FAQS = [
+  { q: 'What is a slab template?', a: 'A slab template is a flat paper pattern that you cut out and trace onto rolled clay. For round vessels, the template is a curved strip — when assembled with seams, the strips form a closed cylindrical or conical surface. SlabStudio generates the exact geometry of each strip.' },
+  { q: 'Do I need any ceramics experience to use SlabStudio?', a: 'No. The tool handles all the geometry. You need to know the finished dimensions you want (height and width), your clay body\'s shrinkage rate, and how to roll a slab. If you\'re new to slab building, watch our tutorial videos for an introduction to the technique.' },
+  { q: 'What shrinkage rate should I use?', a: 'This depends on your specific clay body and firing temperature. Common ranges: stoneware cone 6-10 is 10-13%, porcelain is 12-15%, earthenware is 6-10%. For precise results, fire a 10cm test tile and measure the fired length — the difference is your shrinkage rate. Enter this in SlabStudio.' },
+  { q: 'What paper size should I choose — A4 or A3?', a: 'A4 (21×29.7cm) works for smaller vessels and standard home printers. A3 (29.7×42cm) is better for large vessels as it reduces the number of sheets needed. Large panels will be tiled across multiple sheets with alignment marks either way.' },
+  { q: 'Can I print on my home printer?', a: 'Yes, if your vessel fits on A4. Print at exactly 100% scale — never use "Fit to page" or "Scale to fit" in your printer settings, as this will make your templates the wrong size.' },
+  { q: 'Why does my vessel have multiple strips?', a: 'A profile that changes direction — for example, one that widens then narrows — cannot be developed as a single conical strip. SlabStudio automatically detects inflection points and generates a separate template panel for each geometrically independent section.' },
+  { q: 'Can I make faceted forms?', a: 'Yes. In Step 3 of the wizard, set the number of faces (e.g. 6 for a hexagonal form). The 3D preview updates immediately. Faceted forms generate flat trapezoidal panels instead of curved strips — these are much easier to cut and assemble.' },
+  { q: 'What happens to my designs if I cancel my subscription?', a: 'Your designs and templates remain saved in your account. You can view and download them even on the free plan. You just won\'t be able to generate new templates beyond the free tier limit until you resubscribe.' },
+  { q: 'Can I use the templates commercially?', a: 'Yes. Templates you generate are yours. You can use them to produce ceramic work for sale. You cannot resell or license the template files themselves as digital products without our permission. See our Terms of Service for full details.' },
+  { q: 'Is SlabStudio available offline?', a: 'Not currently. SlabStudio is a browser-based tool that requires an internet connection. We\'re exploring an offline mode for a future version.' },
+];
+
+function renderFAQ() {
+  const list = document.getElementById('faqList');
+  list.innerHTML = FAQS.map(f => `
+    <div class="faq-item">
+      <div class="faq-q" onclick="this.parentElement.classList.toggle('open')">${f.q}</div>
+      <div class="faq-a">${f.a}</div>
+    </div>`).join('');
+}
+
+// ── Init ───────────────────────────────────────────────────────
+window.addEventListener('DOMContentLoaded', () => {
+  renderFAQ();
+  // Check URL hash for direct tab link
+  const hash = location.hash.replace('#','');
+  if (['docs','tutorials','faq','contact'].includes(hash)) switchTab(hash);
+});
+</script>
+</body>
+</html>

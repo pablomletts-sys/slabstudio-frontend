@@ -1,0 +1,351 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>SlabStudio Admin</title>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@400;600&family=Jost:wght@300;400;500&family=DM+Mono:wght@300;400&display=swap" rel="stylesheet">
+<style>
+:root{--tc:#C4522A;--kiln:#241510;--cream:#faf4ec;--slip:#f5ede0;
+  --sand:#e8d5b7;--bark:#6b4c35;--stone:#a08878;--moss:#6a7d5e;--warn:#c04040;}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:'Jost',sans-serif;background:#1a1008;color:#e8d5b7;min-height:100vh}
+.login{display:flex;align-items:center;justify-content:center;min-height:100vh}
+.login-card{background:#241510;border:1px solid #3d2510;border-radius:12px;padding:36px 40px;width:340px}
+.login-title{font-family:'Cormorant Garamond',serif;font-size:28px;color:#faf4ec;margin-bottom:6px}
+.login-sub{font-size:13px;color:var(--stone);margin-bottom:24px}
+.field{margin-bottom:14px}
+.field label{display:block;font-family:'DM Mono',monospace;font-size:10px;letter-spacing:.1em;
+  text-transform:uppercase;color:var(--stone);margin-bottom:6px}
+.field input{width:100%;padding:9px 12px;background:#1a1008;border:1.5px solid #3d2510;
+  border-radius:5px;color:#faf4ec;font-size:14px;font-family:'Jost',sans-serif}
+.field input:focus{outline:none;border-color:var(--tc)}
+.btn-login{width:100%;padding:11px;background:var(--tc);color:white;border:none;
+  border-radius:5px;font-size:14px;cursor:pointer;font-family:'Jost',sans-serif;
+  font-weight:500;margin-top:4px;transition:background .2s}
+.btn-login:hover{background:#d4784f}
+.err{color:var(--warn);font-size:12px;margin-top:8px;font-family:'DM Mono',monospace}
+
+/* DASHBOARD */
+.dash{display:none}
+.topbar{background:#241510;border-bottom:1px solid #3d2510;padding:0 28px;height:56px;
+  display:flex;align-items:center;justify-content:space-between}
+.topbar-brand{font-family:'Cormorant Garamond',serif;font-size:20px;color:#faf4ec}
+.topbar-brand span{font-size:11px;font-family:'DM Mono',monospace;background:rgba(196,82,42,.2);
+  color:var(--tc);padding:2px 7px;border-radius:3px;margin-left:8px}
+.topbar-right{display:flex;gap:12px;align-items:center}
+.refresh-btn{font-family:'DM Mono',monospace;font-size:11px;color:var(--stone);background:none;
+  border:1px solid #3d2510;padding:5px 12px;border-radius:4px;cursor:pointer;transition:all .2s}
+.refresh-btn:hover{color:var(--tc);border-color:var(--tc)}
+.last-updated{font-family:'DM Mono',monospace;font-size:10px;color:var(--stone)}
+
+.main{padding:28px;max-width:1200px;margin:0 auto}
+
+/* KPI CARDS */
+.kpi-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:16px;margin-bottom:28px}
+.kpi{background:#241510;border:1px solid #3d2510;border-radius:10px;padding:18px 20px}
+.kpi-label{font-family:'DM Mono',monospace;font-size:9px;letter-spacing:.12em;
+  text-transform:uppercase;color:var(--stone);margin-bottom:8px}
+.kpi-val{font-family:'Cormorant Garamond',serif;font-size:42px;font-weight:400;
+  color:#faf4ec;line-height:1}
+.kpi-sub{font-size:11px;color:var(--stone);margin-top:5px;font-family:'DM Mono',monospace}
+.kpi-delta{font-size:11px;margin-top:4px;font-family:'DM Mono',monospace}
+.kpi-delta.up{color:var(--moss)}
+.kpi-delta.down{color:var(--warn)}
+
+/* SECTION GRID */
+.section-grid{display:grid;grid-template-columns:1fr 1fr;gap:20px;margin-bottom:20px}
+.section-grid.wide{grid-template-columns:2fr 1fr}
+.card{background:#241510;border:1px solid #3d2510;border-radius:10px;padding:20px}
+.card-title{font-family:'DM Mono',monospace;font-size:10px;letter-spacing:.12em;
+  text-transform:uppercase;color:var(--stone);margin-bottom:16px}
+
+/* CHART */
+.chart-wrap{position:relative;height:140px}
+.bar-chart{display:flex;align-items:flex-end;gap:3px;height:100%;width:100%}
+.bar{flex:1;background:rgba(196,82,42,.3);border-radius:2px 2px 0 0;position:relative;
+  transition:background .2s;cursor:default;min-width:4px}
+.bar:hover{background:rgba(196,82,42,.7)}
+.bar-tip{position:absolute;bottom:calc(100% + 4px);left:50%;transform:translateX(-50%);
+  background:#3d2510;color:#faf4ec;font-family:'DM Mono',monospace;font-size:9px;
+  padding:2px 6px;border-radius:3px;white-space:nowrap;opacity:0;pointer-events:none;transition:opacity .15s}
+.bar:hover .bar-tip{opacity:1}
+.chart-labels{display:flex;justify-content:space-between;margin-top:4px}
+.chart-labels span{font-family:'DM Mono',monospace;font-size:8px;color:var(--stone)}
+
+/* PLAN PIE */
+.plan-list{display:flex;flex-direction:column;gap:8px}
+.plan-row{display:flex;align-items:center;gap:10px}
+.plan-dot{width:8px;height:8px;border-radius:50%;flex-shrink:0}
+.plan-name{font-size:13px;color:#faf4ec;flex:1;text-transform:capitalize}
+.plan-bar-wrap{flex:2;background:#3d2510;border-radius:99px;height:6px;overflow:hidden}
+.plan-bar{height:100%;border-radius:99px;transition:width .6s ease}
+.plan-count{font-family:'DM Mono',monospace;font-size:11px;color:var(--stone);min-width:30px;text-align:right}
+
+/* TABLES */
+.tbl{width:100%;border-collapse:collapse;font-size:12px}
+.tbl th{font-family:'DM Mono',monospace;font-size:9px;letter-spacing:.1em;
+  text-transform:uppercase;color:var(--stone);text-align:left;padding:6px 8px;
+  border-bottom:1px solid #3d2510}
+.tbl td{padding:8px 8px;border-bottom:1px solid rgba(61,37,16,.5);color:#e8d5b7;
+  vertical-align:middle}
+.tbl tr:last-child td{border-bottom:none}
+.tbl tr:hover td{background:rgba(196,82,42,.04)}
+.badge{display:inline-block;font-family:'DM Mono',monospace;font-size:9px;padding:2px 7px;
+  border-radius:99px;text-transform:capitalize}
+.badge-beta{background:rgba(196,82,42,.15);color:var(--tc)}
+.badge-studio{background:rgba(106,125,94,.2);color:var(--moss)}
+.badge-free{background:rgba(160,136,120,.15);color:var(--stone)}
+.badge-trial{background:rgba(192,64,64,.15);color:var(--warn)}
+
+.loading{text-align:center;padding:40px;font-family:'DM Mono',monospace;
+  font-size:12px;color:var(--stone)}
+
+@media(max-width:900px){
+  .kpi-grid{grid-template-columns:repeat(2,1fr)}
+  .section-grid,.section-grid.wide{grid-template-columns:1fr}
+}
+</style>
+</head>
+<body>
+
+<!-- LOGIN -->
+<div class="login" id="loginWrap">
+  <div class="login-card">
+    <div class="login-title">SlabStudio Admin</div>
+    <div class="login-sub">Enter your admin secret to view stats</div>
+    <div class="field">
+      <label>API URL</label>
+      <input type="text" id="apiUrl" value="https://web-production-c0039.up.railway.app">
+    </div>
+    <div class="field">
+      <label>Admin secret</label>
+      <input type="password" id="secretInput" placeholder="••••••••"
+        onkeydown="if(event.key==='Enter')doLogin()">
+    </div>
+    <button class="btn-login" onclick="doLogin()">Access Dashboard</button>
+    <div class="err" id="loginErr"></div>
+  </div>
+</div>
+
+<!-- DASHBOARD -->
+<div class="dash" id="dashWrap">
+  <div class="topbar">
+    <div class="topbar-brand">
+      SlabStudio <span>ADMIN</span>
+    </div>
+    <div class="topbar-right">
+      <div class="last-updated" id="lastUpdated">—</div>
+      <button class="refresh-btn" onclick="loadStats()">↻ Refresh</button>
+      <button class="refresh-btn" onclick="doLogout()">Sign out</button>
+    </div>
+  </div>
+  <div class="main" id="mainContent">
+    <div class="loading">Loading stats…</div>
+  </div>
+</div>
+
+<script>
+const API_BASE  = () => document.getElementById('apiUrl').value.replace(/\/$/, '');
+let   _secret   = '';
+let   _autoRefresh = null;
+
+// ── Login ─────────────────────────────────────────────────────────
+async function doLogin() {
+  const secret = document.getElementById('secretInput').value.trim();
+  const err    = document.getElementById('loginErr');
+  err.textContent = '';
+  if (!secret) { err.textContent = 'Enter the admin secret'; return; }
+
+  try {
+    const r = await fetch(API_BASE() + '/api/account/admin-stats', {
+      headers: { 'x-admin-secret': secret }
+    });
+    if (r.status === 401) { err.textContent = 'Wrong secret'; return; }
+    if (!r.ok) throw new Error('Server error ' + r.status);
+    _secret = secret;
+    sessionStorage.setItem('admin_secret', secret);
+    sessionStorage.setItem('admin_api', API_BASE());
+    document.getElementById('loginWrap').style.display = 'none';
+    document.getElementById('dashWrap').style.display = 'block';
+    const data = await r.json();
+    renderDash(data);
+    // Auto-refresh every 5 minutes
+    _autoRefresh = setInterval(loadStats, 5 * 60 * 1000);
+  } catch(e) {
+    err.textContent = 'Could not connect: ' + e.message;
+  }
+}
+
+function doLogout() {
+  sessionStorage.clear();
+  clearInterval(_autoRefresh);
+  location.reload();
+}
+
+async function loadStats() {
+  try {
+    const r = await fetch(sessionStorage.getItem('admin_api') + '/api/account/admin-stats', {
+      headers: { 'x-admin-secret': sessionStorage.getItem('admin_secret') }
+    });
+    if (!r.ok) return;
+    renderDash(await r.json());
+  } catch(e) { console.warn('refresh failed', e); }
+}
+
+// ── Render ────────────────────────────────────────────────────────
+function renderDash(d) {
+  const main = document.getElementById('mainContent');
+  const o = d.overview;
+  const PLAN_COLORS = { beta:'#C4522A', studio:'#6a7d5e', trial:'#c04040', free:'#a08878' };
+
+  document.getElementById('lastUpdated').textContent =
+    'Updated ' + new Date().toLocaleTimeString();
+
+  main.innerHTML = `
+  <!-- KPI ROW -->
+  <div class="kpi-grid">
+    <div class="kpi">
+      <div class="kpi-label">Total users</div>
+      <div class="kpi-val">${o.total_users}</div>
+      <div class="kpi-sub">${o.new_today} today · ${o.new_7d} this week</div>
+    </div>
+    <div class="kpi">
+      <div class="kpi-label">Designs saved</div>
+      <div class="kpi-val">${o.total_designs}</div>
+      <div class="kpi-sub">${o.total_library} library shapes</div>
+    </div>
+    <div class="kpi">
+      <div class="kpi-label">Templates generated</div>
+      <div class="kpi-val">${o.total_templates}</div>
+      <div class="kpi-sub">Print-ready PDFs</div>
+    </div>
+    <div class="kpi">
+      <div class="kpi-label">Active sessions</div>
+      <div class="kpi-val">${o.active_sessions}</div>
+      <div class="kpi-sub">${o.new_30d} signups this month</div>
+    </div>
+  </div>
+
+  <!-- CHARTS + PLANS -->
+  <div class="section-grid wide">
+    <div class="card">
+      <div class="card-title">Signups — last 30 days</div>
+      ${renderBarChart(d.signups_per_day)}
+    </div>
+    <div class="card">
+      <div class="card-title">Users by plan</div>
+      ${renderPlanBreakdown(d.plans, o.total_users, PLAN_COLORS)}
+    </div>
+  </div>
+
+  <!-- TABLES -->
+  <div class="section-grid">
+    <div class="card">
+      <div class="card-title">Most active users</div>
+      ${renderTopUsers(d.top_users)}
+    </div>
+    <div class="card">
+      <div class="card-title">Recent signups</div>
+      ${renderRecentSignups(d.recent_signups)}
+    </div>
+  </div>`;
+}
+
+function renderBarChart(days) {
+  if (!days || !days.length) return '<div class="loading">No data yet</div>';
+  const max = Math.max(...days.map(d => parseInt(d.n)), 1);
+  // Fill missing days with 0
+  const filled = [];
+  const now = new Date();
+  for (let i = 29; i >= 0; i--) {
+    const d = new Date(now); d.setDate(d.getDate() - i);
+    const key = d.toISOString().split('T')[0];
+    const found = days.find(x => x.day && x.day.startsWith(key));
+    filled.push({ day: key, n: found ? parseInt(found.n) : 0 });
+  }
+  const bars = filled.map(d => {
+    const pct = Math.round((d.n / max) * 100);
+    const label = d.day.slice(5); // MM-DD
+    return `<div class="bar" style="height:${Math.max(pct,2)}%">
+      <div class="bar-tip">${label}: ${d.n}</div>
+    </div>`;
+  }).join('');
+  const labels = [filled[0].day.slice(5), filled[14].day.slice(5), filled[29].day.slice(5)];
+  return `<div class="chart-wrap">
+    <div class="bar-chart">${bars}</div>
+  </div>
+  <div class="chart-labels">
+    <span>${labels[0]}</span><span>${labels[1]}</span><span>${labels[2]}</span>
+  </div>`;
+}
+
+function renderPlanBreakdown(plans, total, colors) {
+  if (!plans || !plans.length) return '<div class="loading">No data</div>';
+  return '<div class="plan-list">' + plans.map(p => {
+    const pct = total > 0 ? Math.round((parseInt(p.n) / total) * 100) : 0;
+    const color = colors[p.plan] || '#a08878';
+    return `<div class="plan-row">
+      <div class="plan-dot" style="background:${color}"></div>
+      <div class="plan-name">${p.plan}</div>
+      <div class="plan-bar-wrap">
+        <div class="plan-bar" style="width:${pct}%;background:${color}"></div>
+      </div>
+      <div class="plan-count">${p.n}</div>
+    </div>`;
+  }).join('') + '</div>';
+}
+
+function renderTopUsers(users) {
+  if (!users || !users.length) return '<div class="loading">No users yet</div>';
+  return `<table class="tbl">
+    <thead><tr>
+      <th>Name</th><th>Designs</th><th>Templates</th><th>Plan</th>
+    </tr></thead>
+    <tbody>${users.filter(u => u.designs > 0 || u.templates_gen > 0).slice(0,12).map(u => `
+      <tr>
+        <td>
+          <div style="color:#faf4ec;font-weight:400">${u.name || '—'}</div>
+          <div style="font-family:'DM Mono',monospace;font-size:10px;color:var(--stone)">${u.email}</div>
+        </td>
+        <td style="font-family:'DM Mono',monospace">${u.designs}</td>
+        <td style="font-family:'DM Mono',monospace">${u.templates_gen}</td>
+        <td><span class="badge badge-${u.plan}">${u.plan}</span></td>
+      </tr>`).join('')}
+    </tbody>
+  </table>`;
+}
+
+function renderRecentSignups(users) {
+  if (!users || !users.length) return '<div class="loading">No signups yet</div>';
+  return `<table class="tbl">
+    <thead><tr><th>User</th><th>Plan</th><th>Joined</th></tr></thead>
+    <tbody>${users.map(u => `
+      <tr>
+        <td>
+          <div style="color:#faf4ec">${u.name || '—'}</div>
+          <div style="font-family:'DM Mono',monospace;font-size:10px;color:var(--stone)">${u.email}</div>
+        </td>
+        <td><span class="badge badge-${u.plan}">${u.plan}</span></td>
+        <td style="font-family:'DM Mono',monospace;font-size:10px;color:var(--stone)">
+          ${new Date(u.created_at).toLocaleDateString('en',{month:'short',day:'numeric',year:'numeric'})}
+        </td>
+      </tr>`).join('')}
+    </tbody>
+  </table>`;
+}
+
+// ── Auto-restore session ───────────────────────────────────────────
+window.addEventListener('DOMContentLoaded', () => {
+  const saved_secret = sessionStorage.getItem('admin_secret');
+  const saved_api    = sessionStorage.getItem('admin_api');
+  if (saved_secret && saved_api) {
+    document.getElementById('secretInput').value = saved_secret;
+    document.getElementById('apiUrl').value = saved_api;
+    _secret = saved_secret;
+    doLogin();
+  }
+});
+</script>
+</body>
+</html>
