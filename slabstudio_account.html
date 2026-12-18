@@ -387,7 +387,7 @@ async function loadAccount() {
     // Plan actions
     const actionsEl = document.getElementById('plan-actions');
     if (plan.name !== 'studio') {
-      actionsEl.innerHTML = `<button class="btn btn-primary btn-sm" onclick="window.location.href = '/slabstudio_payment?plan=studio&billing=annual'">Upgrade to Studio — $50/yr</button>`;
+      actionsEl.innerHTML = `<button class="btn btn-primary btn-sm" onclick="window.location.href = '/slabstudio_payment?plan=studio&billing=annual'">Upgrade to Studio — €50/yr</button>`;
     } else {
       const periodEnd = user.currentPeriodEnd
         ? ' · Renews ' + new Date(user.currentPeriodEnd).toLocaleDateString('en', { day:'numeric', month:'short', year:'numeric' })

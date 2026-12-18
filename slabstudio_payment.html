@@ -439,7 +439,7 @@ a { text-decoration:none; }
         <div class="plan-switcher">
           <div class="plan-opt selected" id="opt-studio" onclick="selectPlan('studio')">
             <div class="plan-opt-name">Studio</div>
-            <div class="plan-opt-price" id="opt-studio-price">$50 / year</div>
+            <div class="plan-opt-price" id="opt-studio-price">€50 / year</div>
             <div class="plan-opt-check">✓</div>
           </div>
           <div class="plan-opt" id="opt-institution" onclick="selectPlan('institution')">
@@ -453,10 +453,10 @@ a { text-decoration:none; }
         <div id="billing-toggle-wrap" style="display:none" style="margin-top:10px">
           <div class="billing-toggle-row">
             <button class="billing-btn active" id="bill-mo" onclick="setBilling('monthly')">
-              Monthly — $50/mo
+              Monthly — €50/mo
             </button>
             <button class="billing-btn" id="bill-yr" onclick="setBilling('annual')">
-              Annual — $4.17/mo <span class="billing-save">–30%</span>
+              Annual — €4.17/mo <span class="billing-save">–30%</span>
             </button>
           </div>
         </div>
@@ -464,7 +464,7 @@ a { text-decoration:none; }
         <!-- Institution contact note (hidden by default) -->
         <div id="institution-note" style="display:none;margin-top:12px;padding:14px;background:rgba(184,92,56,.06);border:1px solid rgba(184,92,56,.15);border-radius:4px;font-size:13px;color:var(--umber);line-height:1.6">
           Institution plans are set up with a custom quote. We'll send you an invoice — no card required upfront.<br>
-          <a href="/cdn-cgi/l/email-protection#c5ada0a9a9aa85b6a9a4a7b6b1b0a1acaaeba4b5b5" style="color:var(--tc);border-bottom:1px solid rgba(184,92,56,.3)"><span class="__cf_email__" data-cfemail="0169646d6d6e41726d606372757465686e2f607171">[email&#160;protected]</span></a> · or fill the form below and we'll reach out.
+          <a href="mailto:hello@slabstudio.app" style="color:var(--tc);border-bottom:1px solid rgba(184,92,56,.3)">hello@slabstudio.app</a> · or fill the form below and we'll reach out.
         </div>
       </div>
 
@@ -639,7 +639,7 @@ a { text-decoration:none; }
     <div class="price-breakdown" id="price-breakdown">
       <div class="pb-row">
         <span class="pb-label" id="sum-period-label">Studio annual</span>
-        <span class="pb-val" id="sum-subtotal">$50</span>
+        <span class="pb-val" id="sum-subtotal">€50</span>
       </div>
       <div class="pb-row" id="sum-discount-row" style="display:none">
         <span class="pb-label" id="sum-discount-label">Discount</span>
@@ -651,7 +651,7 @@ a { text-decoration:none; }
       </div>
       <div class="pb-row total">
         <span class="pb-label">Total due today</span>
-        <span class="pb-val" id="sum-total">$50</span>
+        <span class="pb-val" id="sum-total">€50</span>
       </div>
       <div style="font-size:11px;color:#b8aea4;font-family:'DM Mono',monospace;margin-top:10px;line-height:1.6" id="sum-renewal-note">
         Renews annually. Cancel any time.
@@ -854,7 +854,7 @@ function updateSummary() {
   // Studio
   const isAnnual = true; // annual-only plan
   const base  = PRICES.studio.annual;
-  const label = isAnnual ? 'Studio — $50/year' : 'Studio annual';
+  const label = isAnnual ? 'Studio — €50/year' : 'Studio annual';
 
   document.getElementById('sum-plan-name').textContent  = 'Studio';
   document.getElementById('sum-plan-badge').textContent = 'Professional';
@@ -869,9 +869,9 @@ function updateSummary() {
   ].map(f => `<li>${f}</li>`).join('');
 
   document.getElementById('sum-period-label').textContent = label;
-  document.getElementById('opt-studio-price').textContent  = isAnnual ? '$50 / year ($4.17/mo)' : '$50 / year';
+  document.getElementById('opt-studio-price').textContent  = isAnnual ? '€50 / year (€4.17/mo)' : '€50 / year';
   document.getElementById('sum-renewal-note').textContent  = isAnnual
-    ? 'Renews annually at $50. Cancel any time.'
+    ? 'Renews annually at €50. Cancel any time.'
     : 'Renews annually. Cancel any time.';
 
   let net = base;

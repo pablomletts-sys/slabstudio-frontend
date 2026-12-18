@@ -1178,7 +1178,7 @@ footer {
         <div class="price-tier">Professional</div>
         <div class="price-name">Studio</div>
         <div class="price-amt-row">
-          <div class="price-amt" id="price-num">$50</div>
+          <div class="price-amt" id="price-num">€50</div>
           <div class="price-per" id="price-per">/ year</div>
         </div>
         <ul class="price-list">
@@ -1319,7 +1319,7 @@ footer {
 </footer>
 
 
-<script data-cfasync="false" src="/cdn-cgi/scripts/5c5dd728/cloudflare-static/email-decode.min.js"></script><script>
+<script>
 // ── Auth state ────────────────────────────────────────────────
 const Auth = {
   get accessToken() { return localStorage.getItem('ss_access'); },
@@ -1371,11 +1371,11 @@ function setBilling(mode) {
   document.getElementById('tog-yr').classList.toggle('active', mode === 'yr');
   const badge = document.getElementById('save-badge');
   if (mode === 'yr') {
-    document.getElementById('price-num').textContent = '$50';
-    document.getElementById('price-per').textContent = '/ year  ($4.17/mo)';
+    document.getElementById('price-num').textContent = '€50';
+    document.getElementById('price-per').textContent = '/ year  (€4.17/mo)';
     badge.classList.add('show');
   } else {
-    document.getElementById('price-num').textContent = '$50';
+    document.getElementById('price-num').textContent = '€50';
     document.getElementById('price-per').textContent = '/ year';
     badge.classList.remove('show');
   }
