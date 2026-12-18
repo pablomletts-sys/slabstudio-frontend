@@ -859,4 +859,12 @@ const observer = new IntersectionObserver(
 );
 document.querySelectorAll('.reveal').forEach(el => observer.observe(el));
 
-/* ─
+/* ── FAQ ── */
+document.querySelectorAll('.faq-q').forEach(q=>{q.addEventListener('click',()=>{const item=q.parentElement;const wasOpen=item.classList.contains('open');document.querySelectorAll('.faq-item').forEach(i=>i.classList.remove('open'));if(!wasOpen)item.classList.add('open')})});
+
+/* ── NAV ── */
+window.addEventListener('scroll',()=>{const nav=document.getElementById('main-nav');if(nav)nav.style.boxShadow=window.scrollY>40?'0 4px 24px rgba(61,37,16,.12)':'none'});
+initNav();
+</script>
+</body>
+</html>

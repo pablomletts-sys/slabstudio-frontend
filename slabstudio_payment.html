@@ -1013,6 +1013,24 @@ async function submitPayment() {
       errEl.classList.add('show');
       return;
     }
+    // Send the request to Netlify Forms (form "institution-request" at the end of the page)
+    const val = id => (document.getElementById(id)?.value || '').trim();
+    try {
+      const res = await fetch('/slabstudio_payment.html', {
+        method : 'POST',
+        headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+        body   : new URLSearchParams({
+          'form-name': 'institution-request',
+          email, first_name: fname, last_name: val('lname'),
+          city: val('city'), postcode: val('postcode'), vat: val('vat'),
+        }).toString(),
+      });
+      if (!res.ok) throw new Error('HTTP ' + res.status);
+    } catch (e) {
+      errEl.textContent = 'We could not send your request. Please email hello@slabstudio.app instead.';
+      errEl.classList.add('show');
+      return;
+    }
     showSuccess('institution');
     return;
   }
@@ -1142,3 +1160,13 @@ function goToDashboard() {
 /* ══════════════════════════════════════════════════════════
    NAV SCROLL SHADOW
 ══════════════════════════════════════════════════�
+══════════════════════════════════════════════════════════ */
+window.addEventListener('scroll',()=>{const nav=document.getElementById('main-nav');if(nav)nav.style.boxShadow=window.scrollY>40?'0 4px 24px rgba(61,37,16,.12)':'none'});
+</script>
+<!-- Netlify Forms: detected at deploy time; submitted by submitPayment() for Institution requests -->
+<form name="institution-request" data-netlify="true" netlify-honeypot="bot-field" hidden>
+  <input name="bot-field"><input name="email"><input name="first_name"><input name="last_name">
+  <input name="city"><input name="postcode"><input name="vat">
+</form>
+</body>
+</html>

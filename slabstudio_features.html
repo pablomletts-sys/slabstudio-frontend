@@ -790,4 +790,9 @@ const observer=new IntersectionObserver((entries)=>{entries.forEach(e=>{if(e.isI
 document.querySelectorAll('.reveal').forEach(el=>observer.observe(el));
 
 // Clay pill interaction
-document.querySelectorAll('.clay-pill').forEach(p=>{p.addEventListener('click',()=>{document.querySelectorAll('.clay-pill').f
+document.querySelectorAll('.clay-pill').forEach(p=>{p.addEventListener('click',()=>{document.querySelectorAll('.clay-pill').forEach(x=>x.classList.remove('active'));p.classList.add('active')})});
+
+initNav();
+</script>
+</body>
+</html>
