@@ -1,0 +1,62 @@
+/* Diablo Atelier — design tokens (extracted from SlipForm v7, terracotta palette).
+   Drop this file in any tool, then use var(--dz-*). Fonts: add the <link> from DESIGN.md. */
+:root{
+  /* surfaces */
+  --dz-bg:#f2ebe2;          /* warm paper page background */
+  --dz-dot:#dccdbc;         /* background dot grid */
+  --dz-surface:#ffffff;     /* sheets, cards, editor */
+  --dz-surface-2:#f6f5f0;   /* nested cards / inputs */
+  --dz-input:#faf9f6;
+  --dz-seg:#ecebe5;         /* segmented-control track */
+  --dz-line:#e6dccf;        /* hairlines */
+  --dz-line-strong:#d6c8bd;
+  /* text */
+  --dz-ink:#4a2418;         /* dark brown: headings, primary button, big numbers */
+  --dz-text:#3a2a24;        /* body */
+  --dz-text-2:#5a4a42;      /* labels, secondary controls */
+  --dz-muted:#8a7b72;       /* hints, units */
+  --dz-strong:#2a1d18;      /* highest-contrast text, panel titles */
+  /* accent (terracotta) */
+  --dz-accent:#b8552f;
+  --dz-accent-soft:#f3dccd;
+  --dz-accent-light:#e8b08a;
+  /* status */
+  --dz-ok:#1c7a55;  --dz-ok-soft:#dcf3e9;
+  --dz-bad:#b3401f;
+  /* effects */
+  --dz-shadow:0 1px 2px rgba(74,36,24,.07),0 8px 24px rgba(74,36,24,.09);
+  --dz-shadow-sheet:0 -1px 2px rgba(74,36,24,.05),0 10px 40px rgba(74,36,24,.16);
+  /* radii */
+  --dz-r-pill:999px; --dz-r-sheet:24px; --dz-r-card:14px; --dz-r-input:12px; --dz-r-btn:14px;
+  /* type */
+  --dz-font:'Inter','DM Sans',system-ui,sans-serif;
+  --dz-serif:'Newsreader',Georgia,serif;
+  --dz-mono:'IBM Plex Mono',ui-monospace,monospace;
+  /* 3D / data colours (terracotta family + sand) */
+  --dz-part-1:#b85f3c; --dz-part-2:#c46c47; --dz-part-3:#aa5636; --dz-part-4:#984a2e; --dz-sand:#ecd3a8;
+}
+
+/* ── SlabStudio bridge ─────────────────────────────────────────────
+   SlabStudio's existing token names keep working; they now carry the
+   Diablo kit's values, so every var() reference across the 18 pages
+   adopts the kit without being rewritten one by one. */
+:root{
+  --cream:var(--dz-bg);        --chalk:var(--dz-surface);
+  --slip:var(--dz-surface-2);  --sand-light:var(--dz-surface-2);
+  --linen:var(--dz-line);      --plaster:var(--dz-line);
+  --plaster-2:var(--dz-line-strong);
+  --kiln:var(--dz-ink);        --charcoal:var(--dz-strong);
+  --soil:var(--dz-text);       --flint:var(--dz-text-2);
+  --bark:var(--dz-text-2);     --umber:var(--dz-text-2);
+  --stone:var(--dz-muted);     --ash:var(--dz-muted);
+  --clay-grey:var(--dz-muted);
+  --tc:var(--dz-accent);       --tc-light:var(--dz-accent-light);
+  --tc-pale:var(--dz-accent-light); --tc-dust:var(--dz-accent-light);
+  --tc-blush:var(--dz-accent-soft); --tc-muted:var(--dz-accent);
+  --sand:var(--dz-sand);
+  --moss:var(--dz-ok);         --moss-lt:var(--dz-ok);
+  --ok:var(--dz-ok);           --ok-bg:var(--dz-ok-soft);
+  --ok-border:var(--dz-ok-soft);
+  --err:var(--dz-bad);         --warn:var(--dz-bad);
+  --err-bg:#fbe9e3;            --err-border:#f0cdbf;
+}

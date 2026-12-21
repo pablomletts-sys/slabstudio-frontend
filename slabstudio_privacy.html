@@ -5,15 +5,13 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Privacy Policy — SlabStudio</title>
 <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200%20120%20120%22%3E%3Crect%20width%3D%22120%22%20height%3D%22120%22%20rx%3D%2220%22%20fill%3D%22%23C4522A%22/%3E%3Cpath%20d%3D%22M48%2022L72%2022L76%2034L44%2034Z%22%20fill%3D%22white%22/%3E%3Cpath%20d%3D%22M44%2034C38%2044%2026%2054%2024%2070C22%2086%2034%2098%2060%2098C86%2098%2098%2086%2096%2070C94%2054%2082%2044%2076%2034Z%22%20fill%3D%22white%22/%3E%3Crect%20x%3D%2244%22%20y%3D%2220%22%20width%3D%2232%22%20height%3D%226%22%20rx%3D%223%22%20fill%3D%22white%22/%3E%3C/svg%3E">
-<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,600;1,400&family=Jost:wght@300;400;500&family=DM+Mono:wght@300;400&display=swap" rel="stylesheet">
+
+<link rel="stylesheet" href="/ds-tokens.css">
 <style>
-:root {
-  --tc:#C4522A; --kiln:#241510; --soil:#3d2510; --cream:#faf4ec;
-  --bark:#6b4c35; --stone:#a08878; --slip:#f5ede0; --sand:#e8d5b7;
-}
+:root{}
 *,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
 html{scroll-behavior:smooth}
-body{font-family:'Jost',sans-serif;font-weight:300;background:var(--cream);color:var(--soil);line-height:1.7}
+body{font-family:'Inter','DM Sans',system-ui,sans-serif;font-weight:300;background:var(--cream);color:var(--soil);line-height:1.7}
 a{color:var(--tc);text-decoration:none}
 a:hover{text-decoration:underline}
 
@@ -23,8 +21,8 @@ nav{position:fixed;top:0;left:0;right:0;z-index:100;height:60px;display:flex;ali
   border-bottom:1px solid rgba(0,0,0,.06);justify-content:space-between}
 .nav-logo{display:flex;align-items:center;gap:10px;text-decoration:none}
 .logo-pot{width:32px;height:32px;border-radius:8px;overflow:hidden;flex-shrink:0}
-.nav-brand{font-family:'Cormorant Garamond',serif;font-size:19px;font-weight:400;color:var(--kiln)}
-.nav-back{font-size:12px;font-family:'DM Mono',monospace;color:var(--stone);
+.nav-brand{font-family:'Newsreader',Georgia,serif;font-size:19px;font-weight:400;color:var(--kiln)}
+.nav-back{font-size:12px;font-family:'IBM Plex Mono',ui-monospace,monospace;color:var(--stone);
   letter-spacing:.06em;text-transform:uppercase;padding:6px 14px;border:1px solid var(--sand);
   border-radius:4px;transition:all .2s}
 .nav-back:hover{color:var(--tc);border-color:var(--tc);text-decoration:none}
@@ -32,16 +30,16 @@ nav{position:fixed;top:0;left:0;right:0;z-index:100;height:60px;display:flex;ali
 /* LAYOUT */
 .page-wrap{max-width:760px;margin:0 auto;padding:100px 24px 80px}
 .page-header{margin-bottom:48px;padding-bottom:24px;border-bottom:1px solid var(--sand)}
-.page-title{font-family:'Cormorant Garamond',serif;font-size:40px;font-weight:400;
+.page-title{font-family:'Newsreader',Georgia,serif;font-size:40px;font-weight:400;
   color:var(--kiln);line-height:1.1;margin-bottom:10px}
-.page-meta{font-family:'DM Mono',monospace;font-size:11px;color:var(--stone);
+.page-meta{font-family:'IBM Plex Mono',ui-monospace,monospace;font-size:11px;color:var(--stone);
   letter-spacing:.08em;text-transform:uppercase}
 
 /* CONTENT */
-.legal-body h2{font-family:'Cormorant Garamond',serif;font-size:22px;font-weight:600;
+.legal-body h2{font-family:'Newsreader',Georgia,serif;font-size:22px;font-weight:600;
   color:var(--kiln);margin:36px 0 10px;padding-top:4px}
 .legal-body h3{font-size:14px;font-weight:500;color:var(--bark);margin:20px 0 6px;
-  font-family:'Jost',sans-serif;text-transform:uppercase;letter-spacing:.04em}
+  font-family:'Inter','DM Sans',system-ui,sans-serif;text-transform:uppercase;letter-spacing:.04em}
 .legal-body p{margin-bottom:14px;font-size:15px;color:var(--soil)}
 .legal-body ul,.legal-body ol{margin:0 0 14px 20px}
 .legal-body li{margin-bottom:6px;font-size:15px}
@@ -53,7 +51,7 @@ nav{position:fixed;top:0;left:0;right:0;z-index:100;height:60px;display:flex;ali
 
 /* FOOTER */
 footer{background:var(--kiln);color:rgba(255,255,255,.5);text-align:center;
-  padding:24px;font-size:12px;font-family:'DM Mono',monospace}
+  padding:24px;font-size:12px;font-family:'IBM Plex Mono',ui-monospace,monospace}
 footer a{color:rgba(255,255,255,.6)}
 
 @media(max-width:640px){
@@ -61,6 +59,13 @@ footer a{color:rgba(255,255,255,.6)}
   .page-wrap{padding:80px 20px 60px}
   .page-title{font-size:30px}
 }
+
+/* Diablo kit — papel cálido con trama de puntos */
+body{background:var(--dz-bg)}
+body::before{content:'';position:fixed;inset:0;z-index:0;pointer-events:none;
+  background-image:radial-gradient(var(--dz-dot) 1.2px,transparent 1.4px);
+  background-size:22px 22px}
+body>*{position:relative;z-index:1}
 </style>
 </head>
 <body>
@@ -68,13 +73,13 @@ footer a{color:rgba(255,255,255,.6)}
 <nav>
   <a href="https://slabstudio.diabloatelier.com/slabstudio_landing" class="nav-logo">
     <div class="logo-pot"><svg width="100%" height="100%" viewBox="0 0 120 120" fill="none">
-  <rect width="120" height="120" rx="20" fill="#C4522A"/>
+  <rect width="120" height="120" rx="20" fill="#b8552f"/>
   <path d="M48 22L72 22L76 34L44 34Z" fill="white" opacity=".95"/>
   <path d="M44 34C38 44 26 54 24 70C22 86 34 98 60 98C86 98 98 86 96 70C94 54 82 44 76 34Z" fill="white" opacity=".95"/>
   <rect x="44" y="20" width="32" height="6" rx="3" fill="white"/>
-  <path d="M32 58Q60 52 88 58" stroke="#C4522A" stroke-width="2.5" fill="none" stroke-linecap="round" opacity=".6"/>
-  <path d="M27 72Q60 64 93 72" stroke="#C4522A" stroke-width="2.5" fill="none" stroke-linecap="round" opacity=".6"/>
-  <line x1="60" y1="22" x2="60" y2="97" stroke="#C4522A" stroke-width="1.5" stroke-dasharray="4 3" opacity=".35"/>
+  <path d="M32 58Q60 52 88 58" stroke="#b8552f" stroke-width="2.5" fill="none" stroke-linecap="round" opacity=".6"/>
+  <path d="M27 72Q60 64 93 72" stroke="#b8552f" stroke-width="2.5" fill="none" stroke-linecap="round" opacity=".6"/>
+  <line x1="60" y1="22" x2="60" y2="97" stroke="#b8552f" stroke-width="1.5" stroke-dasharray="4 3" opacity=".35"/>
 </svg></div>
     <span class="nav-brand">SlabStudio</span>
   </a>

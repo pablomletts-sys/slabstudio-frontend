@@ -26,7 +26,8 @@
 <meta name="slabstudio-version" content="2.1.0">
 <title>SlabStudio — Template Generator</title>
 <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200%20120%20120%22%3E%3Crect%20width%3D%22120%22%20height%3D%22120%22%20rx%3D%2220%22%20fill%3D%22%23C4522A%22/%3E%3Cpath%20d%3D%22M48%2022L72%2022L76%2034L44%2034Z%22%20fill%3D%22white%22/%3E%3Cpath%20d%3D%22M44%2034C38%2044%2026%2054%2024%2070C22%2086%2034%2098%2060%2098C86%2098%2098%2086%2096%2070C94%2054%2082%2044%2076%2034Z%22%20fill%3D%22white%22/%3E%3Crect%20x%3D%2244%22%20y%3D%2220%22%20width%3D%2232%22%20height%3D%226%22%20rx%3D%223%22%20fill%3D%22white%22/%3E%3C/svg%3E">
-<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,600;1,300;1,400;1,600&family=Jost:wght@300;400;500&family=DM+Mono:wght@300;400&display=swap" rel="stylesheet">
+
+<link rel="stylesheet" href="/ds-tokens.css">
 <style>
 @font-face {
   font-family: 'Cremona';
@@ -38,39 +39,27 @@
 
 
 /* ─── MATTE PALETTE ──────────────────────────────────────── */
-:root {
-  --tc:       #9e5a3c;
-  --tc-muted: #b87358;
-  --tc-dust:  #c9957a;
-  --chalk:    #FAF8F5;
-  --plaster:  #e4dcd3;
-  --linen:    #d4cbc1;
-  --clay-grey:#b8aea4;
-  --ash:      #8c847c;
-  --flint:    #5c5450;
-  --charcoal: #3a3230;
-  --kiln:     #241a16;
-  --c-bg:     #f0e9e0;
-  --c-grid:   #e0d7ce;
-  --c-axis:   rgba(158,90,60,.3);
-  --c-curve:  #9e5a3c;
-  --c-mirror: rgba(158,90,60,.22);
-  --c-fill:   rgba(158,90,60,.07);
-  --c-pt:     #9e5a3c;
-  --c-phov:   #cc7a55;
-  --c-pdrg:   #3a3230;
-  --c-score:  #c04060;
-  --c-fold:   #3a6a8a;
-  --c-guide:  #8c847c;
-  --moss:     #6a7d62;
-  --slate:    #3a6a8a;
+:root{
+  --c-bg:#f0e9e0;
+  --c-grid:#e0d7ce;
+  --c-axis:rgba(158,90,60,.3);
+  --c-curve:#9e5a3c;
+  --c-mirror:rgba(158,90,60,.22);
+  --c-fill:rgba(158,90,60,.07);
+  --c-pt:#9e5a3c;
+  --c-phov:#cc7a55;
+  --c-pdrg:#3a3230;
+  --c-score:#c04060;
+  --c-fold:#3a6a8a;
+  --c-guide:#8c847c;
+  --slate:#3a6a8a;
 }
 
 /* ─── RESET ── */
 *,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
 html,body{height:100%}
 body{
-  font-family:'Jost',sans-serif;font-weight:300;
+  font-family:'Inter','DM Sans',system-ui,sans-serif;font-weight:300;
   background:var(--chalk);color:var(--charcoal);
   min-height:100vh;overflow-x:hidden;
 }
@@ -94,14 +83,14 @@ body{
 .topbar-crumb{display:flex;align-items:center;gap:10px;padding:0 22px;}
 .crumb-sep{color:var(--clay-grey);font-size:13px;}
 .crumb-current{
-  font-family:'DM Mono',monospace;font-size:11px;
+  font-family:'IBM Plex Mono',ui-monospace,monospace;font-size:11px;
   letter-spacing:.1em;text-transform:uppercase;color:var(--ash);
 }
 .topbar-end{margin-left:auto;display:flex;align-items:center;gap:10px;}
 .btn-back{
   display:inline-flex;align-items:center;gap:7px;
   background:transparent;border:1.5px solid var(--linen);
-  color:var(--ash);font-family:'Jost',sans-serif;font-size:12px;
+  color:var(--ash);font-family:'Inter','DM Sans',system-ui,sans-serif;font-size:12px;
   font-weight:300;letter-spacing:.04em;padding:7px 16px;
   border-radius:3px;cursor:pointer;transition:all .2s;text-decoration:none;
 }
@@ -115,9 +104,9 @@ body{
 .user-avatar{
   width:26px;height:26px;border-radius:50%;background:var(--tc);
   display:flex;align-items:center;justify-content:center;
-  font-size:10px;font-weight:500;color:var(--chalk);font-family:'Jost',sans-serif;
+  font-size:10px;font-weight:500;color:var(--chalk);font-family:'Inter','DM Sans',system-ui,sans-serif;
 }
-.user-name{font-family:'DM Mono',monospace;font-size:11px;color:var(--ash);letter-spacing:.04em;}
+.user-name{font-family:'IBM Plex Mono',ui-monospace,monospace;font-size:11px;color:var(--ash);letter-spacing:.04em;}
 
 /* ─── WIZARD STEPPER BAR ── */
 .wizard-bar{
@@ -129,7 +118,7 @@ body{
 .wz-step{
   display:flex;align-items:center;gap:8px;
   padding:0 20px;height:100%;
-  font-family:'DM Mono',monospace;font-size:10px;
+  font-family:'IBM Plex Mono',ui-monospace,monospace;font-size:10px;
   letter-spacing:.12em;text-transform:uppercase;
   color:var(--clay-grey);cursor:pointer;
   border-right:1px solid var(--linen);
@@ -173,7 +162,7 @@ body{
   display:flex;align-items:flex-start;justify-content:space-between;gap:16px;
 }
 .step-card-num{
-  font-family:'DM Mono',monospace;font-size:9px;letter-spacing:.16em;
+  font-family:'IBM Plex Mono',ui-monospace,monospace;font-size:9px;letter-spacing:.16em;
   text-transform:uppercase;color:var(--tc);margin-bottom:5px;
 }
 .step-card-title{
@@ -191,13 +180,13 @@ body{
 }
 .fg{margin-bottom:0;}
 .fg label,.fg-label{
-  font-family:'DM Mono',monospace;font-size:9px;letter-spacing:.14em;
+  font-family:'IBM Plex Mono',ui-monospace,monospace;font-size:9px;letter-spacing:.14em;
   text-transform:uppercase;color:var(--ash);margin-bottom:7px;display:block;
 }
 .fg select,.fg input[type=number],.fg input[type=text]{
   width:100%;padding:10px 12px;
   border:1px solid var(--linen);border-radius:3px;
-  font-family:'Jost',sans-serif;font-size:14px;font-weight:300;
+  font-family:'Inter','DM Sans',system-ui,sans-serif;font-size:14px;font-weight:300;
   background:white;color:var(--kiln);outline:none;
   transition:border-color .2s;
   -moz-appearance:textfield;
@@ -213,19 +202,19 @@ input[type=number]::-webkit-inner-spin-button{opacity:.4;}
 .fg-unit:focus-within{border-color:var(--tc);}
 .fg-unit input{
   flex:1;padding:10px 12px;border:none;outline:none;
-  font-family:'Jost',sans-serif;font-size:14px;font-weight:300;
+  font-family:'Inter','DM Sans',system-ui,sans-serif;font-size:14px;font-weight:300;
   color:var(--kiln);background:white;
   -moz-appearance:textfield;
 }
 .fg-unit input::-webkit-inner-spin-button{opacity:.4;}
 .fg-unit span{
-  padding:0 10px;font-family:'DM Mono',monospace;
+  padding:0 10px;font-family:'IBM Plex Mono',ui-monospace,monospace;
   font-size:10px;color:var(--ash);border-left:1px solid var(--linen);
   background:var(--chalk);height:100%;display:flex;align-items:center;
 }
 .shrink-tip{
   margin-top:10px;font-size:12px;color:var(--ash);
-  font-family:'DM Mono',monospace;letter-spacing:.02em;
+  font-family:'IBM Plex Mono',ui-monospace,monospace;letter-spacing:.02em;
 }
 .shrink-tip::before{content:'✦  ';}
 
@@ -240,7 +229,7 @@ input[type=number]::-webkit-inner-spin-button{opacity:.4;}
   background:var(--c-bg);
 }
 .canvas-hint{
-  font-family:'DM Mono',monospace;font-size:9px;letter-spacing:.06em;
+  font-family:'IBM Plex Mono',ui-monospace,monospace;font-size:9px;letter-spacing:.06em;
   color:var(--ash);margin-top:8px;text-align:center;
 }
 .pts-panel{}
@@ -249,12 +238,12 @@ input[type=number]::-webkit-inner-spin-button{opacity:.4;}
   margin-bottom:12px;
 }
 .pts-label-txt{
-  font-family:'DM Mono',monospace;font-size:9px;letter-spacing:.14em;
+  font-family:'IBM Plex Mono',ui-monospace,monospace;font-size:9px;letter-spacing:.14em;
   text-transform:uppercase;color:var(--ash);
 }
 .pts-count{
   background:var(--tc);color:white;border-radius:99px;
-  font-family:'DM Mono',monospace;font-size:10px;
+  font-family:'IBM Plex Mono',ui-monospace,monospace;font-size:10px;
   padding:1px 8px;
 }
 /* pts-table: CSS grid matching renderPtsTable output */
@@ -268,20 +257,20 @@ input[type=number]::-webkit-inner-spin-button{opacity:.4;}
 }
 /* Header cells */
 .pt-hdr{
-  font-family:'DM Mono',monospace;font-size:9px;letter-spacing:.12em;
+  font-family:'IBM Plex Mono',ui-monospace,monospace;font-size:9px;letter-spacing:.12em;
   text-transform:uppercase;color:var(--ash);
   padding-bottom:4px;
 }
 /* Row number */
 .pt-idx{
-  font-family:'DM Mono',monospace;font-size:10px;color:var(--clay-grey);
+  font-family:'IBM Plex Mono',ui-monospace,monospace;font-size:10px;color:var(--clay-grey);
   text-align:center;
 }
 /* Number inputs */
 .pt-inp{
   width:100%;padding:6px 8px;
   border:1px solid var(--linen);border-radius:3px;
-  font-family:'DM Mono',monospace;font-size:12px;
+  font-family:'IBM Plex Mono',ui-monospace,monospace;font-size:12px;
   color:var(--kiln);background:white;outline:none;
   transition:border-color .2s;
   -moz-appearance:textfield;
@@ -302,14 +291,14 @@ input[type=number]::-webkit-inner-spin-button{opacity:.4;}
 .pts-add-btn{
   width:100%;padding:8px;border:1.5px dashed var(--linen);
   border-radius:3px;background:transparent;color:var(--ash);
-  font-family:'Jost',sans-serif;font-size:12px;cursor:pointer;
+  font-family:'Inter','DM Sans',system-ui,sans-serif;font-size:12px;cursor:pointer;
   transition:all .2s;
 }
 .pts-add-btn:hover{border-color:var(--tc);color:var(--tc);}
 .profile-actions{display:flex;gap:8px;margin-top:12px;}
 .btn-ghost-sm{
   flex:1;padding:8px;border:1px solid var(--linen);border-radius:3px;
-  background:white;color:var(--ash);font-family:'Jost',sans-serif;
+  background:white;color:var(--ash);font-family:'Inter','DM Sans',system-ui,sans-serif;
   font-size:12px;cursor:pointer;transition:all .2s;
 }
 .btn-ghost-sm:hover{border-color:var(--tc);color:var(--tc);}
@@ -326,7 +315,7 @@ input[type=number]::-webkit-inner-spin-button{opacity:.4;}
   color:var(--kiln);line-height:1;
 }
 .faces-label{
-  font-family:'DM Mono',monospace;font-size:10px;letter-spacing:.14em;
+  font-family:'IBM Plex Mono',ui-monospace,monospace;font-size:10px;letter-spacing:.14em;
   text-transform:uppercase;color:var(--ash);margin-top:4px;
 }
 .faces-desc{
@@ -337,7 +326,7 @@ input[type=range].faces-slider{
 }
 .faces-endpoints{
   display:flex;justify-content:space-between;
-  font-family:'DM Mono',monospace;font-size:9px;color:var(--clay-grey);
+  font-family:'IBM Plex Mono',ui-monospace,monospace;font-size:9px;color:var(--clay-grey);
   margin-top:4px;
 }
 
@@ -360,14 +349,14 @@ input[type=range].faces-slider{
 .lib-card:hover{border-color:var(--tc);transform:translateY(-2px);box-shadow:0 4px 12px rgba(158,90,60,.1);}
 .lib-card canvas{width:100%;display:block;}
 .lib-card-name{
-  font-family:'DM Mono',monospace;font-size:9px;
+  font-family:'IBM Plex Mono',ui-monospace,monospace;font-size:9px;
   padding:5px 8px;color:var(--flint);letter-spacing:.04em;
   border-top:1px solid var(--plaster);
   white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
 }
 .lib-empty{
   text-align:center;padding:40px 20px;color:var(--ash);
-  font-family:'DM Mono',monospace;font-size:11px;letter-spacing:.06em;
+  font-family:'IBM Plex Mono',ui-monospace,monospace;font-size:11px;letter-spacing:.06em;
 }
 
 /* ─── STEP 5: GENERATE ── */
@@ -382,11 +371,11 @@ input[type=range].faces-slider{
   font-size:13px;
 }
 .summary-row:last-child{border-bottom:none;}
-.summary-key{color:var(--ash);font-family:'DM Mono',monospace;font-size:10px;letter-spacing:.08em;text-transform:uppercase;}
-.summary-val{color:var(--kiln);font-family:'DM Mono',monospace;font-size:12px;}
+.summary-key{color:var(--ash);font-family:'IBM Plex Mono',ui-monospace,monospace;font-size:10px;letter-spacing:.08em;text-transform:uppercase;}
+.summary-val{color:var(--kiln);font-family:'IBM Plex Mono',ui-monospace,monospace;font-size:12px;}
 .gen-right{}
 .log{
-  font-family:'DM Mono',monospace;font-size:11px;line-height:1.7;
+  font-family:'IBM Plex Mono',ui-monospace,monospace;font-size:11px;line-height:1.7;
   padding:16px;background:var(--chalk);border-radius:6px;
   border:1px solid var(--plaster);max-height:200px;overflow-y:auto;
   color:var(--flint);
@@ -403,7 +392,7 @@ input[type=range].faces-slider{
   text-align:center;background:white;border:1px solid var(--linen);
   border-radius:6px;padding:12px 6px;
 }
-.stat-lbl{font-family:'DM Mono',monospace;font-size:9px;letter-spacing:.1em;text-transform:uppercase;color:var(--ash);margin-bottom:4px;}
+.stat-lbl{font-family:'IBM Plex Mono',ui-monospace,monospace;font-size:9px;letter-spacing:.1em;text-transform:uppercase;color:var(--ash);margin-bottom:4px;}
 .stat-val{font-family:'Cremona',serif;font-size:22px;color:var(--tc);}
 .panels-grid{
   display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));
@@ -418,7 +407,7 @@ input[type=range].faces-slider{
   font-family:'Cremona',serif;font-size:14px;color:var(--kiln);margin-bottom:3px;
 }
 .panel-card-meta,.pc-dims,.pc-desc{
-  font-family:'DM Mono',monospace;font-size:9px;color:var(--ash);
+  font-family:'IBM Plex Mono',ui-monospace,monospace;font-size:9px;color:var(--ash);
   line-height:1.6;margin-bottom:4px;
 }
 .panel-card-btns,.pc-actions{display:flex;gap:6px;margin-top:8px;}
@@ -426,7 +415,7 @@ input[type=range].faces-slider{
 .dln{
   flex:1;padding:6px;text-align:center;
   border:1px solid var(--linen);border-radius:3px;
-  font-family:'DM Mono',monospace;font-size:10px;letter-spacing:.06em;
+  font-family:'IBM Plex Mono',ui-monospace,monospace;font-size:10px;letter-spacing:.06em;
   color:var(--ash);cursor:pointer;background:white;
   transition:all .15s;text-decoration:none;display:block;
 }
@@ -440,18 +429,18 @@ input[type=range].faces-slider{
   padding:12px 0 16px;flex-wrap:wrap;
 }
 .prefix-label{
-  font-family:'DM Mono',monospace;font-size:9px;letter-spacing:.1em;
+  font-family:'IBM Plex Mono',ui-monospace,monospace;font-size:9px;letter-spacing:.1em;
   text-transform:uppercase;color:var(--ash);white-space:nowrap;
 }
 #projectName{
   flex:1;min-width:200px;max-width:400px;
   padding:8px 12px;border:1px solid var(--linen);border-radius:3px;
-  font-family:'DM Mono',monospace;font-size:11px;
+  font-family:'IBM Plex Mono',ui-monospace,monospace;font-size:11px;
   background:white;color:var(--kiln);outline:none;
 }
 #projectName:focus{border-color:var(--tc);}
 #prefixPreview{
-  font-family:'DM Mono',monospace;font-size:9px;
+  font-family:'IBM Plex Mono',ui-monospace,monospace;font-size:9px;
   color:var(--ash);white-space:nowrap;
 }
 
@@ -462,7 +451,7 @@ input[type=range].faces-slider{
   display:flex;align-items:center;justify-content:space-between;
 }
 .tile-badge{
-  font-family:'DM Mono',monospace;font-size:10px;
+  font-family:'IBM Plex Mono',ui-monospace,monospace;font-size:10px;
   background:var(--chalk);border:1px solid var(--linen);
   border-radius:99px;padding:2px 10px;color:var(--ash);
 }
@@ -490,7 +479,7 @@ input[type=range].faces-slider{
 #decoCanvas{width:100%;display:block;}
 .deco-canvas-label{
   position:absolute;top:8px;left:12px;
-  font-family:'DM Mono',monospace;font-size:9px;letter-spacing:.1em;
+  font-family:'IBM Plex Mono',ui-monospace,monospace;font-size:9px;letter-spacing:.1em;
   color:var(--ash);background:rgba(240,233,224,.85);
   padding:2px 8px;border-radius:3px;
   pointer-events:none;
@@ -501,7 +490,7 @@ input[type=range].faces-slider{
 .deco-tab{
   padding:7px 18px;border:1px solid var(--linen);
   background:white;color:var(--ash);
-  font-family:'DM Mono',monospace;font-size:10px;letter-spacing:.08em;text-transform:uppercase;
+  font-family:'IBM Plex Mono',ui-monospace,monospace;font-size:10px;letter-spacing:.08em;text-transform:uppercase;
   cursor:pointer;transition:all .2s;
 }
 .deco-tab:first-child{border-radius:3px 0 0 3px;}
@@ -514,12 +503,12 @@ input[type=range].faces-slider{
   display:inline-flex;align-items:center;gap:6px;
   padding:6px 12px;border:1px solid var(--linen);border-radius:3px;
   background:white;color:var(--flint);
-  font-family:'Jost',sans-serif;font-size:12px;cursor:pointer;transition:all .15s;
+  font-family:'Inter','DM Sans',system-ui,sans-serif;font-size:12px;cursor:pointer;transition:all .15s;
 }
 .deco-tool-btn:hover{border-color:var(--tc-muted);color:var(--tc);}
 .deco-tool-btn.active{background:var(--tc);border-color:var(--tc);color:white;}
 .deco-props-row{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-bottom:12px;}
-.deco-prop-label{font-family:'DM Mono',monospace;font-size:9px;letter-spacing:.1em;text-transform:uppercase;color:var(--ash);}
+.deco-prop-label{font-family:'IBM Plex Mono',ui-monospace,monospace;font-size:9px;letter-spacing:.1em;text-transform:uppercase;color:var(--ash);}
 .deco-colour-swatches{display:flex;gap:5px;}
 .deco-swatch{width:20px;height:20px;border-radius:3px;cursor:pointer;border:2px solid transparent;transition:border-color .15s;flex-shrink:0;}
 .deco-swatch.active{border-color:var(--kiln);}
@@ -531,19 +520,19 @@ input[type=range].faces-slider{
 .pat-card:hover{border-color:var(--tc-muted);}
 .pat-card.active{border-color:var(--tc);}
 .pat-card canvas{display:block;width:100%;height:auto;}
-.pat-card-label{font-family:'DM Mono',monospace;font-size:8px;text-align:center;padding:2px 0 3px;color:var(--ash);letter-spacing:.04em;}
+.pat-card-label{font-family:'IBM Plex Mono',ui-monospace,monospace;font-size:8px;text-align:center;padding:2px 0 3px;color:var(--ash);letter-spacing:.04em;}
 .pat-controls{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-bottom:12px;}
 .pat-ctrl-group{display:flex;flex-direction:column;gap:3px;}
-.pat-ctrl-label{font-family:'DM Mono',monospace;font-size:9px;letter-spacing:.08em;text-transform:uppercase;color:var(--ash);}
+.pat-ctrl-label{font-family:'IBM Plex Mono',ui-monospace,monospace;font-size:9px;letter-spacing:.08em;text-transform:uppercase;color:var(--ash);}
 .pat-ctrl-row{display:flex;align-items:center;gap:6px;}
 .pat-ctrl-row input[type=range]{width:80px;accent-color:var(--tc);}
-.pat-ctrl-row span{font-family:'DM Mono',monospace;font-size:10px;color:var(--flint);min-width:24px;}
+.pat-ctrl-row span{font-family:'IBM Plex Mono',ui-monospace,monospace;font-size:10px;color:var(--flint);min-width:24px;}
 .deco-text-wrap{margin-bottom:12px;}
-.deco-text-wrap input{width:100%;padding:8px 12px;border:1px solid var(--linen);border-radius:3px;font-family:'Cormorant Garamond',serif;font-size:18px;background:white;color:var(--kiln);outline:none;transition:border-color .2s;}
+.deco-text-wrap input{width:100%;padding:8px 12px;border:1px solid var(--linen);border-radius:3px;font-family:'Newsreader',Georgia,serif;font-size:18px;background:white;color:var(--kiln);outline:none;transition:border-color .2s;}
 .deco-text-wrap input:focus{border-color:var(--tc);}
 .deco-text-size-row{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-bottom:8px;}
 .deco-actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:6px;padding-bottom:16px;}
-.deco-dl-btn{flex:1;padding:9px 16px;font-family:'Jost',sans-serif;font-size:13px;border-radius:3px;cursor:pointer;border:none;transition:all .2s;text-align:center;}
+.deco-dl-btn{flex:1;padding:9px 16px;font-family:'Inter','DM Sans',system-ui,sans-serif;font-size:13px;border-radius:3px;cursor:pointer;border:none;transition:all .2s;text-align:center;}
 .deco-dl-btn.primary{background:var(--tc);color:white;}
 .deco-dl-btn.primary:hover{background:var(--tc-muted);}
 .deco-dl-btn.ghost{background:none;border:1px solid var(--linen);color:var(--flint);}
@@ -560,20 +549,20 @@ input[type=range].faces-slider{
   gap:16px;
 }
 .wizard-footer-info{
-  font-family:'DM Mono',monospace;font-size:10px;letter-spacing:.08em;
+  font-family:'IBM Plex Mono',ui-monospace,monospace;font-size:10px;letter-spacing:.08em;
   color:var(--ash);
 }
 .wizard-footer-info strong{color:var(--tc);}
 .footer-btns{display:flex;gap:10px;}
 .btn-wz-back{
   padding:10px 24px;border:1.5px solid var(--linen);border-radius:3px;
-  background:white;color:var(--ash);font-family:'Jost',sans-serif;
+  background:white;color:var(--ash);font-family:'Inter','DM Sans',system-ui,sans-serif;
   font-size:13px;cursor:pointer;transition:all .2s;
 }
 .btn-wz-back:hover{border-color:var(--tc);color:var(--tc);}
 .btn-wz-next{
   padding:10px 28px;border:none;border-radius:3px;
-  background:var(--tc);color:white;font-family:'Jost',sans-serif;
+  background:var(--tc);color:white;font-family:'Inter','DM Sans',system-ui,sans-serif;
   font-size:13px;font-weight:400;cursor:pointer;transition:background .2s;
   display:inline-flex;align-items:center;gap:8px;
 }
@@ -612,14 +601,14 @@ input[type=range].faces-slider{
 /* ─── SHARE MODAL ── */
 .share-modal-inner{min-width:340px;padding:8px;}
 .share-url-row{display:flex;gap:8px;margin-top:12px;}
-.share-url-row input{flex:1;padding:8px 12px;border:1px solid var(--linen);border-radius:3px;font-family:'DM Mono',monospace;font-size:11px;color:var(--kiln);outline:none;}
+.share-url-row input{flex:1;padding:8px 12px;border:1px solid var(--linen);border-radius:3px;font-family:'IBM Plex Mono',ui-monospace,monospace;font-size:11px;color:var(--kiln);outline:none;}
 .share-url-row button{padding:8px 16px;background:var(--tc);color:white;border:none;border-radius:3px;font-size:12px;cursor:pointer;}
 
 /* ─── BUTTONS ── */
 .btn{
   display:inline-flex;align-items:center;gap:6px;
   padding:8px 16px;border-radius:3px;cursor:pointer;
-  font-family:'Jost',sans-serif;font-size:13px;
+  font-family:'Inter','DM Sans',system-ui,sans-serif;font-size:13px;
   border:1.5px solid transparent;transition:all .2s;font-weight:300;
 }
 .btn-primary{background:var(--tc);color:white;border-color:var(--tc);}
@@ -641,10 +630,10 @@ input[type=range].faces-slider{
 
 /* ─── SLABBY TOAST ── */
 #_slabToast{
-  font-family:'Jost',sans-serif;font-size:13px;
+  font-family:'Inter','DM Sans',system-ui,sans-serif;font-size:13px;
 }
 #slabbyMsg{
-  font-family:'Jost',sans-serif;
+  font-family:'Inter','DM Sans',system-ui,sans-serif;
 }
 
 /* ─── PIPELINE (hidden — used by JS only) ── */
@@ -652,7 +641,7 @@ input[type=range].faces-slider{
 #pipelineEl{display:none;}
 
 /* ─── UTILS ── */
-.tip{font-family:'DM Mono',monospace;font-size:10px;color:var(--ash);letter-spacing:.04em;line-height:1.6;}
+.tip{font-family:'IBM Plex Mono',ui-monospace,monospace;font-size:10px;color:var(--ash);letter-spacing:.04em;line-height:1.6;}
 .tip::before{content:'✦  ';}
 input[type=range]{accent-color:var(--tc);}
 .slider-row{display:flex;align-items:center;gap:8px;}
@@ -673,7 +662,7 @@ input[type=range]{accent-color:var(--tc);}
 
 
 /* ── i18n ── */
-.lang-select{font-family:'DM Mono',monospace;font-size:11px;letter-spacing:.06em;padding:5px 8px;
+.lang-select{font-family:'IBM Plex Mono',ui-monospace,monospace;font-size:11px;letter-spacing:.06em;padding:5px 8px;
   border:1px solid var(--line,#d9cfc2);border-radius:6px;background:transparent;color:inherit;cursor:pointer}
 html[dir="rtl"] body{direction:rtl}
 /* drawings, templates and geometry never mirror */
@@ -683,6 +672,13 @@ html[dir="rtl"] #tileGrid,html[dir="rtl"] .panel-thumb{direction:ltr}
 html[dir="rtl"] input[type=number],html[dir="rtl"] input[type=range]{direction:ltr}
 html[dir="rtl"] .wizard-bar{flex-direction:row-reverse}
 html[dir="rtl"] .mono,html[dir="rtl"] code{direction:ltr;unicode-bidi:embed}
+
+/* Diablo kit — papel cálido con trama de puntos */
+body{background:var(--dz-bg)}
+body::before{content:'';position:fixed;inset:0;z-index:0;pointer-events:none;
+  background-image:radial-gradient(var(--dz-dot) 1.2px,transparent 1.4px);
+  background-size:22px 22px}
+body>*{position:relative;z-index:1}
 </style>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
 </head>
@@ -691,7 +687,7 @@ html[dir="rtl"] .mono,html[dir="rtl"] code{direction:ltr;unicode-bidi:embed}
 <!-- ══════════ TOPBAR ══════════ -->
 <header class="topbar">
   <a href="/slabstudio_landing" class="topbar-logo">
-    <div class="logo-mark"><svg width="100%" height="100%" viewBox="0 0 120 120" fill="none"><rect x="0" y="0" width="120" height="120" rx="20" fill="#C4522A"/><path d="M48 22 L72 22 L76 34 L44 34 Z" fill="white" opacity=".95"/><path d="M44 34 C38 44 26 54 24 70 C22 86 34 98 60 98 C86 98 98 86 96 70 C94 54 82 44 76 34 Z" fill="white" opacity=".95"/><rect x="44" y="20" width="32" height="6" rx="3" fill="white"/><path d="M32 58 Q60 52 88 58" stroke="#C4522A" stroke-width="2.5" fill="none" stroke-linecap="round" opacity=".6"/><path d="M27 72 Q60 64 93 72" stroke="#C4522A" stroke-width="2.5" fill="none" stroke-linecap="round" opacity=".6"/><line x1="60" y1="22" x2="60" y2="97" stroke="#C4522A" stroke-width="1.5" stroke-dasharray="4 3" opacity=".35"/></svg></div>
+    <div class="logo-mark"><svg width="100%" height="100%" viewBox="0 0 120 120" fill="none"><rect x="0" y="0" width="120" height="120" rx="20" fill="#b8552f"/><path d="M48 22 L72 22 L76 34 L44 34 Z" fill="white" opacity=".95"/><path d="M44 34 C38 44 26 54 24 70 C22 86 34 98 60 98 C86 98 98 86 96 70 C94 54 82 44 76 34 Z" fill="white" opacity=".95"/><rect x="44" y="20" width="32" height="6" rx="3" fill="white"/><path d="M32 58 Q60 52 88 58" stroke="#b8552f" stroke-width="2.5" fill="none" stroke-linecap="round" opacity=".6"/><path d="M27 72 Q60 64 93 72" stroke="#b8552f" stroke-width="2.5" fill="none" stroke-linecap="round" opacity=".6"/><line x1="60" y1="22" x2="60" y2="97" stroke="#b8552f" stroke-width="1.5" stroke-dasharray="4 3" opacity=".35"/></svg></div>
     <span>SlabStudio</span>
   </a>
   <div class="topbar-crumb">
@@ -874,8 +870,8 @@ html[dir="rtl"] .mono,html[dir="rtl"] code{direction:ltr;unicode-bidi:embed}
     <div style="display:grid;grid-template-columns:1fr 300px;gap:20px;align-items:start">
       <div id="elemList"></div>
       <div style="text-align:center">
-        <canvas id="elemCanvas" width="280" height="340" style="background:#f0e9e0;border-radius:8px;max-width:100%"></canvas>
-        <div style="font-size:11px;color:#8c847c;margin-top:6px" data-i18n="ui.side_view_attach_positions">Side view — attach positions</div>
+        <canvas id="elemCanvas" width="280" height="340" style="background:#f2ebe2;border-radius:8px;max-width:100%"></canvas>
+        <div style="font-size:11px;color:#8a7b72;margin-top:6px" data-i18n="ui.side_view_attach_positions">Side view — attach positions</div>
       </div>
     </div>
   </div>
@@ -895,7 +891,7 @@ html[dir="rtl"] .mono,html[dir="rtl"] code{direction:ltr;unicode-bidi:embed}
 
       <!-- Isometric 3D preview -->
       <div>
-        <div style="font-family:'DM Mono',monospace;font-size:9px;letter-spacing:.1em;text-transform:uppercase;color:var(--ash);margin-bottom:8px;display:flex;justify-content:space-between;align-items:center">
+        <div style="font-family:'IBM Plex Mono',ui-monospace,monospace;font-size:9px;letter-spacing:.1em;text-transform:uppercase;color:var(--ash);margin-bottom:8px;display:flex;justify-content:space-between;align-items:center">
           <span data-i18n="ui.3d_preview">3D Preview</span>
           <span style="color:var(--clay-grey)" data-i18n="ui.left_drag_spin_amp_tilt">Left drag: spin &amp; tilt &nbsp;·&nbsp; Right drag: roll &nbsp;·&nbsp; Dbl-click: reset</span>
         </div>
@@ -903,7 +899,7 @@ html[dir="rtl"] .mono,html[dir="rtl"] code{direction:ltr;unicode-bidi:embed}
           <canvas id="isoCanvas" style="display:block;width:100%;cursor:grab"></canvas>
         </div>
         <div style="display:flex;gap:12px;margin-top:10px;align-items:center">
-          <div style="font-family:'DM Mono',monospace;font-size:9px;color:var(--ash)" data-i18n="ui.top_view">Top view</div>
+          <div style="font-family:'IBM Plex Mono',ui-monospace,monospace;font-size:9px;color:var(--ash)" data-i18n="ui.top_view">Top view</div>
           <div style="background:var(--chalk);border:1px solid var(--plaster);border-radius:4px;overflow:hidden;flex-shrink:0">
             <canvas id="facetCanvas" height="80" style="display:block;width:120px"></canvas>
           </div>
@@ -918,14 +914,14 @@ html[dir="rtl"] .mono,html[dir="rtl"] code{direction:ltr;unicode-bidi:embed}
           <div class="faces-desc" data-i18n="ui.one_continuous_body_panel">One continuous body panel</div>
         </div>
         <div style="margin-top:20px">
-          <div style="font-family:'DM Mono',monospace;font-size:9px;letter-spacing:.1em;text-transform:uppercase;color:var(--ash);margin-bottom:6px;display:flex;justify-content:space-between">
+          <div style="font-family:'IBM Plex Mono',ui-monospace,monospace;font-size:9px;letter-spacing:.1em;text-transform:uppercase;color:var(--ash);margin-bottom:6px;display:flex;justify-content:space-between">
             <span data-i18n="ui.faces">Faces</span><span id="facesSliderVal" data-i18n="ui.0_round">0 (round)</span>
           </div>
           <input type="range" class="faces-slider" id="facesSlider" min="0" max="16" step="1" value="0" oninput="onFacesChange()" style="width:100%">
           <div class="faces-endpoints"><span data-i18n="ui.round">Round</span><span data-i18n="ui.16_faces">16 faces</span></div>
         </div>
         <div style="margin-top:20px;padding:14px;background:var(--chalk);border-radius:6px;border:1px solid var(--plaster)">
-          <div style="font-family:'DM Mono',monospace;font-size:9px;letter-spacing:.1em;text-transform:uppercase;color:var(--ash);margin-bottom:8px" data-i18n="ui.what_you_get">What you get</div>
+          <div style="font-family:'IBM Plex Mono',ui-monospace,monospace;font-size:9px;letter-spacing:.1em;text-transform:uppercase;color:var(--ash);margin-bottom:8px" data-i18n="ui.what_you_get">What you get</div>
           <div id="facetSummary" style="font-size:12px;color:var(--flint);line-height:1.7" data-i18n="ui.1_body_panel_wraps_all">
             1 body panel wraps all the way around.
           </div>
@@ -968,18 +964,18 @@ html[dir="rtl"] .mono,html[dir="rtl"] code{direction:ltr;unicode-bidi:embed}
     <div style="display:flex;align-items:center;gap:14px;flex-wrap:wrap">
       <!-- Page format selector -->
       <div style="display:flex;flex-direction:column;gap:5px">
-        <div style="font-family:'DM Mono',monospace;font-size:9px;letter-spacing:.12em;text-transform:uppercase;color:var(--ash)" data-i18n="ui.paper_size">Paper size</div>
+        <div style="font-family:'IBM Plex Mono',ui-monospace,monospace;font-size:9px;letter-spacing:.12em;text-transform:uppercase;color:var(--ash)" data-i18n="ui.paper_size">Paper size</div>
         <div style="display:flex;gap:0;border:1.5px solid var(--linen);border-radius:4px;overflow:hidden">
-          <label style="display:flex;align-items:center;gap:6px;padding:7px 14px;cursor:pointer;font-size:12px;font-family:'DM Mono',monospace;background:var(--tc);color:white;transition:background .15s">
+          <label style="display:flex;align-items:center;gap:6px;padding:7px 14px;cursor:pointer;font-size:12px;font-family:'IBM Plex Mono',ui-monospace,monospace;background:var(--tc);color:white;transition:background .15s">
             <input type="radio" name="pageFmt" id="pageFmtA4" value="A4" checked style="accent-color:white;width:13px;height:13px">
             A4
           </label>
-          <label style="display:flex;align-items:center;gap:6px;padding:7px 14px;cursor:pointer;font-size:12px;font-family:'DM Mono',monospace;border-left:1.5px solid var(--linen);transition:background .15s" id="pageFmtA3Label">
+          <label style="display:flex;align-items:center;gap:6px;padding:7px 14px;cursor:pointer;font-size:12px;font-family:'IBM Plex Mono',ui-monospace,monospace;border-left:1.5px solid var(--linen);transition:background .15s" id="pageFmtA3Label">
             <input type="radio" name="pageFmt" id="pageFmtA3" value="A3" style="accent-color:var(--tc);width:13px;height:13px" onchange="onPageFmtChange()">
             A3
           </label>
         </div>
-        <div style="font-size:10px;color:var(--ash);font-family:'DM Mono',monospace" id="pageFmtHint" data-i18n="ui.21_29_7_cm_standard">21 × 29.7 cm — standard printer</div>
+        <div style="font-size:10px;color:var(--ash);font-family:'IBM Plex Mono',ui-monospace,monospace" id="pageFmtHint" data-i18n="ui.21_29_7_cm_standard">21 × 29.7 cm — standard printer</div>
       </div>
       <button class="btn-generate" id="genBtn" onclick="generate()">
         Generate
@@ -1039,7 +1035,7 @@ html[dir="rtl"] .mono,html[dir="rtl"] code{direction:ltr;unicode-bidi:embed}
         <div id="decoPrompt" style="display:none;align-items:center;justify-content:space-between;gap:16px;margin-top:20px;padding:16px 20px;background:var(--chalk);border:1px solid var(--plaster);border-radius:8px;flex-wrap:wrap">
           <div>
             <div style="font-family:'Cremona',serif;font-size:18px;color:var(--kiln)" data-i18n="ui.want_to_decorate_your_templates">Want to decorate your templates?</div>
-            <div style="font-family:'DM Mono',monospace;font-size:10px;color:var(--ash);margin-top:3px" data-i18n="ui.add_patterns_drawings_or_imported">Add patterns, drawings or imported textures before printing</div>
+            <div style="font-family:'IBM Plex Mono',ui-monospace,monospace;font-size:10px;color:var(--ash);margin-top:3px" data-i18n="ui.add_patterns_drawings_or_imported">Add patterns, drawings or imported textures before printing</div>
           </div>
           <div style="display:flex;gap:10px;flex-shrink:0">
             <button class="btn btn-ghost btn-sm" onclick="downloadAll()" data-i18n="ui.download_pdf">⬇ Download PDF</button>
@@ -1052,12 +1048,12 @@ html[dir="rtl"] .mono,html[dir="rtl"] code{direction:ltr;unicode-bidi:embed}
 
       <!-- Pipeline log -->
       <div class="gen-right">
-        <div style="font-family:'DM Mono',monospace;font-size:9px;letter-spacing:.12em;text-transform:uppercase;color:var(--ash);margin-bottom:8px" data-i18n="ui.pipeline_status">Pipeline Status</div>
+        <div style="font-family:'IBM Plex Mono',ui-monospace,monospace;font-size:9px;letter-spacing:.12em;text-transform:uppercase;color:var(--ash);margin-bottom:8px" data-i18n="ui.pipeline_status">Pipeline Status</div>
         <div class="log" id="logEl"><span class="inf" data-i18n="ui.click_generate_to_build_your">Click Generate to build your templates.</span></div>
 
         <!-- Tiling info (shown after generate) -->
         <div id="tilingCard" style="display:none;margin-top:16px">
-          <div style="font-family:'DM Mono',monospace;font-size:9px;letter-spacing:.12em;text-transform:uppercase;color:var(--ash);margin-bottom:8px;display:flex;align-items:center;justify-content:space-between">
+          <div style="font-family:'IBM Plex Mono',ui-monospace,monospace;font-size:9px;letter-spacing:.12em;text-transform:uppercase;color:var(--ash);margin-bottom:8px;display:flex;align-items:center;justify-content:space-between">
             <span data-i18n="ui.print_tiling">Print Tiling</span>
             <span class="tile-badge" id="tileBadge" data-i18n="ui.pages">— pages</span>
           </div>
@@ -1092,7 +1088,7 @@ html[dir="rtl"] .mono,html[dir="rtl"] code{direction:ltr;unicode-bidi:embed}
   <div class="step-card-body" style="padding:0">
     <div id="decoCard" style="display:block">
       <div style="padding:16px 32px 0">
-        <div style="font-family:'DM Mono',monospace;font-size:9px;letter-spacing:.1em;text-transform:uppercase;color:var(--ash);margin-bottom:8px;display:flex;justify-content:space-between">
+        <div style="font-family:'IBM Plex Mono',ui-monospace,monospace;font-size:9px;letter-spacing:.1em;text-transform:uppercase;color:var(--ash);margin-bottom:8px;display:flex;justify-content:space-between">
           <span data-i18n="ui.select_panel_to_decorate">Select panel to decorate</span>
           <span style="color:var(--clay-grey)" data-i18n="ui.p_pen_middot_l_line">P pen &middot; L line &middot; R rect &middot; E eraser &middot; Ctrl+Z undo</span>
         </div>
@@ -1159,7 +1155,7 @@ html[dir="rtl"] .mono,html[dir="rtl"] code{direction:ltr;unicode-bidi:embed}
         <div class="deco-text-size-row">
           <span class="deco-prop-label" data-i18n="ui.size">Size</span>
           <input type="range" id="textSize" min="10" max="80" value="24" oninput="textPreviewUpdate();document.getElementById('textSzVal').textContent=this.value">
-          <span id="textSzVal" style="font-family:'DM Mono',monospace;font-size:10px;min-width:24px">24</span>
+          <span id="textSzVal" style="font-family:'IBM Plex Mono',ui-monospace,monospace;font-size:10px;min-width:24px">24</span>
           <span class="deco-prop-label" style="margin-left:10px" data-i18n="ui.position">Position</span>
           <input type="range" id="textPosY" min="10" max="90" value="50" oninput="textPreviewUpdate()">
         </div>
@@ -1169,21 +1165,21 @@ html[dir="rtl"] .mono,html[dir="rtl"] code{direction:ltr;unicode-bidi:embed}
       <div id="decoModeImportPanel" class="deco-mode-panel" style="display:none">
         <div id="decoImportDrop" style="border:2px dashed var(--linen);border-radius:6px;padding:28px 20px;text-align:center;cursor:pointer;transition:all .2s;margin-bottom:14px" onclick="document.getElementById('decoImportFile').click()" ondragover="event.preventDefault();this.style.borderColor='var(--tc)'" ondragleave="this.style.borderColor='var(--linen)'" ondrop="decoHandleDrop(event)">
           <div style="font-family:'Cremona',serif;font-size:18px;color:var(--kiln);margin-bottom:6px" data-i18n="ui.drop_svg_or_image_here">Drop SVG or image here</div>
-          <div style="font-family:'DM Mono',monospace;font-size:10px;color:var(--ash);letter-spacing:.06em" data-i18n="ui.svg_middot_png_middot_jpg">SVG &middot; PNG &middot; JPG &middot; WEBP &mdash; or click to browse</div>
+          <div style="font-family:'IBM Plex Mono',ui-monospace,monospace;font-size:10px;color:var(--ash);letter-spacing:.06em" data-i18n="ui.svg_middot_png_middot_jpg">SVG &middot; PNG &middot; JPG &middot; WEBP &mdash; or click to browse</div>
           <input type="file" id="decoImportFile" accept=".svg,image/svg+xml,image/png,image/jpeg,image/webp" style="display:none" onchange="decoLoadImportFile(this.files[0])">
         </div>
         <div id="decoImportControls" style="display:none">
           <div style="display:grid;grid-template-columns:80px 1fr;gap:12px;align-items:center;margin-bottom:14px">
             <canvas id="decoImportThumb" width="80" height="60" style="border:1px solid var(--linen);border-radius:4px;display:block"></canvas>
-            <div id="decoImportName" style="font-family:'DM Mono',monospace;font-size:10px;color:var(--ash);line-height:1.6"></div>
+            <div id="decoImportName" style="font-family:'IBM Plex Mono',ui-monospace,monospace;font-size:10px;color:var(--ash);line-height:1.6"></div>
           </div>
           <div class="deco-text-size-row" style="margin-bottom:10px">
             <span class="deco-prop-label" data-i18n="ui.scale">Scale</span>
             <input type="range" id="importScale" min="10" max="200" value="100" oninput="decoImportPreview();document.getElementById('importScaleVal').textContent=this.value+'%'">
-            <span id="importScaleVal" style="font-family:'DM Mono',monospace;font-size:10px;min-width:36px">100%</span>
+            <span id="importScaleVal" style="font-family:'IBM Plex Mono',ui-monospace,monospace;font-size:10px;min-width:36px">100%</span>
             <span class="deco-prop-label" style="margin-left:10px" data-i18n="ui.opacity">Opacity</span>
             <input type="range" id="importOpacity" min="10" max="100" value="85" oninput="decoImportPreview();document.getElementById('importOpacityVal').textContent=this.value+'%'">
-            <span id="importOpacityVal" style="font-family:'DM Mono',monospace;font-size:10px;min-width:36px">85%</span>
+            <span id="importOpacityVal" style="font-family:'IBM Plex Mono',ui-monospace,monospace;font-size:10px;min-width:36px">85%</span>
           </div>
           <div class="deco-text-size-row" style="margin-bottom:14px">
             <span class="deco-prop-label" data-i18n="ui.x_pos">X pos</span>
@@ -3013,18 +3009,18 @@ function drawProfile(){
     pctx.strokeStyle=drg?'rgba(58,50,48,.5)':hov?'rgba(192,112,64,.5)':'rgba(158,90,60,.2)';pctx.lineWidth=1;pctx.stroke();
     pctx.beginPath();pctx.arc(px,py,PRAD,0,Math.PI*2);
     pctx.fillStyle=drg?C.pdrg:hov?C.phov:C.pt;pctx.fill();
-    pctx.fillStyle=drg?'#fff':'#fff';pctx.font='bold 8px DM Mono,monospace';pctx.textAlign='center';pctx.textBaseline='middle';pctx.fillText(i+1,px,py);
+    pctx.fillStyle=drg?'#fff':'#fff';pctx.font='bold 8px 'IBM Plex Mono',ui-monospace,monospace';pctx.textAlign='center';pctx.textBaseline='middle';pctx.fillText(i+1,px,py);
     if(hov||drg){
       const h=parseFloat(document.getElementById('hIn').value)||20,w=parseFloat(document.getElementById('wIn').value)||14;
       const sR=(w/2)/mR,sY=h/mY;
       const rC=(r*sR).toFixed(1),yC=(y*sY).toFixed(1);
       const tx=px+13,ty=py-9;
       pctx.fillStyle='rgba(36,26,22,.88)';pctx.fillRect(tx-2,ty-11,72,16);
-      pctx.fillStyle='rgba(232,213,183,.9)';pctx.font='9px DM Mono,monospace';pctx.textAlign='left';
+      pctx.fillStyle='rgba(232,213,183,.9)';pctx.font='9px 'IBM Plex Mono',ui-monospace,monospace';pctx.textAlign='left';
       pctx.fillText(`r=${rC}  h=${yC}`,tx,ty);
     }
   });
-  pctx.fillStyle=C.axis;pctx.font='9px DM Mono,monospace';
+  pctx.fillStyle=C.axis;pctx.font='9px 'IBM Plex Mono',ui-monospace,monospace';
   pctx.textAlign='center';pctx.fillText('← radius →',midX,pH-8);
   // Proportions indicator
   const hVal=parseFloat(document.getElementById('hIn')?.value)||20;
@@ -3169,12 +3165,12 @@ function drawFacet(){
     fctx.closePath();fctx.fillStyle='rgba(58,106,138,.08)';fctx.fill();fctx.strokeStyle=C.fold;fctx.lineWidth=2;fctx.stroke();
     for(let i=0;i<faces;i++){
       const a=((i+.5)/faces)*Math.PI*2-Math.PI/2;
-      fctx.fillStyle='rgba(58,106,138,.6)';fctx.font='8px DM Mono,monospace';
+      fctx.fillStyle='rgba(58,106,138,.6)';fctx.font='8px 'IBM Plex Mono',ui-monospace,monospace';
       fctx.textAlign='center';fctx.textBaseline='middle';fctx.fillText(i+1,cx+r*.65*Math.cos(a),cy+r*.65*Math.sin(a));
     }
     for(let i=0;i<faces;i++){const a=(i/faces)*Math.PI*2-Math.PI/2;fctx.beginPath();fctx.arc(cx+r*Math.cos(a),cy+r*Math.sin(a),3,0,Math.PI*2);fctx.fillStyle=C.fold;fctx.fill();}
   }
-  fctx.fillStyle='rgba(158,90,60,.4)';fctx.font='9px DM Mono,monospace';fctx.textAlign='center';fctx.textBaseline='top';
+  fctx.fillStyle='rgba(158,90,60,.4)';fctx.font='9px 'IBM Plex Mono',ui-monospace,monospace';fctx.textAlign='center';fctx.textBaseline='top';
   fctx.fillText(faces===0?'Round (revolution)':`${faces}-sided faceted`,cx,2);
 }
 
@@ -4300,7 +4296,7 @@ ${svg}
     <path d="M40 84 Q60 98 80 84" stroke="white" stroke-width="5.5" fill="none" stroke-linecap="round"/>
   </svg>
   <div>
-    <div style="font-family:'Jost',sans-serif;font-size:13px;font-weight:500;color:white">Templates ready.</div>
+    <div style="font-family:'Inter','DM Sans',system-ui,sans-serif;font-size:13px;font-weight:500;color:white">Templates ready.</div>
     <div style="font-size:11px;color:rgba(255,255,255,.8);margin-top:1px">Built by hand. Measured twice.</div>
   </div>
 </div>
@@ -4708,7 +4704,7 @@ function initDecoTab() {
       cv.style.cssText = `border:2px solid ${i===0?'var(--tc)':'var(--linen)'};border-radius:4px;display:block`;
       thumb(cv, panel);
       const lbl = document.createElement('div');
-      lbl.style.cssText = 'font-size:9px;font-family:"DM Mono",monospace;color:var(--ash);max-width:64px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;text-align:center';
+      lbl.style.cssText = 'font-size:9px;font-family:'IBM Plex Mono',ui-monospace,monospace;color:var(--ash);max-width:64px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;text-align:center';
       lbl.textContent = panel.name;
       wrap.appendChild(cv); wrap.appendChild(lbl);
       wrap.onclick = () => setDecoPanel(i);
@@ -4851,7 +4847,7 @@ function renderPanelCards(panels, svgs, form) {
         const cv2=document.createElement('canvas'); cv2.width=80; cv2.height=60;
         cv2.style.cssText='border:1px solid var(--linen);border-radius:3px;display:block';
         const ctx=cv2.getContext('2d'); ctx.fillStyle='#faf6f2'; ctx.fillRect(0,0,80,60);
-        ctx.fillStyle='var(--ash)'; ctx.font='7px DM Mono,monospace'; ctx.textAlign='center';
+        ctx.fillStyle='var(--ash)'; ctx.font='7px 'IBM Plex Mono',ui-monospace,monospace'; ctx.textAlign='center';
         ctx.fillText(s.filename||panel.name,40,35);
         tg.appendChild(cv2);
       });
@@ -4992,7 +4988,7 @@ function showToast(msg,duration=2800){
   let t=document.getElementById('_slabToast');
   if(!t){
     t=document.createElement('div');t.id='_slabToast';
-    t.style.cssText='position:fixed;bottom:80px;left:50%;transform:translateX(-50%);background:var(--kiln);color:white;font-family:Jost,sans-serif;font-size:13px;padding:9px 18px;border-radius:6px;z-index:9999;opacity:0;transition:opacity .25s;pointer-events:none;white-space:nowrap';
+    t.style.cssText='position:fixed;bottom:80px;left:50%;transform:translateX(-50%);background:var(--kiln);color:white;font-family:'Inter','DM Sans',system-ui,sans-serif;font-size:13px;padding:9px 18px;border-radius:6px;z-index:9999;opacity:0;transition:opacity .25s;pointer-events:none;white-space:nowrap';
     document.body.appendChild(t);
   }
   t.textContent=msg;t.style.opacity='1';
@@ -5456,7 +5452,7 @@ function drawElemPreview(){
   });
 
   // scale note
-  ctx.fillStyle='#8c847c'; ctx.font='10px DM Mono,monospace'; ctx.textAlign='left';
+  ctx.fillStyle='#8c847c'; ctx.font='10px 'IBM Plex Mono',ui-monospace,monospace'; ctx.textAlign='left';
   const n=pieceElements.length;
   ctx.fillText(`${tH}h × ${tW}w cm` + (n?` · ${n} element${n>1?'s':''}`:''), 8, H-8);
 }
@@ -6125,7 +6121,7 @@ function drawIso(keepSize) {
   }
 
   // ── Label ─────────────────────────────────────────────────
-  ctx.font = '9px DM Mono,monospace';
+  ctx.font = '9px 'IBM Plex Mono',ui-monospace,monospace';
   ctx.fillStyle = 'rgba(158,90,60,.45)';
   ctx.textAlign = 'left';
   ctx.fillText(faces === 0 ? 'Round (revolution)' : `${faces} faces`, 10, H - 10);
@@ -6416,7 +6412,7 @@ function _drawPatternClipped(canvas, pat, N, sw, colour, alpha) {
 </script>
 
 <!-- Legal footer -->
-<div style="text-align:center;padding:20px;font-family:'DM Mono',monospace;font-size:10px;
+<div style="text-align:center;padding:20px;font-family:'IBM Plex Mono',ui-monospace,monospace;font-size:10px;
 color:var(--ash,#a09080);letter-spacing:.04em;border-top:1px solid var(--linen,#e8e0d4);margin-top:auto">
   © 2026 Diablo Atelier SRL &nbsp;·&nbsp;
   <a href="https://slabstudio.diabloatelier.com/slabstudio_terms" target="_blank" style="color:inherit">Terms</a> &nbsp;·&nbsp;

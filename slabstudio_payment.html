@@ -5,20 +5,14 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>SlabStudio — Checkout</title>
 <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200%20120%20120%22%3E%0A%20%20%3Crect%20width%3D%22120%22%20height%3D%22120%22%20rx%3D%2222%22%20fill%3D%22%23EF9F27%22/%3E%0A%20%20%3Ccircle%20cx%3D%2260%22%20cy%3D%2262%22%20r%3D%2246%22%20fill%3D%22%23D85A30%22%20opacity%3D%22.18%22/%3E%0A%20%20%3Cline%20x1%3D%2214%22%20y1%3D%2248%22%20x2%3D%22106%22%20y2%3D%2248%22%20stroke%3D%22white%22%20stroke-width%3D%226%22%20stroke-linecap%3D%22round%22%20opacity%3D%22.75%22/%3E%0A%20%20%3Cline%20x1%3D%2214%22%20y1%3D%2264%22%20x2%3D%22106%22%20y2%3D%2264%22%20stroke%3D%22white%22%20stroke-width%3D%226%22%20stroke-linecap%3D%22round%22%20opacity%3D%22.75%22/%3E%0A%20%20%3Cline%20x1%3D%2214%22%20y1%3D%2280%22%20x2%3D%22106%22%20y2%3D%2280%22%20stroke%3D%22white%22%20stroke-width%3D%226%22%20stroke-linecap%3D%22round%22%20opacity%3D%22.75%22/%3E%0A%20%20%3Ccircle%20cx%3D%2242%22%20cy%3D%2238%22%20r%3D%229%22%20fill%3D%22white%22%20opacity%3D%22.9%22/%3E%0A%20%20%3Ccircle%20cx%3D%2278%22%20cy%3D%2238%22%20r%3D%229%22%20fill%3D%22white%22%20opacity%3D%22.9%22/%3E%0A%20%20%3Cpath%20d%3D%22M40%2090%20Q60%20104%2080%2090%22%20stroke%3D%22white%22%20stroke-width%3D%226%22%20fill%3D%22none%22%20stroke-linecap%3D%22round%22/%3E%0A%3C/svg%3E">
-<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,600;1,300;1,400;1,600&family=Jost:wght@300;400;500&family=DM+Mono:wght@300;400&display=swap" rel="stylesheet">
+
+<link rel="stylesheet" href="/ds-tokens.css">
 <style>
 /* ─── TOKENS ─────────────────────────────────────────────── */
-:root {
-  --tc:#b85c38; --tc-light:#d4784f; --tc-pale:#e8a882;
-  --sand:#e8d5b7; --sand-light:#f2e8d5; --cream:#faf4ec;
-  --bark:#6b4c35; --umber:#8c6245; --stone:#a08878;
-  --kiln:#241510; --soil:#3d2510; --moss:#6a7d5e;
-  --ok:#3a7d52; --ok-bg:#eef5f0; --ok-border:#a8d4b3;
-  --err:#b84040; --err-bg:#fdf0f0; --err-border:#e8c0c0;
-}
+:root{}
 *,*::before,*::after { box-sizing:border-box; margin:0; padding:0; }
 html { height:100%; }
-body { font-family:'Jost',sans-serif; font-weight:300; background:var(--cream); color:var(--soil); min-height:100vh; overflow-x:hidden; }
+body { font-family:'Inter','DM Sans',system-ui,sans-serif; font-weight:300; background:var(--cream); color:var(--soil); min-height:100vh; overflow-x:hidden; }
 a { text-decoration:none; }
 
 /* ─── NAV ──────────────────────────────────────────────── */
@@ -29,14 +23,14 @@ a { text-decoration:none; }
   justify-content:space-between;
   padding:0 40px;
   background:white;
-  border-bottom:1px solid #e8e2dc;
+  border-bottom:1px solid #e6dccf;
   position:sticky;
   top:0;
   z-index:100;
 }
 .nav-logo {
   display:flex; align-items:center; gap:10px;
-  font-family:'Cormorant Garamond',serif; font-size:20px;
+  font-family:'Newsreader',Georgia,serif; font-size:20px;
   font-weight:600; color:var(--kiln); letter-spacing:-.01em;
 }
 .logo-pot {
@@ -48,12 +42,12 @@ a { text-decoration:none; }
 .nav-logo:hover .logo-pot { transform:rotate(-8deg); }
 .nav-secure {
   display:flex; align-items:center; gap:6px;
-  font-family:'DM Mono',monospace; font-size:10px;
+  font-family:'IBM Plex Mono',ui-monospace,monospace; font-size:10px;
   letter-spacing:.1em; text-transform:uppercase; color:#b8aea4;
 }
 .nav-secure-icon { font-size:13px; }
 .nav-back {
-  font-size:13px; color:#8c847c; cursor:pointer;
+  font-size:13px; color:#8a7b72; cursor:pointer;
   display:flex; align-items:center; gap:5px;
   transition:color .2s;
 }
@@ -70,7 +64,7 @@ a { text-decoration:none; }
 .form-panel {
   padding:52px 56px;
   background:white;
-  border-right:1px solid #e8e2dc;
+  border-right:1px solid #e6dccf;
   display:flex;
   flex-direction:column;
 }
@@ -83,9 +77,9 @@ a { text-decoration:none; }
 .cs { display:flex; align-items:center; gap:8px; cursor:default; }
 .cs-dot {
   width:24px; height:24px; border-radius:50%;
-  border:1.5px solid #e0d9d2; display:flex;
+  border:1.5px solid #e6dccf; display:flex;
   align-items:center; justify-content:center;
-  font-family:'DM Mono',monospace; font-size:10px;
+  font-family:'IBM Plex Mono',ui-monospace,monospace; font-size:10px;
   color:#b8aea4; transition:all .2s; flex-shrink:0;
 }
 .cs.done .cs-dot  { background:var(--ok); border-color:var(--ok); color:white; }
@@ -93,31 +87,31 @@ a { text-decoration:none; }
 .cs-label { font-size:12px; color:#b8aea4; letter-spacing:.03em; white-space:nowrap; transition:color .2s; }
 .cs.active .cs-label { color:var(--kiln); font-weight:400; }
 .cs.done .cs-label  { color:var(--ok); }
-.cs-line { flex:1; height:1px; background:#e8e2dc; margin:0 10px; min-width:20px; }
+.cs-line { flex:1; height:1px; background:#e6dccf; margin:0 10px; min-width:20px; }
 
 /* Section labels */
 .form-section { margin-bottom:36px; }
 .form-section-title {
-  font-family:'DM Mono',monospace; font-size:10px;
+  font-family:'IBM Plex Mono',ui-monospace,monospace; font-size:10px;
   letter-spacing:.18em; text-transform:uppercase;
   color:#b8aea4; margin-bottom:20px; padding-bottom:10px;
-  border-bottom:1px solid #e8e2dc;
+  border-bottom:1px solid #e6dccf;
 }
 
 /* Plan switcher */
 .plan-switcher { display:grid; grid-template-columns:1fr 1fr; gap:10px; margin-bottom:4px; }
 .plan-opt {
-  border:1.5px solid #e0d9d2; border-radius:5px;
+  border:1.5px solid #e6dccf; border-radius:5px;
   padding:14px 16px; cursor:pointer; transition:all .2s;
   position:relative; background:white;
 }
 .plan-opt:hover { border-color:rgba(184,92,56,.3); background:rgba(184,92,56,.02); }
 .plan-opt.selected { border-color:var(--tc); background:rgba(184,92,56,.04); }
 .plan-opt-name {
-  font-family:'Cormorant Garamond',serif; font-size:18px;
+  font-family:'Newsreader',Georgia,serif; font-size:18px;
   font-weight:600; color:var(--kiln); margin-bottom:2px;
 }
-.plan-opt-price { font-family:'DM Mono',monospace; font-size:11px; color:var(--stone); }
+.plan-opt-price { font-family:'IBM Plex Mono',ui-monospace,monospace; font-size:11px; color:var(--stone); }
 .plan-opt-check {
   position:absolute; top:10px; right:10px;
   width:18px; height:18px; border-radius:50%;
@@ -130,15 +124,15 @@ a { text-decoration:none; }
 /* Billing period */
 .billing-toggle-row { display:flex; gap:8px; margin-top:8px; }
 .billing-btn {
-  flex:1; padding:9px; border:1.5px solid #e0d9d2; border-radius:4px;
+  flex:1; padding:9px; border:1.5px solid #e6dccf; border-radius:4px;
   background:white; cursor:pointer; text-align:center;
-  font-family:'Jost',sans-serif; font-size:12.5px; font-weight:300;
-  color:#8c847c; transition:all .2s;
+  font-family:'Inter','DM Sans',system-ui,sans-serif; font-size:12.5px; font-weight:300;
+  color:#8a7b72; transition:all .2s;
 }
 .billing-btn:hover { border-color:rgba(184,92,56,.3); color:var(--tc); }
 .billing-btn.active { border-color:var(--tc); color:var(--tc); background:rgba(184,92,56,.05); font-weight:400; }
 .billing-save {
-  font-family:'DM Mono',monospace; font-size:9px; letter-spacing:.08em;
+  font-family:'IBM Plex Mono',ui-monospace,monospace; font-size:9px; letter-spacing:.08em;
   background:var(--moss); color:white; padding:2px 7px;
   border-radius:100px; margin-left:4px; vertical-align:middle;
 }
@@ -148,11 +142,11 @@ a { text-decoration:none; }
 .fg:last-child { margin-bottom:0; }
 .fg label {
   font-size:11px; letter-spacing:.1em; text-transform:uppercase;
-  color:#8c847c; font-family:'DM Mono',monospace;
+  color:#8a7b72; font-family:'IBM Plex Mono',ui-monospace,monospace;
 }
 .fg input, .fg select {
-  background:#faf6f2; border:1.5px solid #e0d9d2;
-  padding:11px 14px; font-size:14px; font-family:'Jost',sans-serif;
+  background:#ffffff; border:1.5px solid #e6dccf;
+  padding:11px 14px; font-size:14px; font-family:'Inter','DM Sans',system-ui,sans-serif;
   font-weight:300; color:var(--kiln); border-radius:3px;
   outline:none; transition:border-color .15s, background .15s;
   appearance:none;
@@ -169,10 +163,10 @@ a { text-decoration:none; }
 
 /* Card field special */
 .card-input-wrap { position:relative; }
-.card-input-wrap input { padding-right:80px; font-family:'DM Mono',monospace; letter-spacing:.08em; }
+.card-input-wrap input { padding-right:80px; font-family:'IBM Plex Mono',ui-monospace,monospace; letter-spacing:.08em; }
 .card-brand {
   position:absolute; right:12px; top:50%; transform:translateY(-50%);
-  font-family:'DM Mono',monospace; font-size:10px; letter-spacing:.08em;
+  font-family:'IBM Plex Mono',ui-monospace,monospace; font-size:10px; letter-spacing:.08em;
   color:#b8aea4; pointer-events:none; transition:all .2s;
 }
 .card-brand.visa  { color:#1a1f71; }
@@ -187,8 +181,8 @@ a { text-decoration:none; }
 .coupon-row .fg { margin-bottom:0; }
 .coupon-apply {
   margin-top:23px; /* align with input */
-  padding:11px 18px; background:transparent; border:1.5px solid #e0d9d2;
-  color:#8c847c; font-family:'Jost',sans-serif; font-size:13px;
+  padding:11px 18px; background:transparent; border:1.5px solid #e6dccf;
+  color:#8a7b72; font-family:'Inter','DM Sans',system-ui,sans-serif; font-size:13px;
   border-radius:3px; cursor:pointer; white-space:nowrap; transition:all .2s;
 }
 .coupon-apply:hover { border-color:var(--tc); color:var(--tc); }
@@ -199,13 +193,13 @@ a { text-decoration:none; }
 /* Submit button */
 .submit-btn {
   width:100%; padding:15px; background:var(--tc); color:white;
-  border:none; border-radius:4px; font-family:'Jost',sans-serif;
+  border:none; border-radius:4px; font-family:'Inter','DM Sans',system-ui,sans-serif;
   font-size:15px; font-weight:400; letter-spacing:.04em;
   cursor:pointer; transition:all .25s; margin-top:8px;
   display:flex; align-items:center; justify-content:center; gap:10px;
 }
 .submit-btn:hover:not(:disabled) {
-  background:#884d33;
+  background:#9a4526;
   transform:translateY(-1px);
   box-shadow:0 8px 24px rgba(184,92,56,.28);
 }
@@ -217,9 +211,9 @@ a { text-decoration:none; }
 }
 .legal-note {
   font-size:11px; color:#b8aea4; text-align:center; margin-top:14px;
-  line-height:1.65; font-family:'DM Mono',monospace; letter-spacing:.02em;
+  line-height:1.65; font-family:'IBM Plex Mono',ui-monospace,monospace; letter-spacing:.02em;
 }
-.legal-note a { color:#b8aea4; border-bottom:1px solid #d4cbc1; }
+.legal-note a { color:#b8aea4; border-bottom:1px solid #d6c8bd; }
 .legal-note a:hover { color:var(--tc); border-color:var(--tc); }
 
 /* ─── RIGHT: ORDER SUMMARY ──────────────────────────────── */
@@ -234,12 +228,12 @@ a { text-decoration:none; }
   flex-direction:column;
 }
 .summary-label {
-  font-family:'DM Mono',monospace; font-size:10px;
+  font-family:'IBM Plex Mono',ui-monospace,monospace; font-size:10px;
   letter-spacing:.2em; text-transform:uppercase;
   color:#b8aea4; margin-bottom:28px;
 }
 .summary-plan {
-  background:white; border:1px solid #e0d9d2; border-radius:8px;
+  background:white; border:1px solid #e6dccf; border-radius:8px;
   padding:22px 20px; margin-bottom:20px;
   box-shadow:0 2px 8px rgba(58,50,48,.04);
 }
@@ -248,16 +242,16 @@ a { text-decoration:none; }
   margin-bottom:14px;
 }
 .summary-plan-name {
-  font-family:'Cormorant Garamond',serif; font-size:22px;
+  font-family:'Newsreader',Georgia,serif; font-size:22px;
   font-weight:600; color:var(--kiln);
 }
 .summary-plan-badge {
-  font-family:'DM Mono',monospace; font-size:9px; letter-spacing:.12em;
+  font-family:'IBM Plex Mono',ui-monospace,monospace; font-size:9px; letter-spacing:.12em;
   text-transform:uppercase; background:var(--tc); color:white;
   padding:3px 10px; border-radius:100px;
 }
 .summary-plan-desc { font-size:12.5px; color:var(--stone); line-height:1.55; }
-.summary-features { list-style:none; margin-top:14px; border-top:1px solid #e8e2dc; padding-top:14px; }
+.summary-features { list-style:none; margin-top:14px; border-top:1px solid #e6dccf; padding-top:14px; }
 .summary-features li {
   font-size:12.5px; color:var(--umber); padding:4px 0;
   display:flex; align-items:center; gap:8px; font-weight:300;
@@ -270,17 +264,17 @@ a { text-decoration:none; }
 .price-breakdown { margin-bottom:16px; }
 .pb-row {
   display:flex; justify-content:space-between; align-items:center;
-  padding:9px 0; border-bottom:1px solid #e0d9d2;
+  padding:9px 0; border-bottom:1px solid #e6dccf;
   font-size:13px;
 }
 .pb-row:last-child { border-bottom:none; }
 .pb-label { color:var(--stone); }
-.pb-val { color:var(--kiln); font-family:'DM Mono',monospace; font-size:12px; }
+.pb-val { color:var(--kiln); font-family:'IBM Plex Mono',ui-monospace,monospace; font-size:12px; }
 .pb-val.discount { color:var(--ok); }
-.pb-row.total { border-top:2px solid #d4cbc1; margin-top:4px; padding-top:14px; border-bottom:none; }
+.pb-row.total { border-top:2px solid #d6c8bd; margin-top:4px; padding-top:14px; border-bottom:none; }
 .pb-row.total .pb-label { color:var(--kiln); font-weight:500; font-size:14px; }
 .pb-row.total .pb-val {
-  color:var(--tc); font-family:'Cormorant Garamond',serif;
+  color:var(--tc); font-family:'Newsreader',Georgia,serif;
   font-size:26px; font-weight:300; line-height:1;
 }
 
@@ -288,7 +282,7 @@ a { text-decoration:none; }
 .trust-block { margin-top:auto; padding-top:24px; }
 .trust-item {
   display:flex; align-items:flex-start; gap:12px;
-  padding:10px 0; border-bottom:1px solid #e0d9d2;
+  padding:10px 0; border-bottom:1px solid #e6dccf;
 }
 .trust-item:last-child { border-bottom:none; }
 .trust-icon { font-size:16px; flex-shrink:0; margin-top:1px; }
@@ -313,13 +307,13 @@ a { text-decoration:none; }
   opacity:0;
 }
 .success-eyebrow {
-  font-family:'DM Mono',monospace; font-size:10px;
+  font-family:'IBM Plex Mono',ui-monospace,monospace; font-size:10px;
   letter-spacing:.2em; text-transform:uppercase;
   color:var(--ok); margin-bottom:14px;
   opacity:0; animation:fadeUp .5s .25s forwards;
 }
 .success-title {
-  font-family:'Cormorant Garamond',serif;
+  font-family:'Newsreader',Georgia,serif;
   font-size:clamp(36px,5vw,54px); font-weight:300;
   color:var(--kiln); line-height:1.07; margin-bottom:14px;
   letter-spacing:-.02em;
@@ -337,7 +331,7 @@ a { text-decoration:none; }
   opacity:0; animation:fadeUp .5s .55s forwards;
 }
 .sn-item {
-  padding:16px; background:white; border:1px solid #e0d9d2;
+  padding:16px; background:white; border:1px solid #e6dccf;
   border-radius:6px; text-align:center;
 }
 .sn-icon { font-size:22px; margin-bottom:8px; }
@@ -346,11 +340,11 @@ a { text-decoration:none; }
 .success-btn {
   display:inline-flex; align-items:center; justify-content:center; gap:8px;
   background:var(--tc); color:white; padding:14px 44px;
-  border-radius:3px; font-family:'Jost',sans-serif; font-size:15px;
+  border-radius:3px; font-family:'Inter','DM Sans',system-ui,sans-serif; font-size:15px;
   font-weight:400; cursor:pointer; border:none; transition:all .2s;
   opacity:0; animation:fadeUp .5s .65s forwards;
 }
-.success-btn:hover { background:#884d33; transform:translateY(-1px); box-shadow:0 8px 24px rgba(184,92,56,.28); }
+.success-btn:hover { background:#9a4526; transform:translateY(-1px); box-shadow:0 8px 24px rgba(184,92,56,.28); }
 
 /* ─── FORM ERROR MESSAGE ────────────────────────────────── */
 .form-error {
@@ -381,6 +375,13 @@ a { text-decoration:none; }
   .plan-switcher { grid-template-columns:1fr; }
   .success-next { grid-template-columns:1fr; }
 }
+
+/* Diablo kit — papel cálido con trama de puntos */
+body{background:var(--dz-bg)}
+body::before{content:'';position:fixed;inset:0;z-index:0;pointer-events:none;
+  background-image:radial-gradient(var(--dz-dot) 1.2px,transparent 1.4px);
+  background-size:22px 22px}
+body>*{position:relative;z-index:1}
 </style>
 </head>
 <body>
@@ -391,14 +392,14 @@ a { text-decoration:none; }
   <a href="https://slabstudio.diabloatelier.com/slabstudio_landing" class="nav-logo">
     <div class="logo-pot"><svg width="100%" height="100%" viewBox="0 0 120 120" fill="none" xmlns="http://www.w3.org/2000/svg">
   <circle cx="60" cy="62" r="50" fill="#EF9F27"/>
-  <line x1="10" y1="48" x2="110" y2="48" stroke="#D85A30" stroke-width="5" stroke-linecap="round" opacity=".55"/>
-  <line x1="10" y1="64" x2="110" y2="64" stroke="#D85A30" stroke-width="5" stroke-linecap="round" opacity=".55"/>
-  <line x1="10" y1="80" x2="110" y2="80" stroke="#D85A30" stroke-width="5" stroke-linecap="round" opacity=".55"/>
-  <circle cx="42" cy="44" r="8" fill="#412402"/>
-  <circle cx="78" cy="44" r="8" fill="#412402"/>
+  <line x1="10" y1="48" x2="110" y2="48" stroke="#b8552f" stroke-width="5" stroke-linecap="round" opacity=".55"/>
+  <line x1="10" y1="64" x2="110" y2="64" stroke="#b8552f" stroke-width="5" stroke-linecap="round" opacity=".55"/>
+  <line x1="10" y1="80" x2="110" y2="80" stroke="#b8552f" stroke-width="5" stroke-linecap="round" opacity=".55"/>
+  <circle cx="42" cy="44" r="8" fill="#4a2418"/>
+  <circle cx="78" cy="44" r="8" fill="#4a2418"/>
   <circle cx="45" cy="41" r="3" fill="white" opacity=".45"/>
   <circle cx="81" cy="41" r="3" fill="white" opacity=".45"/>
-  <path d="M40 84 Q60 98 80 84" stroke="#412402" stroke-width="5.5" fill="none" stroke-linecap="round"/>
+  <path d="M40 84 Q60 98 80 84" stroke="#4a2418" stroke-width="5.5" fill="none" stroke-linecap="round"/>
 </svg></div>
     SlabStudio
   </a>
@@ -485,7 +486,7 @@ a { text-decoration:none; }
             <input type="text" id="lname" placeholder="Voss" autocomplete="family-name">
           </div>
         </div>
-        <div id="account-note" style="font-size:12px;color:#b8aea4;margin-top:-4px;font-family:'DM Mono',monospace;letter-spacing:.02em">
+        <div id="account-note" style="font-size:12px;color:#b8aea4;margin-top:-4px;font-family:'IBM Plex Mono',ui-monospace,monospace;letter-spacing:.02em">
           We'll create your SlabStudio account with these details.
         </div>
       </div>
@@ -653,7 +654,7 @@ a { text-decoration:none; }
         <span class="pb-label">Total due today</span>
         <span class="pb-val" id="sum-total">€50</span>
       </div>
-      <div style="font-size:11px;color:#b8aea4;font-family:'DM Mono',monospace;margin-top:10px;line-height:1.6" id="sum-renewal-note">
+      <div style="font-size:11px;color:#b8aea4;font-family:'IBM Plex Mono',ui-monospace,monospace;margin-top:10px;line-height:1.6" id="sum-renewal-note">
         Renews annually. Cancel any time.
       </div>
     </div>
@@ -699,14 +700,14 @@ a { text-decoration:none; }
     <div class="success-icon">
   <svg width="96" height="96" viewBox="0 0 120 120" fill="none" xmlns="http://www.w3.org/2000/svg">
     <circle cx="60" cy="62" r="50" fill="#EF9F27"/>
-    <line x1="10" y1="48" x2="110" y2="48" stroke="#D85A30" stroke-width="5" stroke-linecap="round" opacity=".55"/>
-    <line x1="10" y1="64" x2="110" y2="64" stroke="#D85A30" stroke-width="5" stroke-linecap="round" opacity=".55"/>
-    <line x1="10" y1="80" x2="110" y2="80" stroke="#D85A30" stroke-width="5" stroke-linecap="round" opacity=".55"/>
-    <circle cx="42" cy="44" r="8" fill="#412402"/>
-    <circle cx="78" cy="44" r="8" fill="#412402"/>
+    <line x1="10" y1="48" x2="110" y2="48" stroke="#b8552f" stroke-width="5" stroke-linecap="round" opacity=".55"/>
+    <line x1="10" y1="64" x2="110" y2="64" stroke="#b8552f" stroke-width="5" stroke-linecap="round" opacity=".55"/>
+    <line x1="10" y1="80" x2="110" y2="80" stroke="#b8552f" stroke-width="5" stroke-linecap="round" opacity=".55"/>
+    <circle cx="42" cy="44" r="8" fill="#4a2418"/>
+    <circle cx="78" cy="44" r="8" fill="#4a2418"/>
     <circle cx="45" cy="41" r="3" fill="white" opacity=".45"/>
     <circle cx="81" cy="41" r="3" fill="white" opacity=".45"/>
-    <path d="M40 84 Q60 98 80 84" stroke="#412402" stroke-width="5.5" fill="none" stroke-linecap="round"/>
+    <path d="M40 84 Q60 98 80 84" stroke="#4a2418" stroke-width="5.5" fill="none" stroke-linecap="round"/>
     <line x1="60" y1="12" x2="60" y2="4" stroke="#EF9F27" stroke-width="5" stroke-linecap="round"/>
     <line x1="60" y1="4" x2="52" y2="-2" stroke="#EF9F27" stroke-width="3.5" stroke-linecap="round"/>
     <line x1="60" y1="4" x2="68" y2="-2" stroke="#EF9F27" stroke-width="3.5" stroke-linecap="round"/>
