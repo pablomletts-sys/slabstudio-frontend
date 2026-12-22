@@ -1,0 +1,396 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>SlabStudio — Start from a shape</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,600;9..144,700&family=Figtree:wght@400;500;600;700&family=Spline+Sans+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* ── Diablo Atelier · design kit ─────────────────────────── */
+:root{
+  --dz-bg:#f2ebe2; --dz-dot:#dccdbc;
+  --dz-surface:#ffffff; --dz-surface-2:#f6f5f0; --dz-input:#faf9f6; --dz-seg:#ecebe5;
+  --dz-line:#e6dccf; --dz-line-strong:#d6c8bd;
+  --dz-ink:#4a2418; --dz-text:#3a2a24; --dz-text-2:#5a4a42;
+  --dz-muted:#8a7b72; --dz-strong:#2a1d18;
+  --dz-accent:#b8552f; --dz-accent-soft:#f3dccd; --dz-accent-light:#e8b08a;
+  --dz-ok:#1c7a55; --dz-ok-soft:#dcf3e9;
+  --dz-shadow:0 1px 2px rgba(74,36,24,.07),0 8px 24px rgba(74,36,24,.09);
+  --dz-shadow-sheet:0 -1px 2px rgba(74,36,24,.05),0 10px 40px rgba(74,36,24,.16);
+  --dz-r-pill:999px; --dz-r-sheet:24px; --dz-r-card:14px; --dz-r-input:12px;
+  --dz-font:'Figtree','DM Sans',system-ui,sans-serif;
+  --dz-serif:'Fraunces',Georgia,serif;
+  --dz-mono:'Spline Sans Mono',ui-monospace,monospace;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%}
+body{
+  background:var(--dz-bg); color:var(--dz-text); font-family:var(--dz-font);
+  overflow:hidden; -webkit-font-smoothing:antialiased;
+}
+/* la retícula de puntos del kit, fija detrás de todo */
+body::before{
+  content:''; position:fixed; inset:0; z-index:0; pointer-events:none;
+  background:radial-gradient(var(--dz-dot) 1.2px,transparent 1.4px);
+  background-size:22px 22px;
+}
+
+/* ── barra superior: pastillas flotantes ─────────────────── */
+.top{
+  position:fixed; top:12px; left:14px; right:14px; z-index:40;
+  display:flex; align-items:center; gap:10px; pointer-events:none;
+}
+.top > *{pointer-events:auto}
+.brand,.crumb,.end{
+  display:flex; align-items:center; gap:9px;
+  background:rgba(255,255,255,.86); backdrop-filter:blur(10px);
+  border-radius:var(--dz-r-pill); box-shadow:var(--dz-shadow);
+  height:40px; padding:0 16px;
+}
+.mark{
+  width:22px; height:22px; border-radius:6px; background:var(--dz-accent);
+  display:grid; place-items:center; flex:none;
+}
+.mark::after{content:''; width:9px; height:9px; border-radius:2px; background:#fff}
+.brand b{font:600 .96rem/1 var(--dz-font); letter-spacing:.05em; color:var(--dz-strong)}
+.crumb{font:500 .7rem/1 var(--dz-mono); letter-spacing:.12em; color:var(--dz-muted); text-transform:uppercase}
+.end{margin-left:auto; gap:16px; font:500 .85rem/1 var(--dz-font); color:var(--dz-text-2)}
+.end a{color:inherit; text-decoration:none}
+.end .cta{color:var(--dz-strong); font-weight:600}
+
+/* ── botonera lateral de formas ──────────────────────────── */
+.rail{
+  position:fixed; z-index:35; left:18px; top:50%; transform:translateY(-50%);
+  background:var(--dz-surface); border-radius:var(--dz-r-sheet);
+  box-shadow:var(--dz-shadow); padding:14px 12px;
+  display:flex; flex-direction:column; gap:4px; width:122px;
+}
+.rail h3{
+  font:500 .6rem/1 var(--dz-mono); letter-spacing:.16em; text-transform:uppercase;
+  color:var(--dz-muted); padding:2px 6px 9px;
+}
+.shape{
+  display:flex; flex-direction:column; align-items:center; gap:6px;
+  padding:11px 6px 9px; border:none; background:none; cursor:pointer;
+  border-radius:var(--dz-r-card); color:var(--dz-text-2);
+  font:500 .68rem/1 var(--dz-font); letter-spacing:.02em;
+  transition:background .14s ease,color .14s ease;
+}
+.shape svg{width:34px; height:34px; display:block}
+.shape:hover{background:var(--dz-surface-2); color:var(--dz-strong)}
+.shape[aria-pressed="true"]{background:var(--dz-accent-soft); color:var(--dz-accent)}
+.shape[aria-pressed="true"] svg{color:var(--dz-accent)}
+
+/* ── lienzo ──────────────────────────────────────────────── */
+.stage{position:fixed; inset:0; z-index:10; display:grid; place-items:center}
+#view{display:block; cursor:grab; touch-action:none}
+#view.drag{cursor:grabbing}
+
+.empty{
+  position:fixed; inset:0; z-index:12; display:grid; place-items:center;
+  text-align:center; pointer-events:none; padding:0 24px;
+}
+.empty .inner{max-width:30ch}
+.empty .ghost{
+  width:92px; height:92px; margin:0 auto 22px; color:var(--dz-line-strong);
+}
+.empty h1{
+  font:400 2.35rem/1.08 var(--dz-serif); color:var(--dz-strong);
+  letter-spacing:-.01em; margin-bottom:10px;
+}
+.empty p{font-size:.95rem; line-height:1.55; color:var(--dz-text-2)}
+
+/* ── pie: nombre de la forma + acciones ──────────────────── */
+.meta{
+  position:fixed; z-index:30; left:50%; bottom:20px; transform:translateX(-50%);
+  display:none; align-items:center; gap:14px;
+  background:rgba(255,255,255,.9); backdrop-filter:blur(10px);
+  border-radius:var(--dz-r-pill); box-shadow:var(--dz-shadow);
+  height:48px; padding:0 8px 0 20px;
+}
+.meta.on{display:flex}
+.meta .name{font:400 1.05rem/1 var(--dz-serif); color:var(--dz-strong)}
+.meta .dims{font:400 .7rem/1 var(--dz-mono); color:var(--dz-muted); letter-spacing:.04em}
+.meta .go{
+  height:34px; padding:0 18px; border:none; border-radius:var(--dz-r-input);
+  background:var(--dz-ink); color:#fff; cursor:pointer;
+  font:600 .83rem/1 var(--dz-font);
+  transition:background .14s ease;
+}
+.meta .go:hover{background:var(--dz-accent)}
+
+/* ── herramientas redondas ───────────────────────────────── */
+.tools{
+  position:fixed; z-index:30; right:18px; top:50%; transform:translateY(-50%);
+  display:none; flex-direction:column; gap:8px;
+}
+.tools.on{display:flex}
+.round{
+  width:40px; height:40px; border-radius:999px; border:none; cursor:pointer;
+  background:var(--dz-surface); box-shadow:var(--dz-shadow);
+  color:var(--dz-text-2); font-size:1rem; display:grid; place-items:center;
+  transition:color .14s ease;
+}
+.round:hover{color:var(--dz-accent)}
+
+@media (max-width:760px){
+  .rail{
+    left:10px; right:10px; top:auto; bottom:84px; transform:none; width:auto;
+    flex-direction:row; overflow-x:auto; padding:10px;
+  }
+  .rail h3{display:none}
+  .shape{flex:none; width:76px}
+  .empty h1{font-size:1.9rem}
+}
+</style>
+</head>
+<body>
+
+<header class="top">
+  <div class="brand"><span class="mark"></span><b>SLABSTUDIO</b></div>
+  <div class="crumb">› New form</div>
+  <div class="end"><a href="slabstudio_dashboard.html">← Dashboard</a><a class="cta" href="slabstudio_auth.html">Sign in</a></div>
+</header>
+
+<nav class="rail" id="rail" aria-label="Basic shapes">
+  <h3>Shapes</h3>
+</nav>
+
+<div class="stage"><canvas id="view"></canvas></div>
+
+<div class="empty" id="empty">
+  <div class="inner">
+    <svg class="ghost" viewBox="0 0 100 100" fill="none" stroke="currentColor"
+         stroke-width="2.2" stroke-linejoin="round">
+      <ellipse cx="50" cy="26" rx="26" ry="10" stroke-dasharray="4 5"/>
+      <path d="M24 26v48a26 10 0 0 0 52 0V26" stroke-dasharray="4 5"/>
+    </svg>
+    <h1>Start from a shape</h1>
+    <p>Pick one of the basic forms on the left. You can sculpt its profile,
+       facet it and slice it into slab templates afterwards.</p>
+  </div>
+</div>
+
+<div class="tools" id="tools">
+  <button class="round" id="bFit"  title="Fit to view">⤢</button>
+  <button class="round" id="bSpin" title="Auto-rotate">↻</button>
+</div>
+
+<div class="meta" id="meta">
+  <span class="name" id="mName">—</span>
+  <span class="dims" id="mDims"></span>
+  <button class="go" id="bGo">Sculpt profile →</button>
+</div>
+
+<script>
+/* ═══════════════════════════════════════════════════════════
+   Toda forma se construye igual: un perfil (radio, altura)
+   girado en N lados. Con eso un cilindro, un cubo y una cúpula
+   son el mismo objeto con distintos parámetros — que es
+   exactamente como SlabStudio los corta luego en plantillas.
+   ═══════════════════════════════════════════════════════════ */
+
+const SHAPES = [
+  { id:'cylinder', name:'Cylinder', sides:56,
+    profile:[[7,0],[7,16]] },
+  { id:'cone', name:'Cone', sides:56,
+    profile:[[8.5,0],[3,16]] },
+  { id:'dome', name:'Dome', sides:56, arc:true },
+  // r es el circunradio: el lado mide r·√2, así que la altura de un
+  // cubo de verdad es esa misma medida, no un número redondo
+  { id:'cube', name:'Cube', sides:4, rot:45,
+    profile:[[8,0],[8,11.3]] },
+  { id:'prism', name:'Prism', sides:6,
+    profile:[[8,0],[8,16]] },
+  { id:'pyramid', name:'Pyramid', sides:4, rot:45,
+    profile:[[9,0],[3.5,16]] },
+];
+
+/* iconos: línea simple, el mismo peso que el resto del kit */
+const ICONS = {
+  cylinder:'<ellipse cx="17" cy="9" rx="9" ry="3.6"/><path d="M8 9v16a9 3.6 0 0 0 18 0V9"/>',
+  cone:'<ellipse cx="17" cy="9" rx="4.5" ry="1.9"/><path d="M12.5 9 7 25M21.5 9 27 25"/><ellipse cx="17" cy="25" rx="10" ry="4"/>',
+  dome:'<path d="M6 24a11 11 0 0 1 22 0"/><ellipse cx="17" cy="24" rx="11" ry="4.2"/>',
+  cube:'<path d="M17 4 29 10v14l-12 6-12-6V10z"/><path d="M5 10l12 6 12-6M17 16v14"/>',
+  prism:'<path d="M17 4l10 5v16l-10 5-10-5V9z"/><path d="M7 9l10 5 10-5M17 14v16"/>',
+  pyramid:'<path d="M17 4 29 25H5z"/><path d="M5 25l12-6 12 6M17 4v15"/>',
+};
+
+const rail = document.getElementById('rail');
+SHAPES.forEach(s=>{
+  const b = document.createElement('button');
+  b.className='shape'; b.type='button'; b.dataset.id=s.id;
+  b.setAttribute('aria-pressed','false');
+  b.innerHTML='<svg viewBox="0 0 34 34" fill="none" stroke="currentColor" '+
+    'stroke-width="1.5" stroke-linejoin="round" stroke-linecap="round">'+ICONS[s.id]+'</svg>'+
+    '<span>'+s.name+'</span>';
+  b.addEventListener('click',()=>choose(s.id));
+  rail.appendChild(b);
+});
+
+/* ── construcción de la malla ───────────────────────────── */
+function buildProfile(s){
+  if(!s.arc) return s.profile;
+  const p=[], R=9, n=16;                    // cúpula: cuarto de círculo
+  for(let i=0;i<=n;i++){
+    const a=(i/n)*(Math.PI/2);
+    p.push([R*Math.cos(a), R*Math.sin(a)]);
+  }
+  return p;
+}
+
+function buildMesh(s){
+  const prof=buildProfile(s), N=s.sides, rot=(s.rot||0)*Math.PI/180;
+  const h=prof[prof.length-1][1];
+  // Los vértices se comparten entre caras, así que la pieza se centra
+  // aquí, al crear cada anillo — nunca recorriendo las caras después.
+  const rings=prof.map(([r,y])=>{
+    const ring=[];
+    for(let i=0;i<N;i++){
+      const a=rot + (i/N)*Math.PI*2;
+      ring.push([r*Math.cos(a), y - h/2, r*Math.sin(a)]);
+    }
+    return ring;
+  });
+  const faces=[];
+  for(let k=0;k<rings.length-1;k++)
+    for(let i=0;i<N;i++){
+      const j=(i+1)%N;
+      faces.push([rings[k][i],rings[k][j],rings[k+1][j],rings[k+1][i]]);
+    }
+  // tapas
+  const top=rings[rings.length-1], bot=rings[0];
+  if(top[0][0]**2+top[0][2]**2 > 0.02) faces.push(top.slice().reverse());
+  faces.push(bot.slice());
+
+  return {faces, h, rMax:Math.max(...prof.map(p=>p[0]))};
+}
+
+/* ── proyección y pintado ───────────────────────────────── */
+const cv=document.getElementById('view'), ctx=cv.getContext('2d');
+let mesh=null, cur=null, yaw=-0.62, pitch=0.30, scale=1, spin=false, raf=0;
+
+function sizeCanvas(){
+  const dpr=Math.min(window.devicePixelRatio||1, 2);
+  const w=Math.min(window.innerWidth-260, 900), h=Math.min(window.innerHeight-170, 700);
+  cv.style.width=w+'px'; cv.style.height=h+'px';
+  cv.width=Math.round(w*dpr); cv.height=Math.round(h*dpr);
+  ctx.setTransform(dpr,0,0,dpr,0,0);
+  return {w,h};
+}
+
+/* gira un vector al espacio de cámara: [derecha, arriba, hacia el ojo] */
+function rotate(v){
+  const cy=Math.cos(yaw), sy=Math.sin(yaw);
+  const cp=Math.cos(pitch), sp=Math.sin(pitch);
+  const x=v[0]*cy - v[2]*sy;
+  const z=v[0]*sy + v[2]*cy;
+  return [x, v[1]*cp - z*sp, v[1]*sp + z*cp];
+}
+function project(v,w,h,k){
+  const r=rotate(v);
+  return [w/2 + r[0]*k, h/2 - r[1]*k, r[2]];
+}
+
+function shade(t){                           // rampa terracota del kit
+  const a=[232,176,138], b=[122,56,30];
+  const m=Math.max(0,Math.min(1,t));
+  return 'rgb('+a.map((c,i)=>Math.round(c+(b[i]-c)*(1-m))).join(',')+')';
+}
+
+/* luz fija arriba-izquierda-delante, en el espacio de cámara */
+const LIGHT=(()=>{const l=[-0.45,0.72,0.53], m=Math.hypot(...l); return l.map(c=>c/m)})();
+
+function draw(){
+  const {w,h}=sizeCanvas();
+  ctx.clearRect(0,0,w,h);
+  if(!mesh) return;
+  // encuadre: cabe lo más grande de la pieza, ancho o alto
+  const span = Math.max(mesh.rMax*2, mesh.h) * 1.35;
+  const k = (Math.min(w,h)/span) * scale;
+
+  /* Todas las piezas son convexas, así que basta el algoritmo del
+     pintor: de la cara más lejana a la más cercana, sin descartar
+     traseras. Las de delante tapan a las de atrás por sí solas. */
+  const polys = mesh.faces.map(f=>{
+    const cam=f.map(rotate);
+    const pts=cam.map(r=>[w/2 + r[0]*k, h/2 - r[1]*k]);
+    const depth=cam.reduce((s,r)=>s+r[2],0)/cam.length;
+
+    // normal de la cara en el espacio de cámara
+    const [a,b,c]=cam;
+    const u=[b[0]-a[0],b[1]-a[1],b[2]-a[2]];
+    const v=[c[0]-a[0],c[1]-a[1],c[2]-a[2]];
+    let n=[u[1]*v[2]-u[2]*v[1], u[2]*v[0]-u[0]*v[2], u[0]*v[1]-u[1]*v[0]];
+    const m=Math.hypot(...n)||1; n=n.map(q=>q/m);
+    if(n[2]<0) n=n.map(q=>-q);               // siempre hacia el ojo
+
+    const lit=n[0]*LIGHT[0]+n[1]*LIGHT[1]+n[2]*LIGHT[2];
+    return {pts, depth, t:0.30+0.62*Math.max(0,lit)};
+  }).sort((A,B)=>A.depth-B.depth);
+
+  polys.forEach(p=>{
+    ctx.beginPath();
+    p.pts.forEach((q,i)=> i? ctx.lineTo(q[0],q[1]) : ctx.moveTo(q[0],q[1]));
+    ctx.closePath();
+    ctx.fillStyle=shade(p.t); ctx.fill();
+    // el mismo relleno en el trazo cierra las costuras entre caras
+    ctx.strokeStyle=ctx.fillStyle; ctx.lineWidth=.7; ctx.stroke();
+  });
+}
+
+/* ── interacción ────────────────────────────────────────── */
+function choose(id){
+  cur=SHAPES.find(s=>s.id===id);
+  mesh=buildMesh(cur);
+  document.querySelectorAll('.shape').forEach(b=>
+    b.setAttribute('aria-pressed', String(b.dataset.id===id)));
+  document.getElementById('empty').style.display='none';
+  document.getElementById('meta').classList.add('on');
+  document.getElementById('tools').classList.add('on');
+  document.getElementById('mName').textContent=cur.name;
+  document.getElementById('mDims').textContent=
+    cur.sides>12 ? 'round · '+mesh.h+' cm tall' : cur.sides+' sides · '+mesh.h+' cm tall';
+  yaw=-0.62; pitch=0.30; scale=1;
+  draw();
+}
+
+let drag=null;
+cv.addEventListener('pointerdown',e=>{
+  drag={x:e.clientX,y:e.clientY}; cv.classList.add('drag');
+  cv.setPointerCapture(e.pointerId);
+});
+cv.addEventListener('pointermove',e=>{
+  if(!drag) return;
+  yaw   += (e.clientX-drag.x)*0.009;
+  pitch += (e.clientY-drag.y)*0.006;
+  pitch = Math.max(-0.9, Math.min(1.2, pitch));
+  drag={x:e.clientX,y:e.clientY}; draw();
+});
+['pointerup','pointercancel'].forEach(ev=>
+  cv.addEventListener(ev,()=>{drag=null; cv.classList.remove('drag')}));
+cv.addEventListener('wheel',e=>{
+  e.preventDefault();
+  scale=Math.max(.5,Math.min(2.4, scale*(e.deltaY>0?0.92:1.08)));
+  draw();
+},{passive:false});
+cv.addEventListener('dblclick',()=>{yaw=-0.62;pitch=0.30;scale=1;draw()});
+
+document.getElementById('bFit').addEventListener('click',()=>{
+  yaw=-0.62; pitch=0.30; scale=1; draw();
+});
+document.getElementById('bSpin').addEventListener('click',()=>{
+  spin=!spin;
+  if(spin){ const loop=()=>{ yaw+=0.009; draw(); raf=requestAnimationFrame(loop); }; loop(); }
+  else cancelAnimationFrame(raf);
+});
+document.getElementById('bGo').addEventListener('click',()=>{
+  if(cur) location.href='slabstudio_tool.html?shape='+cur.id;
+});
+window.addEventListener('resize',draw);
+draw();
+</script>
+</body>
+</html>
