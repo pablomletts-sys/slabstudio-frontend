@@ -3009,18 +3009,18 @@ function drawProfile(){
     pctx.strokeStyle=drg?'rgba(58,50,48,.5)':hov?'rgba(192,112,64,.5)':'rgba(158,90,60,.2)';pctx.lineWidth=1;pctx.stroke();
     pctx.beginPath();pctx.arc(px,py,PRAD,0,Math.PI*2);
     pctx.fillStyle=drg?C.pdrg:hov?C.phov:C.pt;pctx.fill();
-    pctx.fillStyle=drg?'#fff':'#fff';pctx.font='bold 8px 'IBM Plex Mono',ui-monospace,monospace';pctx.textAlign='center';pctx.textBaseline='middle';pctx.fillText(i+1,px,py);
+    pctx.fillStyle=drg?'#fff':'#fff';pctx.font='bold 8px "IBM Plex Mono",ui-monospace,monospace';pctx.textAlign='center';pctx.textBaseline='middle';pctx.fillText(i+1,px,py);
     if(hov||drg){
       const h=parseFloat(document.getElementById('hIn').value)||20,w=parseFloat(document.getElementById('wIn').value)||14;
       const sR=(w/2)/mR,sY=h/mY;
       const rC=(r*sR).toFixed(1),yC=(y*sY).toFixed(1);
       const tx=px+13,ty=py-9;
       pctx.fillStyle='rgba(36,26,22,.88)';pctx.fillRect(tx-2,ty-11,72,16);
-      pctx.fillStyle='rgba(232,213,183,.9)';pctx.font='9px 'IBM Plex Mono',ui-monospace,monospace';pctx.textAlign='left';
+      pctx.fillStyle='rgba(232,213,183,.9)';pctx.font='9px "IBM Plex Mono",ui-monospace,monospace';pctx.textAlign='left';
       pctx.fillText(`r=${rC}  h=${yC}`,tx,ty);
     }
   });
-  pctx.fillStyle=C.axis;pctx.font='9px 'IBM Plex Mono',ui-monospace,monospace';
+  pctx.fillStyle=C.axis;pctx.font='9px "IBM Plex Mono",ui-monospace,monospace';
   pctx.textAlign='center';pctx.fillText('← radius →',midX,pH-8);
   // Proportions indicator
   const hVal=parseFloat(document.getElementById('hIn')?.value)||20;
@@ -3165,12 +3165,12 @@ function drawFacet(){
     fctx.closePath();fctx.fillStyle='rgba(58,106,138,.08)';fctx.fill();fctx.strokeStyle=C.fold;fctx.lineWidth=2;fctx.stroke();
     for(let i=0;i<faces;i++){
       const a=((i+.5)/faces)*Math.PI*2-Math.PI/2;
-      fctx.fillStyle='rgba(58,106,138,.6)';fctx.font='8px 'IBM Plex Mono',ui-monospace,monospace';
+      fctx.fillStyle='rgba(58,106,138,.6)';fctx.font='8px "IBM Plex Mono",ui-monospace,monospace';
       fctx.textAlign='center';fctx.textBaseline='middle';fctx.fillText(i+1,cx+r*.65*Math.cos(a),cy+r*.65*Math.sin(a));
     }
     for(let i=0;i<faces;i++){const a=(i/faces)*Math.PI*2-Math.PI/2;fctx.beginPath();fctx.arc(cx+r*Math.cos(a),cy+r*Math.sin(a),3,0,Math.PI*2);fctx.fillStyle=C.fold;fctx.fill();}
   }
-  fctx.fillStyle='rgba(158,90,60,.4)';fctx.font='9px 'IBM Plex Mono',ui-monospace,monospace';fctx.textAlign='center';fctx.textBaseline='top';
+  fctx.fillStyle='rgba(158,90,60,.4)';fctx.font='9px "IBM Plex Mono",ui-monospace,monospace';fctx.textAlign='center';fctx.textBaseline='top';
   fctx.fillText(faces===0?'Round (revolution)':`${faces}-sided faceted`,cx,2);
 }
 
@@ -4296,7 +4296,7 @@ ${svg}
     <path d="M40 84 Q60 98 80 84" stroke="white" stroke-width="5.5" fill="none" stroke-linecap="round"/>
   </svg>
   <div>
-    <div style="font-family:'Inter','DM Sans',system-ui,sans-serif;font-size:13px;font-weight:500;color:white">Templates ready.</div>
+    <div style="font-family:"Inter","DM Sans",system-ui,sans-serif;font-size:13px;font-weight:500;color:white">Templates ready.</div>
     <div style="font-size:11px;color:rgba(255,255,255,.8);margin-top:1px">Built by hand. Measured twice.</div>
   </div>
 </div>
@@ -4704,7 +4704,7 @@ function initDecoTab() {
       cv.style.cssText = `border:2px solid ${i===0?'var(--tc)':'var(--linen)'};border-radius:4px;display:block`;
       thumb(cv, panel);
       const lbl = document.createElement('div');
-      lbl.style.cssText = 'font-size:9px;font-family:'IBM Plex Mono',ui-monospace,monospace;color:var(--ash);max-width:64px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;text-align:center';
+      lbl.style.cssText = 'font-size:9px;font-family:"IBM Plex Mono",ui-monospace,monospace;color:var(--ash);max-width:64px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;text-align:center';
       lbl.textContent = panel.name;
       wrap.appendChild(cv); wrap.appendChild(lbl);
       wrap.onclick = () => setDecoPanel(i);
@@ -4847,7 +4847,7 @@ function renderPanelCards(panels, svgs, form) {
         const cv2=document.createElement('canvas'); cv2.width=80; cv2.height=60;
         cv2.style.cssText='border:1px solid var(--linen);border-radius:3px;display:block';
         const ctx=cv2.getContext('2d'); ctx.fillStyle='#faf6f2'; ctx.fillRect(0,0,80,60);
-        ctx.fillStyle='var(--ash)'; ctx.font='7px 'IBM Plex Mono',ui-monospace,monospace'; ctx.textAlign='center';
+        ctx.fillStyle='var(--ash)'; ctx.font='7px "IBM Plex Mono",ui-monospace,monospace'; ctx.textAlign='center';
         ctx.fillText(s.filename||panel.name,40,35);
         tg.appendChild(cv2);
       });
@@ -4988,7 +4988,7 @@ function showToast(msg,duration=2800){
   let t=document.getElementById('_slabToast');
   if(!t){
     t=document.createElement('div');t.id='_slabToast';
-    t.style.cssText='position:fixed;bottom:80px;left:50%;transform:translateX(-50%);background:var(--kiln);color:white;font-family:'Inter','DM Sans',system-ui,sans-serif;font-size:13px;padding:9px 18px;border-radius:6px;z-index:9999;opacity:0;transition:opacity .25s;pointer-events:none;white-space:nowrap';
+    t.style.cssText='position:fixed;bottom:80px;left:50%;transform:translateX(-50%);background:var(--kiln);color:white;font-family:"Inter","DM Sans",system-ui,sans-serif;font-size:13px;padding:9px 18px;border-radius:6px;z-index:9999;opacity:0;transition:opacity .25s;pointer-events:none;white-space:nowrap';
     document.body.appendChild(t);
   }
   t.textContent=msg;t.style.opacity='1';
@@ -5452,7 +5452,7 @@ function drawElemPreview(){
   });
 
   // scale note
-  ctx.fillStyle='#8c847c'; ctx.font='10px 'IBM Plex Mono',ui-monospace,monospace'; ctx.textAlign='left';
+  ctx.fillStyle='#8c847c'; ctx.font='10px "IBM Plex Mono",ui-monospace,monospace'; ctx.textAlign='left';
   const n=pieceElements.length;
   ctx.fillText(`${tH}h × ${tW}w cm` + (n?` · ${n} element${n>1?'s':''}`:''), 8, H-8);
 }
@@ -6121,7 +6121,7 @@ function drawIso(keepSize) {
   }
 
   // ── Label ─────────────────────────────────────────────────
-  ctx.font = '9px 'IBM Plex Mono',ui-monospace,monospace';
+  ctx.font = '9px "IBM Plex Mono",ui-monospace,monospace';
   ctx.fillStyle = 'rgba(158,90,60,.45)';
   ctx.textAlign = 'left';
   ctx.fillText(faces === 0 ? 'Round (revolution)' : `${faces} faces`, 10, H - 10);

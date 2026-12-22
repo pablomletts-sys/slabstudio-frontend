@@ -1344,9 +1344,9 @@ function renderDesigns(designs) {
           <circle cx="74" cy="48" r="6" fill="#4a2418" opacity=".5"/>
           <path d="M46 80 Q60 90 74 80" stroke="#4a2418" stroke-width="4" fill="none" stroke-linecap="round" opacity=".5"/>
         </svg>
-        <div style="font-family:'Newsreader',Georgia,serif;font-size:18px;color:var(--kiln)">Nothing here yet, says Slabby.</div>
+        <div style="font-family:"Newsreader",Georgia,serif;font-size:18px;color:var(--kiln)">Nothing here yet, says Slabby.</div>
         <div style="font-size:13px;color:var(--stone)">Give me a profile and a height and I'll get to work.</div>
-        <a href="https://slabstudio.diabloatelier.com/slabstudio_tool" style="margin-top:4px;color:var(--tc);font-family:'Inter','DM Sans',system-ui,sans-serif;font-size:13px;font-weight:500">Create your first template →</a>
+        <a href="https://slabstudio.diabloatelier.com/slabstudio_tool" style="margin-top:4px;color:var(--tc);font-family:"Inter","DM Sans",system-ui,sans-serif;font-size:13px;font-weight:500">Create your first template →</a>
       </div></div>`;
   } else {
     designs.forEach(d => {
@@ -1647,7 +1647,7 @@ function renderDesignsGrid(gridId, designs, replace) {
 
   if (!designs.length && replace) {
     grid.innerHTML = `<div style="grid-column:1/-1;text-align:center;padding:48px;color:var(--ash);font-size:13px">
-      <div style="font-family:'Newsreader',Georgia,serif;font-size:20px;color:var(--kiln);margin-bottom:8px">No designs here yet</div>
+      <div style="font-family:"Newsreader",Georgia,serif;font-size:20px;color:var(--kiln);margin-bottom:8px">No designs here yet</div>
       <a href="https://slabstudio.diabloatelier.com/slabstudio_tool" style="color:var(--tc)">Create your first template →</a>
     </div>`;
     return;
@@ -1736,7 +1736,7 @@ async function loadLibrary() {
     grid.innerHTML = '';
     if (!shapes.length) {
       grid.innerHTML = `<div style="grid-column:1/-1;text-align:center;padding:48px;color:var(--ash);font-size:13px">
-        <div style="font-family:'Newsreader',Georgia,serif;font-size:20px;color:var(--kiln);margin-bottom:8px">Library is empty</div>
+        <div style="font-family:"Newsreader",Georgia,serif;font-size:20px;color:var(--kiln);margin-bottom:8px">Library is empty</div>
         <div style="margin-bottom:12px">Save vessel profiles from the tool to reuse them here.</div>
         <a href="https://slabstudio.diabloatelier.com/slabstudio_tool" style="color:var(--tc)">Open the tool →</a>
       </div>`;
@@ -1807,7 +1807,7 @@ function showToast(msg, dur=2800) {
   if (!t) {
     t = document.createElement('div');
     t.id = '_dash_toast';
-    t.style.cssText = 'position:fixed;bottom:24px;left:50%;transform:translateX(-50%);background:var(--kiln);color:white;font-family:'Inter','DM Sans',system-ui,sans-serif;font-size:13px;padding:9px 18px;border-radius:6px;z-index:9999;opacity:0;transition:opacity .2s;pointer-events:none;white-space:nowrap';
+    t.style.cssText = 'position:fixed;bottom:24px;left:50%;transform:translateX(-50%);background:var(--kiln);color:white;font-family:"Inter","DM Sans",system-ui,sans-serif;font-size:13px;padding:9px 18px;border-radius:6px;z-index:9999;opacity:0;transition:opacity .2s;pointer-events:none;white-space:nowrap';
     document.body.appendChild(t);
   }
   t.textContent = msg; t.style.opacity = '1';
