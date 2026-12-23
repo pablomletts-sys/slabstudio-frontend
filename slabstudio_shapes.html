@@ -2070,7 +2070,7 @@ async function copyShare(){
 }
 
 /* ── biblioteca, contra el backend que ya existe ─────────── */
-const API_BASE = window.SS_API_BASE || 'https://web-production-c0039.up.railway.app';
+const API_BASE = window.SS_API_BASE || '';
 const Auth = {
   get accessToken(){ return localStorage.getItem('ss_access'); },
   get refreshToken(){ return localStorage.getItem('ss_refresh'); },

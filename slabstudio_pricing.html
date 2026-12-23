@@ -782,15 +782,15 @@ body>*{position:relative;z-index:1}
       <li><a href="/slabstudio_tool">Try the tool</a></li>
     </ul></div>
     <div class="footer-col"><h5>Support</h5><ul>
-      <li><a href="https://slabstudio.diabloatelier.com/slabstudio_landing#how">Documentation</a></li>
-      <li><a href="https://slabstudio.diabloatelier.com/slabstudio_landing#how">Tutorials</a></li>
-      <li><a href="https://slabstudio.diabloatelier.com/slabstudio_landing#features">Community</a></li>
+      <li><a href="/slabstudio_landing#how">Documentation</a></li>
+      <li><a href="/slabstudio_landing#how">Tutorials</a></li>
+      <li><a href="/slabstudio_landing#features">Community</a></li>
       <li><a href="mailto:hello@slabstudio.app">Contact</a></li>
     </ul></div>
     <div class="footer-col"><h5>Company</h5><ul>
-      <li><a href="https://slabstudio.diabloatelier.com/slabstudio_landing">About</a></li>
-      <li><a href="https://slabstudio.diabloatelier.com/slabstudio_privacy">Privacy</a></li>
-      <li><a href="https://slabstudio.diabloatelier.com/slabstudio_terms">Terms</a></li>
+      <li><a href="/slabstudio_landing">About</a></li>
+      <li><a href="/slabstudio_privacy">Privacy</a></li>
+      <li><a href="/slabstudio_terms">Terms</a></li>
     </ul></div>
   </div>
   <div class="footer-bottom">
@@ -806,10 +806,10 @@ const Auth = {
   get user()        { try { return JSON.parse(localStorage.getItem('ss_user')); } catch { return null; } },
   clear()           { ['ss_access','ss_refresh','ss_user'].forEach(k => localStorage.removeItem(k)); },
 };
-function navSignIn()  { window.location.href = 'https://slabstudio.diabloatelier.com/slabstudio_auth'; }
+function navSignIn()  { window.location.href = '/slabstudio_auth'; }
 function navSignUp()  {
-  if (Auth.accessToken) { window.location.href = 'https://slabstudio.diabloatelier.com/slabstudio_dashboard'; return; }
-  window.location.href = 'https://slabstudio.diabloatelier.com/slabstudio_auth';
+  if (Auth.accessToken) { window.location.href = '/slabstudio_dashboard'; return; }
+  window.location.href = '/slabstudio_auth';
 }
 function navLogout() {
   const rt = localStorage.getItem('ss_refresh');
@@ -823,14 +823,14 @@ function initNav() {
   const user = Auth.user;
   if (user) {
     const f = user.name.split(' ')[0];
-    cta.innerHTML = `<button class="btn btn-ghost" onclick="window.location.href = 'https://slabstudio.diabloatelier.com/slabstudio_dashboard'">Dashboard</button><button class="btn btn-primary" onclick="navLogout()">Sign out, ${f}</button>`;
+    cta.innerHTML = `<button class="btn btn-ghost" onclick="window.location.href = '/slabstudio_dashboard'">Dashboard</button><button class="btn btn-primary" onclick="navLogout()">Sign out, ${f}</button>`;
   }
 }
 
 /* ── PAYMENT ROUTING ── */
 function goToPayment(plan, billing) {
   const b = billing || currentBilling;
-  window.location.href = 'https://slabstudio.diabloatelier.com/slabstudio_payment?plan=' + plan + '&billing=' + b;
+  window.location.href = '/slabstudio_payment?plan=' + plan + '&billing=' + b;
 }
 
 /* ── BILLING TOGGLE ── */

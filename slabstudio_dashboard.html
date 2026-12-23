@@ -960,7 +960,7 @@ body>*{position:relative;z-index:1}
 
   <!-- ══════════ TOPBAR ══════════ -->
   <header class="topbar">
-    <a href="https://slabstudio.diabloatelier.com/slabstudio_landing" class="topbar-logo">
+    <a href="/slabstudio_landing" class="topbar-logo">
       <div class="logo-mark"><svg width="100%" height="100%" viewBox="0 0 120 120" fill="none" xmlns="http://www.w3.org/2000/svg">
   <rect x="0" y="0" width="120" height="120" rx="20" fill="#b8552f"/>
   <path d="M48 22 L72 22 L76 34 L44 34 Z" fill="white" opacity=".95"/>
@@ -1000,7 +1000,7 @@ body>*{position:relative;z-index:1}
         <span class="ni-icon"><svg width="14" height="14" viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"><rect x="1" y="1" width="5" height="5" rx="1"/><rect x="8" y="1" width="5" height="5" rx="1"/><rect x="1" y="8" width="5" height="5" rx="1"/><rect x="8" y="8" width="5" height="5" rx="1"/></svg></span>
         Dashboard
       </a>
-      <a class="nav-item" href="https://slabstudio.diabloatelier.com/slabstudio_tool">
+      <a class="nav-item" href="/slabstudio_tool">
         <span class="ni-icon"><svg width="14" height="14" viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"><line x1="7" y1="1" x2="7" y2="13"/><line x1="1" y1="7" x2="13" y2="7"/></svg></span>
         New template
       </a>
@@ -1075,7 +1075,7 @@ body>*{position:relative;z-index:1}
           <h1 id="greeting-text">Good morning,<br><em>there.</em></h1>
         </div>
       </div>
-      <button class="btn-new" onclick="window.location.href = 'https://slabstudio.diabloatelier.com/slabstudio_tool'">
+      <button class="btn-new" onclick="window.location.href = '/slabstudio_tool'">
         <span class="plus">＋</span>
         New template
       </button>
@@ -1091,7 +1091,7 @@ body>*{position:relative;z-index:1}
         <div class="ob-sub">Draw a vessel profile, pick your clay, generate print-ready templates in seconds.</div>
       </div>
       <div class="ob-actions">
-        <button class="ob-btn-primary" onclick="window.location.href='https://slabstudio.diabloatelier.com/slabstudio_tool'">Open the tool →</button>
+        <button class="ob-btn-primary" onclick="window.location.href='/slabstudio_tool'">Open the tool →</button>
         <button class="ob-btn-ghost" onclick="dismissOnboarding()">Explore dashboard</button>
       </div>
     </div>
@@ -1217,11 +1217,11 @@ function doLogout() {
     body: JSON.stringify({ refreshToken: rt })
   }).catch(() => {});
   Auth.clear();
-  window.location.href = 'https://slabstudio.diabloatelier.com/slabstudio_landing';
+  window.location.href = '/slabstudio_landing';
 }
 
 /* ── API + AUTH ──────────────────────────────────── */
-const API_BASE = window.SS_API_BASE || 'https://web-production-c0039.up.railway.app';
+const API_BASE = window.SS_API_BASE || '';
 
 const Auth = {
   get accessToken()  { return localStorage.getItem('ss_access'); },
@@ -1360,7 +1360,7 @@ function renderDesigns(designs) {
         </svg>
         <div style="font-family:"Fraunces",Georgia,serif;font-size:18px;color:var(--kiln)">Nothing here yet, says Slabby.</div>
         <div style="font-size:13px;color:var(--stone)">Give me a profile and a height and I'll get to work.</div>
-        <a href="https://slabstudio.diabloatelier.com/slabstudio_tool" style="margin-top:4px;color:var(--tc);font-family:"Figtree","DM Sans",system-ui,sans-serif;font-size:13px;font-weight:500">Create your first template →</a>
+        <a href="/slabstudio_tool" style="margin-top:4px;color:var(--tc);font-family:"Figtree","DM Sans",system-ui,sans-serif;font-size:13px;font-weight:500">Create your first template →</a>
       </div></div>`;
   } else {
     designs.forEach(d => {
@@ -1401,7 +1401,7 @@ function renderDesigns(designs) {
   const newCard = document.createElement('div');
   newCard.className = 'design-card design-card-new';
   newCard.innerHTML = `<div class="new-icon">＋</div><div class="new-label">New design</div>`;
-  newCard.onclick = () => { window.location.href = 'https://slabstudio.diabloatelier.com/slabstudio_tool'; };
+  newCard.onclick = () => { window.location.href = '/slabstudio_tool'; };
   grid.appendChild(newCard);
 }
 
@@ -1506,7 +1506,7 @@ function renderPresets() {
       localStorage.setItem('ss_preset', p.name);
       localStorage.setItem('ss_preset_profile', JSON.stringify(p.profile));
       localStorage.setItem('ss_preset_size', JSON.stringify({ h: p.h, d: p.d, wall: PRESET_WALL }));
-      window.location.href = 'https://slabstudio.diabloatelier.com/slabstudio_tool';
+      window.location.href = '/slabstudio_tool';
     };
     grid.appendChild(card);
   });
@@ -1710,7 +1710,7 @@ function renderDesignsGrid(gridId, designs, replace) {
   if (!designs.length && replace) {
     grid.innerHTML = `<div style="grid-column:1/-1;text-align:center;padding:48px;color:var(--ash);font-size:13px">
       <div style="font-family:"Fraunces",Georgia,serif;font-size:20px;color:var(--kiln);margin-bottom:8px">No designs here yet</div>
-      <a href="https://slabstudio.diabloatelier.com/slabstudio_tool" style="color:var(--tc)">Create your first template →</a>
+      <a href="/slabstudio_tool" style="color:var(--tc)">Create your first template →</a>
     </div>`;
     return;
   }
@@ -1751,13 +1751,13 @@ function renderDesignsGrid(gridId, designs, replace) {
 
 function openDesign(id) {
   localStorage.setItem('ss_open_design', id);
-  window.location.href = 'https://slabstudio.diabloatelier.com/slabstudio_tool';
+  window.location.href = '/slabstudio_tool';
 }
 
 function regenerateDesign(id) {
   localStorage.setItem('ss_open_design', id);
   localStorage.setItem('ss_action', 'regenerate');
-  window.location.href = 'https://slabstudio.diabloatelier.com/slabstudio_tool';
+  window.location.href = '/slabstudio_tool';
 }
 
 async function toggleStar(e, id, btn) {
@@ -1800,7 +1800,7 @@ async function loadLibrary() {
       grid.innerHTML = `<div style="grid-column:1/-1;text-align:center;padding:48px;color:var(--ash);font-size:13px">
         <div style="font-family:"Fraunces",Georgia,serif;font-size:20px;color:var(--kiln);margin-bottom:8px">Library is empty</div>
         <div style="margin-bottom:12px">Save vessel profiles from the tool to reuse them here.</div>
-        <a href="https://slabstudio.diabloatelier.com/slabstudio_tool" style="color:var(--tc)">Open the tool →</a>
+        <a href="/slabstudio_tool" style="color:var(--tc)">Open the tool →</a>
       </div>`;
       return;
     }
@@ -1835,7 +1835,7 @@ async function loadLibrary() {
 
 function loadShape(id) {
   localStorage.setItem('ss_load_shape', id);
-  window.location.href = 'https://slabstudio.diabloatelier.com/slabstudio_tool';
+  window.location.href = '/slabstudio_tool';
 }
 
 async function deleteShape(id, btn) {

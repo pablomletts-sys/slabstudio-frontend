@@ -256,7 +256,7 @@ body>*{position:relative;z-index:1}
 
 <script>
 // ── API + AUTH ────────────────────────────────────────────────
-const API_BASE = window.SS_API_BASE || 'https://web-production-c0039.up.railway.app';
+const API_BASE = window.SS_API_BASE || '';
 const Auth = {
   get accessToken()  { return localStorage.getItem('ss_access'); },
   get refreshToken() { return localStorage.getItem('ss_refresh'); },
@@ -324,7 +324,7 @@ function doLogout() {
     body: JSON.stringify({ refreshToken: rt })
   }).catch(() => {});
   Auth.clear();
-  window.location.href = 'https://slabstudio.diabloatelier.com/slabstudio_landing';
+  window.location.href = '/slabstudio_landing';
 }
 
 // ── UI HELPERS ────────────────────────────────────────────────
@@ -578,7 +578,7 @@ async function deleteAccount() {
     await apiFetch('/api/account', { method: 'DELETE', body: { password: pw } });
     Auth.clear();
     alert('Your account has been deleted. Goodbye.');
-    window.location.href = 'https://slabstudio.diabloatelier.com/slabstudio_landing';
+    window.location.href = '/slabstudio_landing';
   } catch(e) {
     showMsg('delete-msg', e.message, 'err');
     btn.disabled = false; btn.textContent = 'Delete my account';

@@ -647,10 +647,10 @@ body>*{position:relative;z-index:1}
 
 <script>
 const Auth={get accessToken(){return localStorage.getItem('ss_access')},get user(){try{return JSON.parse(localStorage.getItem('ss_user'))}catch{return null}},clear(){['ss_access','ss_refresh','ss_user'].forEach(k=>localStorage.removeItem(k))}};
-function navSignIn(){window.location.href = 'https://slabstudio.diabloatelier.com/slabstudio_auth'}
-function navSignUp(){if(Auth.accessToken){window.location.href = 'https://slabstudio.diabloatelier.com/slabstudio_dashboard';return}window.location.href = 'https://slabstudio.diabloatelier.com/slabstudio_auth'}
+function navSignIn(){window.location.href = '/slabstudio_auth'}
+function navSignUp(){if(Auth.accessToken){window.location.href = '/slabstudio_dashboard';return}window.location.href = '/slabstudio_auth'}
 function navLogout(){const rt=localStorage.getItem('ss_refresh');if(rt)fetch('/api/auth/logout',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({refreshToken:rt})}).catch(()=>{});Auth.clear();window.location.href = '/slabstudio_landing'}
-function initNav(){const cta=document.getElementById('nav-cta');if(!cta)return;const user=Auth.user;if(user){const f=user.name.split(' ')[0];cta.innerHTML=`<button class="btn btn-ghost" onclick="window.location.href = 'https://slabstudio.diabloatelier.com/slabstudio_dashboard'">Dashboard</button><button class="btn btn-primary" onclick="navLogout()">Sign out, ${f}</button>`}}
+function initNav(){const cta=document.getElementById('nav-cta');if(!cta)return;const user=Auth.user;if(user){const f=user.name.split(' ')[0];cta.innerHTML=`<button class="btn btn-ghost" onclick="window.location.href = '/slabstudio_dashboard'">Dashboard</button><button class="btn btn-primary" onclick="navLogout()">Sign out, ${f}</button>`}}
 window.addEventListener('scroll',()=>{const nav=document.getElementById('main-nav');nav.style.boxShadow=window.scrollY>40?'0 4px 24px rgba(61,37,16,.12)':'none';updateProgress()});
 
 // Sticky progress tracker

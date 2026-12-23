@@ -695,7 +695,7 @@ body>*{position:relative;z-index:1}
     <span class="crumb-current" data-i18n="ui.template_generator">Template Generator</span>
   </div>
   <div class="topbar-end">
-    <a class="btn-back" href="https://slabstudio.diabloatelier.com/slabstudio_dashboard" data-i18n="ui.dashboard">← Dashboard</a>
+    <a class="btn-back" href="/slabstudio_dashboard" data-i18n="ui.dashboard">← Dashboard</a>
     <button class="btn-back" onclick="openShareModal()" data-i18n="ui.share">Share</button>
     <div class="user-pill" id="userPill" style="display:none">
       <div class="user-avatar" id="userAvatar">C</div>
@@ -705,7 +705,7 @@ body>*{position:relative;z-index:1}
       <option value="en">EN</option><option value="es">ES</option><option value="fr">FR</option>
       <option value="pt">PT</option><option value="ru">RU</option><option value="ar">AR</option>
     </select>
-    <a class="btn-back" href="https://slabstudio.diabloatelier.com/slabstudio_auth" id="signInBtn" data-i18n="ui.sign_in">Sign in</a>
+    <a class="btn-back" href="/slabstudio_auth" id="signInBtn" data-i18n="ui.sign_in">Sign in</a>
   </div>
 </header>
 
@@ -3557,7 +3557,7 @@ function thumbProfile(canvas,prof){
 // ══════════════════════════════════════════════════════════════
 //  API CLIENT
 // ══════════════════════════════════════════════════════════════
-const API_BASE = window.SS_API_BASE || 'https://web-production-c0039.up.railway.app';
+const API_BASE = window.SS_API_BASE || '';
 
 const Auth = {
   get accessToken()  { return localStorage.getItem('ss_access'); },
@@ -3599,17 +3599,17 @@ async function apiFetch(path, opts = {}) {
         } else {
           // Refresh token itself expired - force re-login
           Auth.clear();
-          window.location.href = 'https://slabstudio.diabloatelier.com/slabstudio_auth';
+          window.location.href = '/slabstudio_auth';
           return;
         }
       } catch {
         Auth.clear();
-        window.location.href = 'https://slabstudio.diabloatelier.com/slabstudio_auth';
+        window.location.href = '/slabstudio_auth';
         return;
       }
     } else {
       Auth.clear();
-      window.location.href = 'https://slabstudio.diabloatelier.com/slabstudio_auth';
+      window.location.href = '/slabstudio_auth';
       return;
     }
   }
@@ -6415,10 +6415,10 @@ function _drawPatternClipped(canvas, pat, N, sw, colour, alpha) {
 <div style="text-align:center;padding:20px;font-family:'IBM Plex Mono',ui-monospace,monospace;font-size:10px;
 color:var(--ash,#a09080);letter-spacing:.04em;border-top:1px solid var(--linen,#e8e0d4);margin-top:auto">
   © 2026 Diablo Atelier SRL &nbsp;·&nbsp;
-  <a href="https://slabstudio.diabloatelier.com/slabstudio_terms" target="_blank" style="color:inherit">Terms</a> &nbsp;·&nbsp;
-  <a href="https://slabstudio.diabloatelier.com/slabstudio_privacy" target="_blank" style="color:inherit">Privacy</a> &nbsp;·&nbsp;
-  <a href="https://slabstudio.diabloatelier.com/slabstudio_cookies" target="_blank" style="color:inherit">Cookies</a> &nbsp;·&nbsp;
-  <a href="https://slabstudio.diabloatelier.com/slabstudio_refunds" target="_blank" style="color:inherit">Refunds</a> &nbsp;·&nbsp;
+  <a href="/slabstudio_terms" target="_blank" style="color:inherit">Terms</a> &nbsp;·&nbsp;
+  <a href="/slabstudio_privacy" target="_blank" style="color:inherit">Privacy</a> &nbsp;·&nbsp;
+  <a href="/slabstudio_cookies" target="_blank" style="color:inherit">Cookies</a> &nbsp;·&nbsp;
+  <a href="/slabstudio_refunds" target="_blank" style="color:inherit">Refunds</a> &nbsp;·&nbsp;
   <a href="mailto:hello@diabloatelier.com" style="color:inherit">hello@diabloatelier.com</a>
 </div>
 </body>

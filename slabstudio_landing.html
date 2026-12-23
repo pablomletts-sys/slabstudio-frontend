@@ -1290,20 +1290,20 @@ body>*{position:relative;z-index:1}
     <div class="footer-col">
       <h5>Support</h5>
       <ul>
-        <li><a href="https://slabstudio.diabloatelier.com/slabstudio_support">Documentation</a></li>
-        <li><a href="https://slabstudio.diabloatelier.com/slabstudio_support#tutorials">Tutorials</a></li>
-        <li><a href="https://slabstudio.diabloatelier.com/slabstudio_community">Community</a></li>
-        <li><a href="https://slabstudio.diabloatelier.com/slabstudio_support#contact">Contact</a></li>
+        <li><a href="/slabstudio_support">Documentation</a></li>
+        <li><a href="/slabstudio_support#tutorials">Tutorials</a></li>
+        <li><a href="/slabstudio_community">Community</a></li>
+        <li><a href="/slabstudio_support#contact">Contact</a></li>
       </ul>
     </div>
     <div class="footer-col">
       <h5>Company</h5>
       <ul>
-        <li><a href="https://slabstudio.diabloatelier.com/slabstudio_about">About</a></li>
-        <li><a href="https://slabstudio.diabloatelier.com/slabstudio_privacy">Privacy</a></li>
-        <li><a href="https://slabstudio.diabloatelier.com/slabstudio_terms">Terms</a></li>
-        <li><a href="https://slabstudio.diabloatelier.com/slabstudio_cookies">Cookies</a></li>
-        <li><a href="https://slabstudio.diabloatelier.com/slabstudio_refunds">Refunds</a></li>
+        <li><a href="/slabstudio_about">About</a></li>
+        <li><a href="/slabstudio_privacy">Privacy</a></li>
+        <li><a href="/slabstudio_terms">Terms</a></li>
+        <li><a href="/slabstudio_cookies">Cookies</a></li>
+        <li><a href="/slabstudio_refunds">Refunds</a></li>
       </ul>
     </div>
   </div>
@@ -1323,20 +1323,20 @@ const Auth = {
 };
 
 // ── Nav routing ───────────────────────────────────────────────
-function navSignIn()  { window.location.href = 'https://slabstudio.diabloatelier.com/slabstudio_auth'; }
+function navSignIn()  { window.location.href = '/slabstudio_auth'; }
 function goToPayment() {
   const billing = (typeof currentBilling !== 'undefined') ? currentBilling : 'monthly';
   if (Auth.accessToken) {
-    window.location.href = 'https://slabstudio.diabloatelier.com/slabstudio_payment?plan=studio&billing=annual';
+    window.location.href = '/slabstudio_payment?plan=studio&billing=annual';
   } else {
-    window.location.href = 'https://slabstudio.diabloatelier.com/slabstudio_auth?mode=signup';
+    window.location.href = '/slabstudio_auth?mode=signup';
   }
 }
 function navSignUp()  {
-  if (Auth.accessToken) { window.location.href = 'https://slabstudio.diabloatelier.com/slabstudio_dashboard'; return; }
-  window.location.href = 'https://slabstudio.diabloatelier.com/slabstudio_auth?mode=signup';
+  if (Auth.accessToken) { window.location.href = '/slabstudio_dashboard'; return; }
+  window.location.href = '/slabstudio_auth?mode=signup';
 }
-function navDashboard() { window.location.href = 'https://slabstudio.diabloatelier.com/slabstudio_dashboard'; }
+function navDashboard() { window.location.href = '/slabstudio_dashboard'; }
 function navLogout() {
   // Fire logout to revoke refresh token (best-effort)
   const rt = localStorage.getItem('ss_refresh');
