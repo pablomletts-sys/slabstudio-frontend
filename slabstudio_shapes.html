@@ -190,6 +190,29 @@ input[type=range]:disabled{opacity:.4; cursor:not-allowed}
 .go{background:var(--dz-ink); color:#fff}
 .go:hover{background:var(--dz-accent)}
 
+/* ── editor de perfil ────────────────────────────────────── */
+.profile{
+  position:fixed; z-index:34; right:72px; top:112px;
+  width:252px; display:none; flex-direction:column;
+  background:var(--dz-surface); border-radius:var(--dz-r-sheet);
+  box-shadow:var(--dz-shadow); padding:14px 14px 10px;
+}
+.profile.on{display:flex}
+.profile header{display:flex; align-items:baseline; gap:8px; margin-bottom:9px}
+.profile h4{font:400 1.05rem/1 var(--dz-serif); color:var(--dz-strong)}
+.profile header span{
+  margin-left:auto; font:400 .66rem/1 var(--dz-mono);
+  color:var(--dz-muted); letter-spacing:.04em;
+}
+#pcv{
+  display:block; width:100%; border-radius:var(--dz-r-input);
+  background:var(--dz-input); cursor:crosshair; touch-action:none;
+}
+.phint{
+  font:400 .6rem/1.45 var(--dz-mono); color:var(--dz-muted);
+  letter-spacing:.02em; margin-top:8px; text-align:center;
+}
+
 /* ── herramientas redondas ───────────────────────────────── */
 .tools{
   position:fixed; z-index:30; right:18px; top:50%; transform:translateY(-50%);
@@ -244,6 +267,15 @@ input[type=range]:disabled{opacity:.4; cursor:not-allowed}
        facet it and slice it into slab templates afterwards.</p>
   </div>
 </div>
+
+<aside class="profile" id="profile" aria-label="Profile editor">
+  <header>
+    <h4>Profile</h4>
+    <span id="pInfo">—</span>
+  </header>
+  <canvas id="pcv"></canvas>
+  <p class="phint">Drag a point · double-click to add · right-click to remove</p>
+</aside>
 
 <div class="tools" id="tools">
   <button class="round" id="bFit"  title="Fit to view">⤢</button>
@@ -311,7 +343,16 @@ const GROUPS = [
   { title:'Geometric', items:[
     { id:'cylinder', name:'Cylinder', sides:0, bands:1, profile:[[7,0],[7,16]] },
     { id:'cone',     name:'Cone',     sides:0, bands:1, profile:[[8.5,0],[3,16]] },
-    { id:'dome',     name:'Dome',     sides:0, bands:4, arc:true },
+    { id:'flare',    name:'Flare',    sides:0, bands:3, curve:true,
+      profile:[[3,0],[3.4,2],[4.6,6],[7,11],[10,16]] },
+    { id:'barrel',   name:'Barrel',   sides:0, bands:4, curve:true,
+      profile:[[6,0],[7.5,3],[8,8],[7.5,13],[6,16]] },
+    { id:'waist',    name:'Waist',    sides:0, bands:4, curve:true,
+      profile:[[8,0],[5,4],[3.6,8],[5,12],[8,16]] },
+    { id:'dome',     name:'Dome',     sides:0, bands:3, curve:true,
+      profile:[[9,0],[8.7,2.3],[7.8,4.5],[6.4,6.4],[4.5,7.8],[2.3,8.7],[0,9]] },
+    { id:'sphere',   name:'Sphere',   sides:0, bands:5, curve:true,
+      profile:[[0,0],[4.6,1.2],[7.8,4.5],[9,9],[7.8,13.5],[4.6,16.8],[0,18]] },
     // r es el circunradio: el lado mide r·√2, así que la altura de un
     // cubo de verdad es esa misma medida, no un número redondo
     { id:'cube',     name:'Cube',     sides:4, rot:45, bands:1, profile:[[8,0],[8,11.3]] },
@@ -341,6 +382,10 @@ const ICONS = {
   cylinder:'<ellipse cx="17" cy="9" rx="9" ry="3.6"/><path d="M8 9v16a9 3.6 0 0 0 18 0V9"/>',
   cone:'<ellipse cx="17" cy="9" rx="4.5" ry="1.9"/><path d="M12.5 9 7 25M21.5 9 27 25"/><ellipse cx="17" cy="25" rx="10" ry="4"/>',
   dome:'<path d="M6 24a11 11 0 0 1 22 0"/><ellipse cx="17" cy="24" rx="11" ry="4.2"/>',
+  flare:'<ellipse cx="17" cy="7" rx="10" ry="3.6"/><path d="M7 7c0 8 3 10 3 18M27 7c0 8-3 10-3 18"/><ellipse cx="17" cy="25" rx="7" ry="2.6"/>',
+  barrel:'<ellipse cx="17" cy="7" rx="7.5" ry="2.8"/><path d="M9.5 7c-2 6-2 10 0 18M24.5 7c2 6 2 10 0 18"/><ellipse cx="17" cy="25" rx="7.5" ry="2.8"/>',
+  waist:'<ellipse cx="17" cy="6" rx="9" ry="3.2"/><path d="M8 6c3 5 3 11 0 20M26 6c-3 5-3 11 0 20"/><ellipse cx="17" cy="26" rx="9" ry="3.2"/>',
+  sphere:'<circle cx="17" cy="17" r="11"/><ellipse cx="17" cy="17" rx="11" ry="4.2"/>',
   cube:'<path d="M17 4 29 10v14l-12 6-12-6V10z"/><path d="M5 10l12 6 12-6M17 16v14"/>',
   prism:'<path d="M17 4l10 5v16l-10 5-10-5V9z"/><path d="M7 9l10 5 10-5M17 14v16"/>',
   pyramid:'<path d="M17 4 29 25H5z"/><path d="M5 25l12-6 12 6M17 4v15"/>',
@@ -388,18 +433,6 @@ function spline(pts, perSeg){
   return out;
 }
 
-function buildProfile(s){
-  if(s.arc){                                 // cúpula: cuarto de círculo
-    const p=[], R=9, n=16;
-    for(let i=0;i<=n;i++){
-      const a=(i/n)*(Math.PI/2);
-      p.push([R*Math.cos(a), R*Math.sin(a)]);
-    }
-    return p;
-  }
-  if(s.curve) return spline(s.profile, 7);
-  return s.profile;
-}
 
 /* Reduce la curva guía a M tramos rectos repartidos por longitud de
    arco, no por altura: así los tramos se concentran donde la forma
@@ -469,9 +502,13 @@ function sizeCanvas(){
   const top = cur ? 124 : 86;
   stage.style.paddingTop=top+'px';
   stage.style.paddingBottom=(sh+22)+'px';
-  stage.style.paddingLeft=(window.innerWidth>760 ? 232 : 0)+'px';
+  const wide=window.innerWidth>1080;
+  const padL=window.innerWidth>760 ? 232 : 0;
+  const padR=(cur && wide) ? 340 : 0;        // hueco del editor de perfil
+  stage.style.paddingLeft=padL+'px';
+  stage.style.paddingRight=padR+'px';
 
-  const w=Math.min(window.innerWidth - (window.innerWidth>760?292:28), 900);
+  const w=Math.min(window.innerWidth - padL - padR - 60, 900);
   const h=Math.max(240, window.innerHeight - top - sh - 22);
   cv.style.width=w+'px'; cv.style.height=h+'px';
   cv.width=Math.round(w*dpr); cv.height=Math.round(h*dpr);
@@ -556,29 +593,27 @@ function draw(){
 
 /* ── interacción ────────────────────────────────────────── */
 const $=id=>document.getElementById(id);
-let base=null, baseH=0, baseR=0;
+let pts=[];                                  // puntos de control en cm
 // sides 0 = banda redonda (plancha curvada); >0 = paneles planos
 const P={h:0, d:0, sides:0, bands:1};
 
 /* elegir la forma revela el resto de la interfaz */
+function maxY(){ return Math.max(...pts.map(p=>p[1])) || 1; }
+function maxR(){ return Math.max(...pts.map(p=>p[0])) || 1; }
+
 function choose(id){
   cur=ALL.find(s=>s.id===id);
-  base=buildProfile(cur);
-  baseH=base[base.length-1][1];
-  baseR=Math.max(...base.map(p=>p[0]));
-
-  P.h=Math.round(baseH*2)/2;
-  P.d=Math.round(baseR*2*2)/2;
+  pts=cur.profile.map(p=>p.slice());         // copia editable
   P.sides=cur.sides||0;
   P.bands=cur.bands||1;
-  $('rH').value=P.h; $('rD').value=P.d;
-  $('rS').value=P.sides; $('rB').value=P.bands;
+  syncSliders();
 
   document.querySelectorAll('.shape').forEach(b=>
     b.setAttribute('aria-pressed', String(b.dataset.id===id)));
   $('empty').style.display='none';
   $('steps').classList.add('on');
   $('sheet').classList.add('on');
+  $('profile').classList.add('on');
   $('tools').classList.add('on');
   $('sName').textContent=cur.name;
   $('sKicker').textContent='STEP 2 OF 5';
@@ -593,12 +628,21 @@ function choose(id){
 }
 
 /* los deslizadores escalan el perfil base; la malla se rehace entera */
+/* los deslizadores leen la forma, no al revés: editar un punto
+   actualiza alto y diámetro, no los pisa */
+function syncSliders(){
+  P.h=Math.round(maxY()*10)/10;
+  P.d=Math.round(maxR()*2*10)/10;
+  $('rH').value=P.h; $('rD').value=P.d;
+  $('rS').value=P.sides; $('rB').value=P.bands;
+}
+
 function rebuild(){
   if(!cur) return;
-  const sr=(P.d/2)/baseR, sy=P.h/baseH;
-  const guide=base.map(([r,y])=>[r*sr, y*sy]);
+  const guide = cur.curve ? spline(pts,7) : pts.map(p=>p.slice());
   const prof=toBands(guide, P.bands);        // tramos rectos = planchas
   mesh=buildMesh(prof, P.sides||72, cur.rot);
+  drawProfile(guide, prof);
 
   $('vH').textContent=P.h.toFixed(1)+' cm';
   $('vD').textContent=P.d.toFixed(1)+' cm';
@@ -615,8 +659,130 @@ function rebuild(){
   draw();
 }
 
-[['rH','h'],['rD','d'],['rS','sides'],['rB','bands']].forEach(([el,key])=>{
+/* alto y diámetro escalan los puntos; bandas y caras no los tocan */
+$('rH').addEventListener('input',e=>{
+  const v=parseFloat(e.target.value), f=v/maxY();
+  pts.forEach(p=>p[1]*=f); P.h=v; rebuild();
+});
+$('rD').addEventListener('input',e=>{
+  const v=parseFloat(e.target.value), f=(v/2)/maxR();
+  pts.forEach(p=>p[0]*=f); P.d=v; rebuild();
+});
+[['rS','sides'],['rB','bands']].forEach(([el,key])=>{
   $(el).addEventListener('input',e=>{ P[key]=parseFloat(e.target.value); rebuild(); });
+});
+
+/* ═══ editor de perfil ═════════════════════════════════════
+   El eje de giro es el borde izquierdo: cada punto es un radio
+   y una altura. Lo que se arrastra aquí es la pieza. */
+const pcv=$('pcv'), pctx=pcv.getContext('2d');
+const PAD={l:26,r:16,t:14,b:22};
+let pk=1, drag_i=-1, hover_i=-1;
+
+function pSize(){
+  const dpr=Math.min(window.devicePixelRatio||1,2);
+  const w=pcv.clientWidth||224, h=300;
+  pcv.style.height=h+'px';
+  pcv.width=Math.round(w*dpr); pcv.height=Math.round(h*dpr);
+  pctx.setTransform(dpr,0,0,dpr,0,0);
+  return {w,h};
+}
+function toCv(p,w,h){ return [PAD.l + p[0]*pk, h-PAD.b - p[1]*pk]; }
+function toCm(x,y,h){ return [Math.max(0,(x-PAD.l)/pk), Math.max(0,(h-PAD.b-y)/pk)]; }
+
+let lastGuide=[], lastBands=[];
+function drawProfile(guide, bandPts){
+  if(!cur) return;
+  guide=guide||lastGuide; bandPts=bandPts||lastBands;
+  lastGuide=guide; lastBands=bandPts;
+  const {w,h}=pSize();
+  pk=Math.min((w-PAD.l-PAD.r)/maxR(), (h-PAD.t-PAD.b)/maxY());
+  pctx.clearRect(0,0,w,h);
+
+  // eje de giro y suelo
+  pctx.strokeStyle='#d6c8bd'; pctx.lineWidth=1;
+  pctx.setLineDash([3,4]);
+  pctx.beginPath(); pctx.moveTo(PAD.l,PAD.t-4); pctx.lineTo(PAD.l,h-PAD.b+4); pctx.stroke();
+  pctx.setLineDash([]);
+  pctx.beginPath(); pctx.moveTo(PAD.l-6,h-PAD.b); pctx.lineTo(w-6,h-PAD.b); pctx.stroke();
+
+  // curva guía, tenue: es la intención, no lo que se corta
+  if(guide.length>2){
+    pctx.strokeStyle='#e8b08a'; pctx.lineWidth=1.4;
+    pctx.beginPath();
+    guide.forEach((p,i)=>{const q=toCv(p,w,h); i?pctx.lineTo(q[0],q[1]):pctx.moveTo(q[0],q[1])});
+    pctx.stroke();
+  }
+
+  // las bandas: lo que de verdad se construye
+  pctx.strokeStyle='#b8552f'; pctx.lineWidth=2; pctx.lineJoin='round';
+  pctx.beginPath();
+  bandPts.forEach((p,i)=>{const q=toCv(p,w,h); i?pctx.lineTo(q[0],q[1]):pctx.moveTo(q[0],q[1])});
+  pctx.stroke();
+  pctx.strokeStyle='rgba(184,85,47,.33)'; pctx.lineWidth=1;
+  bandPts.forEach(p=>{                       // cada aro, hasta el eje
+    const q=toCv(p,w,h);
+    pctx.beginPath(); pctx.moveTo(PAD.l,q[1]); pctx.lineTo(q[0],q[1]); pctx.stroke();
+  });
+
+  // puntos de control
+  pts.forEach((p,i)=>{
+    const q=toCv(p,w,h), act=(i===drag_i||i===hover_i);
+    pctx.beginPath(); pctx.arc(q[0],q[1], act?6:5, 0, Math.PI*2);
+    pctx.fillStyle=act?'#b8552f':'#fff'; pctx.fill();
+    pctx.strokeStyle='#4a2418'; pctx.lineWidth=1.5; pctx.stroke();
+  });
+
+  $('pInfo').textContent=pts.length+' pts · '+P.bands+' bands';
+}
+
+function nearest(e){
+  const r=pcv.getBoundingClientRect(), h=300;
+  const x=e.clientX-r.left, y=e.clientY-r.top;
+  let best=-1, bd=14;
+  pts.forEach((p,i)=>{
+    const q=toCv(p,r.width,h), d=Math.hypot(q[0]-x,q[1]-y);
+    if(d<bd){bd=d; best=i;}
+  });
+  return {i:best, x, y, w:r.width, h};
+}
+
+pcv.addEventListener('pointerdown',e=>{
+  const n=nearest(e);
+  if(n.i<0) return;
+  drag_i=n.i; pcv.setPointerCapture(e.pointerId);
+});
+pcv.addEventListener('pointermove',e=>{
+  if(drag_i<0){
+    const n=nearest(e);
+    // solo repinta el perfil: la malla 3D no cambia al pasar por encima
+    if(n.i!==hover_i){ hover_i=n.i; drawProfile(); }
+    return;
+  }
+  const n=nearest(e);
+  let [r,y]=toCm(n.x,n.y,n.h);
+  // el orden en altura se respeta, si no el perfil se cruza
+  if(drag_i===0) y=0;
+  if(drag_i>0) y=Math.max(y, pts[drag_i-1][1]+0.2);
+  if(drag_i<pts.length-1) y=Math.min(y, pts[drag_i+1][1]-0.2);
+  pts[drag_i]=[Math.max(0,r), Math.max(0,y)];
+  syncSliders(); rebuild();
+});
+['pointerup','pointercancel'].forEach(ev=>
+  pcv.addEventListener(ev,()=>{ drag_i=-1; rebuild(); }));
+
+pcv.addEventListener('dblclick',e=>{
+  const n=nearest(e); if(n.i>=0) return;
+  const [r,y]=toCm(n.x,n.y,n.h);
+  let at=pts.findIndex(p=>p[1]>y);
+  if(at<=0) at=pts.length;                   // fuera de rango: al final
+  pts.splice(at,0,[r,y]); syncSliders(); rebuild();
+});
+pcv.addEventListener('contextmenu',e=>{
+  e.preventDefault();
+  const n=nearest(e);
+  if(n.i<0 || pts.length<=2) return;
+  pts.splice(n.i,1); hover_i=-1; syncSliders(); rebuild();
 });
 
 /* volver al lienzo en blanco */
@@ -624,7 +790,7 @@ $('bClear').addEventListener('click',()=>{
   cur=null; mesh=null;
   document.querySelectorAll('.shape').forEach(b=>b.setAttribute('aria-pressed','false'));
   $('empty').style.display='';
-  ['steps','sheet','tools'].forEach(n=>$(n).classList.remove('on'));
+  ['steps','sheet','tools','profile'].forEach(n=>$(n).classList.remove('on'));
   draw();
 });
 
