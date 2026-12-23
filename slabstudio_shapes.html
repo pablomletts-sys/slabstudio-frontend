@@ -165,6 +165,13 @@ body::before{
 .seg button.on{background:var(--dz-surface); color:var(--dz-accent); box-shadow:0 1px 2px rgba(74,36,24,.1)}
 .ctrl.off{opacity:.38; pointer-events:none}
 .tilts{display:flex; flex-wrap:wrap; gap:6px}
+.deco-row{display:flex; flex-wrap:wrap; gap:8px; align-items:center}
+.deco-row .seg{flex:0 0 auto}
+.deco-row label{display:flex; align-items:center; gap:5px;
+  font:500 .62rem/1 var(--dz-mono); color:var(--dz-muted)}
+.deco-row input{width:52px; border:1px solid var(--dz-line);
+  background:var(--dz-input); border-radius:8px; padding:5px 4px;
+  font:500 .72rem/1 var(--dz-mono); color:var(--dz-strong); text-align:center}
 .tilts label{display:flex; align-items:center; gap:4px;
   font:500 .62rem/1 var(--dz-mono); color:var(--dz-muted)}
 .tilts input{width:46px; border:1px solid var(--dz-line);
@@ -365,6 +372,23 @@ input[type=range]:disabled{opacity:.4; cursor:not-allowed}
         <span class="lab">Shrinkage <b id="vK">—</b></span>
         <input type="range" id="rK" min="0" max="20" step="0.5">
       </label>
+      <div class="ctrl" style="grid-column:1/-1">
+        <span class="lab">Decoration <b id="vDe">off</b></span>
+        <div class="deco-row">
+          <div class="seg" id="segDe">
+            <button type="button" data-m="off" class="on">Off</button>
+            <button type="button" data-m="lines">Lines</button>
+            <button type="button" data-m="chevron">Chevron</button>
+            <button type="button" data-m="waves">Waves</button>
+            <button type="button" data-m="arcs">Arcs</button>
+            <button type="button" data-m="dots">Dots</button>
+            <button type="button" data-m="cross">Cross</button>
+          </div>
+          <label><span>repeat</span><input type="number" id="dRep" min="2" max="60" step="1" value="12"></label>
+          <label><span>rows</span><input type="number" id="dRow" min="1" max="6" step="1" value="1"></label>
+          <label><span>size</span><input type="number" id="dSc" min="10" max="95" step="5" value="50"></label>
+        </div>
+      </div>
       <div class="ctrl" style="grid-column:1/-1">
         <span class="lab">Tilt per ring <b id="vT">—</b></span>
         <div class="tilts" id="tiltRow"></div>
@@ -782,6 +806,26 @@ function draw(){
       ctx.stroke();
     }
   });
+
+  /* La decoración se pinta encima de la pieza, pero solo donde la
+     cara mira al ojo: lo que está en la parte de atrás lo tapa la
+     pared, y dibujarlo haría transparente la vasija. */
+  if(P.deco && P.deco.on && lastMid.length>1){
+    ctx.strokeStyle='rgba(74,36,24,.62)'; ctx.lineWidth=1.4; ctx.lineCap='round';
+    const hh=mesh.h;
+    decoOnMesh(lastMid, P.tilts).forEach(seg=>{
+      let open=false;
+      seg.forEach(v=>{
+        const nv=rotate(v.n);
+        const q=rotate([v.p[0], v.p[1]-hh/2, v.p[2]]);
+        const X=w/2+q[0]*k, Y=h/2-q[1]*k;
+        if(nv[2]>0.05){
+          if(open) ctx.lineTo(X,Y); else { ctx.beginPath(); ctx.moveTo(X,Y); open=true; }
+        }else if(open){ ctx.stroke(); open=false; }
+      });
+      if(open) ctx.stroke();
+    });
+  }
 }
 
 /* ── interacción ────────────────────────────────────────── */
@@ -791,7 +835,9 @@ let pts=[];                                  // puntos de control en cm
 // wall = grosor de plancha en cm, 0.5 a 1.5
 // joint: butt | lap | mitre ; allow en mm, solo cuenta con lap
 const P={h:0, d:0, sides:0, bands:1, wall:0.8, joint:'butt', allow:8,
-         clay:'Stoneware', shrink:12, paper:'A4', tilts:[]};
+         clay:'Stoneware', shrink:12, paper:'A4', tilts:[],
+         deco:{on:false, motif:'chevron', repeats:12, rows:1, scale:0.5, bands:'all'},
+         strokes:[]};
 const SHRINK={Stoneware:12, Earthenware:8, Porcelain:14, Terracotta:7, Raku:10};
 
 /* elegir la forma revela el resto de la interfaz */
@@ -889,37 +935,54 @@ function shrinkScale(){ return 1/(1 - Math.min(P.shrink,19.5)/100); }
    ═══════════════════════════════════════════════════════════ */
 const DEVN=72;                               // muestras por vuelta
 
-function devBand(mid, tilts, k, lap){
-  const [r1,y1]=mid[k], [r2,y2]=mid[k+1];
-  const dr=r2-r1, dy=y2-y1;
-  const L=Math.hypot(dr,dy);
+/* Un punto cualquiera de la banda, no solo sus bordes: v=0 es el
+   aro de abajo, v=1 el de arriba. Lo usan el desplegado y la
+   decoración, así que los dos ven exactamente la misma superficie
+   y la decoración sigue cuadrando cuando el corte va inclinado. */
+/* Ángulo que ocupa la banda una vez desplegada. Lo usan el
+   contorno, el desplegado y la decoración, así que los tres caen
+   exactamente en el mismo sitio: cuando el sector se dibujaba
+   centrado y la decoración empezaba en cero, iban desfasados
+   media pieza y el patrón se salía por el borde. */
+function bandAng(mid, k, lap){
+  const r1=mid[k][0], r2=mid[k+1][0];
+  const dr=r2-r1, dy=mid[k+1][1]-mid[k][1], L=Math.hypot(dr,dy);
+  if(Math.abs(dr)<0.02) return 0;              // banda recta: no hay vértice
   const rm=(r1+r2)/2;
-  const span=2*Math.PI + (lap? lap/rm : 0);   // el solape añade ángulo
-  const pts=[], low=[], up=[];
+  const span=2*Math.PI + (lap? lap/rm : 0);
+  return span*Math.abs(dr)/L;
+}
 
-  if(Math.abs(dr)<0.02){
-    // banda recta: rectángulo que se ondula al inclinar
-    for(let i=0;i<=DEVN;i++){
-      const phi=span*i/DEVN;
-      const a=ringPt(mid,tilts,k,phi), b=ringPt(mid,tilts,k+1,phi);
-      low.push([r1*phi, a[1]]);
-      up .push([r1*phi, b[1]]);
-    }
-  }else{
-    const sinA=Math.abs(dr)/L;
-    // distancia al vértice de un punto de radio r sobre esta superficie
-    const rho=r=>Math.abs(r*L/dr);
-    for(let i=0;i<=DEVN;i++){
-      const phi=span*i/DEVN, th=phi*sinA;
-      const a=ringPt(mid,tilts,k,phi), b=ringPt(mid,tilts,k+1,phi);
-      const sa=rho(a[0]), sb=rho(b[0]);
-      low.push([sa*Math.sin(th), sa*Math.cos(th)]);
-      up .push([sb*Math.sin(th), sb*Math.cos(th)]);
-    }
+function devPoint(mid, tilts, k, phi, v, lap){
+  const [r1]=mid[k], [r2]=mid[k+1];
+  const dr=r2-r1, dy=mid[k+1][1]-mid[k][1];
+  const L=Math.hypot(dr,dy);
+  const a=ringPt(mid,tilts,k,phi), b=ringPt(mid,tilts,k+1,phi);
+  const r=a[0]+(b[0]-a[0])*v, y=a[1]+(b[1]-a[1])*v;
+  if(Math.abs(dr)<0.02) return [r1*phi, y];      // banda recta
+  const sinA=Math.abs(dr)/L;
+  const th=phi*sinA - bandAng(mid,k,lap)/2;      // centrada, como el contorno
+  const s=Math.abs(r*L/dr);
+  return [s*Math.sin(th), s*Math.cos(th)];
+}
+
+/* El mismo punto, en el espacio de la pieza montada. */
+function surfPoint(mid, tilts, k, phi, v){
+  const a=ringPt(mid,tilts,k,phi), b=ringPt(mid,tilts,k+1,phi);
+  const r=a[0]+(b[0]-a[0])*v, y=a[1]+(b[1]-a[1])*v;
+  return [r*Math.cos(phi), y, r*Math.sin(phi), r];
+}
+
+function devBand(mid, tilts, k, lap){
+  const rm=(mid[k][0]+mid[k+1][0])/2;
+  const span=2*Math.PI + (lap? lap/rm : 0);       // el solape añade ángulo
+  const low=[], up=[];
+  for(let i=0;i<=DEVN;i++){
+    const phi=span*i/DEVN;
+    low.push(devPoint(mid,tilts,k,phi,0,lap));
+    up .push(devPoint(mid,tilts,k,phi,1,lap));
   }
-  for(let i=0;i<low.length;i++) pts.push(low[i]);
-  for(let i=up.length-1;i>=0;i--) pts.push(up[i]);
-  return pts;
+  return low.concat(up.reverse());
 }
 
 /* Un panel plano con los cuatro vértices a distinta altura ya no
@@ -956,6 +1019,115 @@ function devPanel(mid, tilts, k, N, lap){
   return quad.map(q=>[q[0], q[1]-miny]);
 }
 
+/* ═══ decoración ═══════════════════════════════════════════
+   La decoración se guarda en coordenadas de SUPERFICIE: u da la
+   vuelta a la pieza (0 a 1) y v sube por la banda (0 a 1). Nunca
+   en píxeles ni en centímetros.
+
+   Esa sola decisión resuelve tres cosas a la vez:
+     · el mismo trazo sabe pintarse sobre el 3D y sobre la
+       plantilla desplegada, sin dos copias que se desincronicen;
+     · sigue cuadrando cuando el corte va inclinado, porque ambos
+       caminos pasan por el mismo devPoint / surfPoint;
+     · cambiar alto, diámetro o contracción no la deforma: la
+       decoración es de la pieza, no del dibujo.
+   ═══════════════════════════════════════════════════════════ */
+
+const MOTIFS=['lines','chevron','waves','arcs','dots','cross'];
+
+/* Un motivo dentro de su celda (u0..u0+w, v0 centrado, alto h). */
+function motifPts(kind, u0, v0, w, h){
+  const P1=[], n=14;
+  const uc=u0+w/2;
+  switch(kind){
+    case 'lines':
+      return [[uc, v0-h/2],[uc, v0+h/2]];
+    case 'chevron':
+      return [[u0+w*0.12, v0-h/2],[uc, v0+h/2],[u0+w*0.88, v0-h/2]];
+    case 'cross':
+      return [[u0+w*0.2, v0-h/2],[u0+w*0.8, v0+h/2],
+              [NaN,NaN],
+              [u0+w*0.2, v0+h/2],[u0+w*0.8, v0-h/2]];
+    case 'waves':
+      for(let i=0;i<=n;i++){
+        const t=i/n;
+        P1.push([u0+w*t, v0 + (h/2)*Math.sin(t*Math.PI*2)]);
+      }
+      return P1;
+    case 'arcs':
+      for(let i=0;i<=n;i++){
+        const t=i/n, a=Math.PI*t;
+        P1.push([uc - (w*0.38)*Math.cos(a), v0 - h/2 + h*Math.sin(a)]);
+      }
+      return P1;
+    case 'dots':
+      for(let i=0;i<=12;i++){
+        const a=i/12*Math.PI*2;
+        P1.push([uc + w*0.16*Math.cos(a), v0 + h*0.3*Math.sin(a)]);
+      }
+      return P1;
+  }
+  return P1;
+}
+
+/* Todas las polilíneas, por banda, en (u,v). */
+function decoPaths(){
+  const d=P.deco;
+  if(!d.on) return [];
+  const out=[];
+  for(let k=0;k<P.bands;k++){
+    if(d.bands==='top'    && k!==P.bands-1) continue;
+    if(d.bands==='bottom' && k!==0)         continue;
+    for(let r=0;r<d.rows;r++){
+      const v0=(r+0.5)/d.rows;
+      const h=(d.scale/d.rows)*0.9;
+      for(let i=0;i<d.repeats;i++){
+        const u0=i/d.repeats, w=1/d.repeats;
+        out.push({k, pts:motifPts(d.motif, u0, v0, w, h)});
+      }
+    }
+    // los trazos a mano del usuario viven en la misma caja
+    (P.strokes||[]).filter(s=>s.k===k).forEach(s=>out.push({k, pts:s.pts}));
+  }
+  return out;
+}
+
+/* En la plantilla desplegada. Devuelve polilíneas ya en cm,
+   cortadas donde el motivo las corta (NaN separa trazos). */
+function decoOnTemplate(mid, tilts, k, lap){
+  const rm=(mid[k][0]+mid[k+1][0])/2;
+  const span=2*Math.PI + (lap? lap/rm : 0);
+  const segs=[];
+  decoPaths().filter(p=>p.k===k).forEach(p=>{
+    let cur=[];
+    p.pts.forEach(([u,v])=>{
+      if(!isFinite(u)){ if(cur.length>1) segs.push(cur); cur=[]; return; }
+      cur.push(devPoint(mid, tilts, k, u*span, Math.max(0,Math.min(1,v)), lap));
+    });
+    if(cur.length>1) segs.push(cur);
+  });
+  return segs;
+}
+
+/* Sobre la pieza montada, para el visor 3D. Solo se pintan los
+   tramos cuya cara mira al ojo; lo de detrás lo tapa la pared. */
+function decoOnMesh(mid, tilts){
+  const segs=[];
+  for(let k=0;k<P.bands;k++){
+    decoPaths().filter(p=>p.k===k).forEach(p=>{
+      let cur=[];
+      p.pts.forEach(([u,v])=>{
+        if(!isFinite(u)){ if(cur.length>1) segs.push(cur); cur=[]; return; }
+        const phi=u*Math.PI*2;
+        const q=surfPoint(mid, tilts, k, phi, Math.max(0,Math.min(1,v)));
+        cur.push({p:[q[0], q[1], q[2]], n:[Math.cos(phi),0,Math.sin(phi)]});
+      });
+      if(cur.length>1) segs.push(cur);
+    });
+  }
+  return segs;
+}
+
 function buildTemplates(){
   const N=P.sides, out=[];
   const sc=shrinkScale();
@@ -986,6 +1158,7 @@ function buildTemplates(){
     const tilted = Math.abs(P.tilts[k]||0)>0.01 || Math.abs(P.tilts[k+1]||0)>0.01;
     if(tilted){
       out.push({kind:'free', sub: N?'panel':'band',
+                deco: N?[]:decoOnTemplate(mid, P.tilts, k, lap),
                 poly: N ? devPanel(mid, P.tilts, k, N, lap)
                         : devBand(mid, P.tilts, k, lap),
                 count: N||1, label, vBev, hBev,
@@ -996,15 +1169,17 @@ function buildTemplates(){
                 h:Math.hypot(dy, dr*c)+up, count:N, label, vBev, hBev});
     }else if(Math.abs(dr)<0.02){
       out.push({kind:'rect', w:2*Math.PI*r1+lap, h:Math.abs(dy)+up,
-                count:1, label, vBev:0, hBev});
+                count:1, label, vBev:0, hBev,
+                deco:decoOnTemplate(mid, P.tilts, k, lap)});
     }else{
       const p1=Math.abs(r1*L/dr), p2=Math.abs(r2*L/dr);
       let ri=Math.min(p1,p2), ro=Math.max(p1,p2);
       // el canto de arriba es el arco exterior solo si la pared se abre
       if(up){ if(r2>r1) ro+=up; else ri=Math.max(0.05, ri-up); }
       // el solape vertical se mide en el centro de la banda
-      const ang=2*Math.PI*Math.abs(dr)/L + (lap? lap/((ri+ro)/2) : 0);
-      out.push({kind:'sector', ri, ro, ang, count:1, label, vBev:0, hBev});
+      const ang=bandAng(mid,k,lap);
+      out.push({kind:'sector', ri, ro, ang, count:1, label, vBev:0, hBev,
+                deco:decoOnTemplate(mid, P.tilts, k, lap)});
     }
   }
   const br=(lastInner.length? lastInner[0][0] : 0)*sc;
@@ -1068,7 +1243,8 @@ function outline(t){
     T2([(Math.min(...xs)+Math.max(...xs))/2,
         (Math.min(...ys)+Math.max(...ys))/2],
        t.label.replace('Band ','B'), true);
-    return {pts:pts.map(sh), w, h, marks:m};
+    return {pts:pts.map(sh), w, h, marks:m,
+            deco:(t.deco||[]).map(s=>s.map(sh))};
   }
   const line=(a,b,dash)=>mk.push({t:'line', a, b, dash:!!dash});
   const text=(q,s,big)=>mk.push({t:'text', p:q, s, big:!!big});
@@ -1149,6 +1325,7 @@ function outline(t){
   const x0=Math.min(...xs), y0=Math.min(...ys);
   const sh=q=>[q[0]-x0, q[1]-y0];
   return {pts:p.map(sh), w:Math.max(...xs)-x0, h:Math.max(...ys)-y0,
+          deco:(t.deco||[]).map(s=>s.map(sh)),
           marks:mk.map(m=> m.t==='line'
             ? {t:'line', a:sh(m.a), b:sh(m.b), dash:m.dash}
             : {t:'text', p:sh(m.p), s:m.s, big:m.big})};
@@ -1224,6 +1401,15 @@ function drawTemplates(){
       ctx.closePath();
       ctx.fillStyle='rgba(184,85,47,.13)'; ctx.fill();
       ctx.strokeStyle='#b8552f'; ctx.lineWidth=1.6; ctx.lineJoin='round'; ctx.stroke();
+
+      // decoración: va debajo de las marcas, es del objeto no del taller
+      (it.o.deco||[]).forEach(s=>{
+        ctx.beginPath();
+        s.forEach((q,i)=>{ const X=x+ox+q[0]*k, Y=base-q[1]*k;
+                           i?ctx.lineTo(X,Y):ctx.moveTo(X,Y); });
+        ctx.strokeStyle='#b8552f'; ctx.lineWidth=1.3; ctx.lineCap='round';
+        ctx.stroke();
+      });
 
       // marcas de registro
       (it.o.marks||[]).forEach(m=>{
@@ -1357,6 +1543,13 @@ function buildSVG(mode){
     out.push('<path d="'+d+'" fill="'+(laser?'none':'#f3e3da')+'" stroke="'+
              (laser?CUT:'#b8552f')+'" stroke-width="'+(laser?0.01:0.4)+'"/>');
 
+    // decoración: en el láser se graba, nunca se corta
+    (p.it.o.deco||[]).forEach(s=>{
+      const d2=s.map((q,i)=>(i?'L':'M')+X(q)+' '+Y(q)).join(' ');
+      out.push('<path d="'+d2+'" fill="none" stroke="'+(laser?ENGRAVE:'#b8552f')+
+               '" stroke-width="'+(laser?0.01:0.35)+'" stroke-linecap="round"/>');
+    });
+
     // marcas: se graban, no se cortan
     (p.it.o.marks||[]).forEach(m=>{
       if(m.t==='line'){
@@ -1443,6 +1636,14 @@ function exportPDF(){
         const a=pts[i], b=pts[(i+1)%pts.length];
         doc.line(a[0],a[1],b[0],b[1]);
       }
+
+      // decoración
+      (p.it.o.deco||[]).forEach(s=>{
+        doc.setDrawColor(150,60,30); doc.setLineWidth(0.35);
+        for(let i=1;i<s.length;i++)
+          doc.line(ox+p.x+s[i-1][0]*10, oy+p.base-s[i-1][1]*10,
+                   ox+p.x+s[i][0]*10,   oy+p.base-s[i][1]*10);
+      });
 
       // marcas de registro, en la misma escala que la pieza
       (p.it.o.marks||[]).forEach(m=>{
@@ -1578,6 +1779,22 @@ function syncTilts(){
   const on=P.tilts.filter(v=>Math.abs(v)>0.01).length;
   $('vT').textContent = on ? on+' tilted' : 'all level';
 }
+$('segDe').addEventListener('click',e=>{
+  const b=e.target.closest('button[data-m]'); if(!b) return;
+  P.deco.on = b.dataset.m!=='off';
+  if(P.deco.on) P.deco.motif=b.dataset.m;
+  $('segDe').querySelectorAll('button').forEach(x=>x.classList.toggle('on',x===b));
+  $('vDe').textContent = P.deco.on ? P.deco.motif : 'off';
+  rebuild(); if(view==='templates') setView('templates');
+});
+[['dRep','repeats',1],['dRow','rows',1],['dSc','scale',100]].forEach(([el,key,div])=>{
+  $(el).addEventListener('input',e=>{
+    const v=parseFloat(e.target.value); if(!isFinite(v)) return;
+    P.deco[key]=v/div;
+    rebuild(); if(view==='templates') setView('templates');
+  });
+});
+
 $('tiltRow').addEventListener('input',e=>{
   const i=e.target.closest('input[data-k]'); if(!i) return;
   const v=Math.max(-15, Math.min(15, parseFloat(i.value)||0));
@@ -1644,7 +1861,7 @@ function designState(){
   return {
     v:1, shape:cur?cur.id:null,
     pts: pts.map(p=>[+p[0].toFixed(3), +p[1].toFixed(3)]),
-    bands:P.bands, sides:P.sides, wall:P.wall, tilts:P.tilts.slice(),
+    bands:P.bands, sides:P.sides, wall:P.wall, tilts:P.tilts.slice(), deco:P.deco, strokes:P.strokes,
     joint:P.joint, allow:P.allow,
     clay:P.clay, shrink:P.shrink, paper:P.paper,
   };
@@ -1656,7 +1873,7 @@ function applyState(s){
   if(!found) return false;
   choose(s.shape);                            // deja la interfaz montada
   if(Array.isArray(s.pts) && s.pts.length>=2) pts=s.pts.map(p=>[+p[0],+p[1]]);
-  ['bands','sides','wall','joint','allow','clay','shrink','paper','tilts'].forEach(k=>{
+  ['bands','sides','wall','joint','allow','clay','shrink','paper','tilts','deco','strokes'].forEach(k=>{
     if(s[k]!==undefined && s[k]!==null) P[k]=s[k];
   });
   syncSliders(); syncJoint();
