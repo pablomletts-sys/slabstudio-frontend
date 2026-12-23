@@ -164,6 +164,15 @@ body::before{
 .seg button:hover{color:var(--dz-strong)}
 .seg button.on{background:var(--dz-surface); color:var(--dz-accent); box-shadow:0 1px 2px rgba(74,36,24,.1)}
 .ctrl.off{opacity:.38; pointer-events:none}
+.sel{
+  width:100%; border:1px solid var(--dz-line); background:var(--dz-input);
+  border-radius:var(--dz-r-input); padding:7px 9px; cursor:pointer;
+  font:500 .78rem/1 var(--dz-font); color:var(--dz-strong);
+  appearance:none; -webkit-appearance:none;
+}
+.sel:focus{outline:2px solid var(--dz-accent-light); outline-offset:1px}
+.paper{display:flex; gap:6px; align-items:center; margin-right:auto}
+.paper .seg{width:116px}
 .ctrl{display:flex; flex-direction:column; gap:9px}
 .lab{
   display:flex; justify-content:space-between; align-items:baseline;
@@ -255,6 +264,7 @@ input[type=range]:disabled{opacity:.4; cursor:not-allowed}
   .empty h1{font-size:1.9rem}
 }
 </style>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js" defer></script>
 </head>
 <body>
 
@@ -332,6 +342,21 @@ input[type=range]:disabled{opacity:.4; cursor:not-allowed}
         <span class="lab">Faces <b id="vS">—</b></span>
         <input type="range" id="rS" min="0" max="24" step="1">
       </label>
+      <label class="ctrl">
+        <span class="lab">Clay</span>
+        <select id="selC" class="sel">
+          <option value="Stoneware">Stoneware</option>
+          <option value="Earthenware">Earthenware</option>
+          <option value="Porcelain">Porcelain</option>
+          <option value="Terracotta">Terracotta</option>
+          <option value="Raku">Raku</option>
+          <option value="Custom">Custom</option>
+        </select>
+      </label>
+      <label class="ctrl">
+        <span class="lab">Shrinkage <b id="vK">—</b></span>
+        <input type="range" id="rK" min="0" max="20" step="0.5">
+      </label>
       <div class="ctrl">
         <span class="lab">Joint</span>
         <div class="seg" id="segJ">
@@ -348,6 +373,13 @@ input[type=range]:disabled{opacity:.4; cursor:not-allowed}
   </div>
   <footer class="sheet-foot">
     <span class="hint" id="sHint">Drag to orbit · wheel to zoom</span>
+    <div class="paper" id="paperBox" style="display:none">
+      <div class="seg" id="segP">
+        <button type="button" data-p="A4" class="on">A4</button>
+        <button type="button" data-p="A3">A3</button>
+      </div>
+      <button class="ghost" id="bPDF">Download PDF</button>
+    </div>
     <button class="ghost" id="bClear">← Change shape</button>
     <button class="go" id="bGo">Continue →</button>
   </footer>
@@ -694,7 +726,9 @@ let pts=[];                                  // puntos de control en cm
 // sides 0 = banda redonda (plancha curvada); >0 = paneles planos
 // wall = grosor de plancha en cm, 0.5 a 1.5
 // joint: butt | lap | mitre ; allow en mm, solo cuenta con lap
-const P={h:0, d:0, sides:0, bands:1, wall:0.8, joint:'butt', allow:8};
+const P={h:0, d:0, sides:0, bands:1, wall:0.8, joint:'butt', allow:8,
+         clay:'Stoneware', shrink:12, paper:'A4'};
+const SHRINK={Stoneware:12, Earthenware:8, Porcelain:14, Terracotta:7, Raku:10};
 
 /* elegir la forma revela el resto de la interfaz */
 function maxY(){ return Math.max(...pts.map(p=>p[1])) || 1; }
@@ -768,8 +802,20 @@ let lastMid=[], lastFlatBase=true, view='shape';
    canto — 22,5° a ocho caras. El horizontal es la mitad de lo
    que gira el perfil entre una banda y la siguiente.
    ═══════════════════════════════════════════════════════════ */
+/* La arcilla encoge al secar y al cocer, así que la plantilla se
+   corta MÁS GRANDE que la pieza terminada. El porcentaje de
+   contracción se mide sobre el tamaño en húmedo —
+   s = (húmedo − cocido) / húmedo — de modo que para llegar a una
+   medida final F hay que cortar F / (1 − s), no F · (1 + s).
+   Con 12 % la diferencia entre las dos cuentas es 1,4 %: casi
+   3 mm en una pieza de 20 cm, siempre de menos. */
+function shrinkScale(){ return 1/(1 - Math.min(P.shrink,19.5)/100); }
+
 function buildTemplates(){
-  const N=P.sides, mid=lastMid, out=[];
+  const N=P.sides, out=[];
+  const sc=shrinkScale();
+  const mid=lastMid.map(([r,y])=>[r*sc, y*sc]);
+  // el solape se corta en la plancha húmeda, así que NO se escala
   const lap   = P.joint==='lap'   ? P.allow/10 : 0;   // mm → cm
   const mitre = P.joint==='mitre';
   const vBev  = (mitre && N) ? 180/N : 0;
@@ -806,7 +852,7 @@ function buildTemplates(){
       out.push({kind:'sector', ri, ro, ang, count:1, label, vBev:0, hBev});
     }
   }
-  const br=lastInner.length? lastInner[0][0] : 0;
+  const br=(lastInner.length? lastInner[0][0] : 0)*sc;
   if(lastFlatBase && br>0.02)
     out.push({kind:N?'ngon':'disc', r:br+lap, n:N, count:1, label:'Base',
               // la base es una superficie horizontal: gira 90° respecto
@@ -924,6 +970,102 @@ function drawTemplates(){
   ctx.textAlign='start';
 }
 
+/* ═══ PDF a escala 1:1 ═════════════════════════════════════
+   Las plantillas se encajan en una hoja virtual del ancho de la
+   página (o del ancho de la pieza más grande, si no cabe), y esa
+   hoja se parte en páginas con 1 cm de solape para pegar. Todo en
+   milímetros, que es la unidad del PDF, y sin escalar nada: una
+   plantilla impresa al 100 % mide lo que dice.
+   ═══════════════════════════════════════════════════════════ */
+const PAGES={A4:[210,297], A3:[297,420]};
+const MARGIN=10, OVERLAP=10;                 // mm
+
+function sheetLayout(list, maxW){
+  const GAP=12, LBL=11;                      // mm
+  const rows=[]; let row=[], rw=0;
+  list.forEach(it=>{
+    const w=it.o.w*10, h=it.o.h*10+LBL;
+    if(rw && rw+GAP+w>maxW){ rows.push({row,rw}); row=[]; rw=0; }
+    row.push({it,w,h}); rw+=(rw?GAP:0)+w;
+  });
+  if(row.length) rows.push({row,rw});
+  const place=[]; let y=0, W=0;
+  rows.forEach(r=>{
+    const rh=Math.max(...r.row.map(c=>c.h));
+    let x=0;
+    r.row.forEach(({it,w,h})=>{
+      place.push({it, x, base:y+rh-LBL, w});  // base = borde inferior de la pieza
+      x+=w+GAP;
+    });
+    W=Math.max(W,r.rw); y+=rh+GAP;
+  });
+  return {place, w:W, h:Math.max(0,y-GAP)};
+}
+
+function exportPDF(){
+  const J=(window.jspdf&&window.jspdf.jsPDF)||window.jsPDF;
+  if(!J){ $('sHint').textContent='PDF library still loading — try again in a moment'; return; }
+
+  const [PW,PH]=PAGES[P.paper];
+  const uw=PW-2*MARGIN, uh=PH-2*MARGIN;
+  const list=buildTemplates().map(t=>({t, o:outline(t)}));
+  if(!list.length) return;
+
+  const widest=Math.max(uw, ...list.map(x=>x.o.w*10));
+  const sheet=sheetLayout(list, widest);
+  const cols=Math.max(1, Math.ceil((sheet.w-OVERLAP)/(uw-OVERLAP)));
+  const rows=Math.max(1, Math.ceil((sheet.h-OVERLAP)/(uh-OVERLAP)));
+
+  const doc=new J({unit:'mm', format:P.paper.toLowerCase(), orientation:'portrait'});
+  doc.setFont('helvetica','normal');
+
+  for(let r=0;r<rows;r++) for(let c=0;c<cols;c++){
+    if(r||c) doc.addPage();
+    const ox=MARGIN - c*(uw-OVERLAP);
+    const oy=MARGIN - r*(uh-OVERLAP);
+
+    sheet.place.forEach(p=>{
+      const pts=p.it.o.pts.map(q=>[ox+p.x+q[0]*10, oy+p.base-q[1]*10]);
+      // el visor recorta lo que cae fuera, así que basta no dibujar
+      // lo que queda muy lejos de esta página
+      const xs=pts.map(q=>q[0]), ys=pts.map(q=>q[1]);
+      if(Math.max(...xs)<-5 || Math.min(...xs)>PW+5) return;
+      if(Math.max(...ys)<-5 || Math.min(...ys)>PH+5) return;
+
+      doc.setDrawColor(150,60,30); doc.setLineWidth(0.5);
+      for(let i=0;i<pts.length;i++){
+        const a=pts[i], b=pts[(i+1)%pts.length];
+        doc.line(a[0],a[1],b[0],b[1]);
+      }
+      doc.setTextColor(60,45,38); doc.setFontSize(8);
+      const lbl=p.it.t.label+(p.it.t.count>1?'  x'+p.it.t.count:'')+'   '+tplDims(p.it.t);
+      doc.text(lbl, ox+p.x, oy+p.base+5);
+      const bev=tplBevel(p.it.t);
+      if(bev){ doc.setTextColor(150,60,30); doc.text(bev, ox+p.x, oy+p.base+9.5); }
+    });
+
+    // guías de solape: solo en los bordes que continúan
+    doc.setDrawColor(170,150,140); doc.setLineWidth(0.25);
+    doc.setLineDashPattern([2,2],0);
+    if(c<cols-1) doc.line(PW-MARGIN-OVERLAP, 0, PW-MARGIN-OVERLAP, PH);
+    if(c>0)      doc.line(MARGIN, 0, MARGIN, PH);
+    if(r<rows-1) doc.line(0, PH-MARGIN-OVERLAP, PW, PH-MARGIN-OVERLAP);
+    if(r>0)      doc.line(0, MARGIN, PW, MARGIN);
+    doc.setLineDashPattern([],0);
+
+    // pie: qué hoja es y con qué se cortó
+    doc.setTextColor(130,120,112); doc.setFontSize(7);
+    doc.text('SlabStudio · '+cur.name+' · 1:1 on '+P.paper+
+             ' · '+P.clay+' '+P.shrink.toFixed(1)+'% · wall '+P.wall.toFixed(1)+' cm'+
+             ' · '+(P.joint==='lap'?'lap '+P.allow+' mm':P.joint),
+             MARGIN, PH-4);
+    if(rows*cols>1)
+      doc.text('row '+(r+1)+'/'+rows+' · col '+(c+1)+'/'+cols+
+               '   tape along the dashed guides', PW-MARGIN, PH-4, {align:'right'});
+  }
+  doc.save('slabstudio-'+cur.id+'-'+P.paper.toLowerCase()+'.pdf');
+}
+
 function slabRun(mid){
   let s=0;
   for(let i=1;i<mid.length;i++)
@@ -954,6 +1096,8 @@ function rebuild(){
   $('vB').textContent=P.bands;
   $('vS').textContent=P.sides? P.sides : 'Round';
   $('vW').textContent=P.wall.toFixed(1)+' cm';
+  $('vK').textContent=P.shrink.toFixed(1)+'%';
+  $('rK').value=P.shrink; $('selC').value=P.clay;
   syncJoint();
 
   // lo que de verdad se corta: una plantilla por banda, repetida
@@ -998,6 +1142,27 @@ $('segJ').addEventListener('click',e=>{
   P.joint=b.dataset.j; syncJoint();
   if(view==='templates') setView('templates'); else rebuild();
 });
+
+/* Elegir arcilla fija el porcentaje; mover el porcentaje a mano
+   pasa la arcilla a Custom, que es lo que acaba de ocurrir. */
+$('selC').addEventListener('change',e=>{
+  P.clay=e.target.value;
+  if(P.clay!=='Custom') P.shrink=SHRINK[P.clay];
+  $('rK').value=P.shrink;
+  if(view==='templates') setView('templates'); else rebuild();
+});
+$('rK').addEventListener('input',e=>{
+  P.shrink=parseFloat(e.target.value);
+  const m=Object.keys(SHRINK).find(k=>SHRINK[k]===P.shrink);
+  P.clay = m || 'Custom'; $('selC').value=P.clay;
+  if(view==='templates') setView('templates'); else rebuild();
+});
+$('segP').addEventListener('click',e=>{
+  const b=e.target.closest('button[data-p]'); if(!b) return;
+  P.paper=b.dataset.p;
+  $('segP').querySelectorAll('button').forEach(x=>x.classList.toggle('on',x===b));
+});
+$('bPDF').addEventListener('click',exportPDF);
 
 /* ═══ editor de perfil ═════════════════════════════════════
    El eje de giro es el borde izquierdo: cada punto es un radio
@@ -1172,6 +1337,7 @@ function setView(v){
   $('controls').style.display = t ? 'none' : '';
   $('bGo').textContent = t ? 'Back to shape ←' : 'Continue →';
   $('bClear').style.display = t ? 'none' : '';
+  $('paperBox').style.display = t ? 'flex' : 'none';
   $('sHint').textContent = t
     ? 'Flat pieces, measured on the mid surface of the slab'
     : 'Drag to orbit · wheel to zoom';
@@ -1189,7 +1355,8 @@ function setView(v){
             : 'butt joints';
     $('sDims').textContent =
       list.length+' template'+(list.length>1?'s':'')+' · '+
-      total+' slab'+(total>1?'s':'')+' · '+P.wall.toFixed(1)+' cm stock · '+j;
+      total+' slab'+(total>1?'s':'')+' · '+P.wall.toFixed(1)+' cm stock · '+j+
+      ' · cut '+((shrinkScale()-1)*100).toFixed(1)+'% oversize for '+P.clay.toLowerCase();
   }else{
     rebuild();
   }
