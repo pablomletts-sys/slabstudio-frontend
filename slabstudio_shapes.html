@@ -130,7 +130,7 @@ body::before{
 /* ── hoja de controles ───────────────────────────────────── */
 .sheet{
   position:fixed; z-index:36; left:50%; bottom:0; transform:translateX(-50%);
-  width:min(760px, calc(100% - 20px));
+  width:min(880px, calc(100% - 20px));
   background:var(--dz-surface);
   border-radius:var(--dz-r-sheet) var(--dz-r-sheet) 0 0;
   box-shadow:var(--dz-shadow-sheet);
@@ -150,7 +150,7 @@ body::before{
 .sheet-head h2{font:400 1.55rem/1.1 var(--dz-serif); color:var(--dz-strong)}
 .dims{font:400 .72rem/1 var(--dz-mono); color:var(--dz-muted); letter-spacing:.04em}
 
-.controls{display:grid; grid-template-columns:repeat(3,1fr); gap:18px}
+.controls{display:grid; grid-template-columns:repeat(4,1fr); gap:16px}
 .ctrl{display:flex; flex-direction:column; gap:9px}
 .lab{
   display:flex; justify-content:space-between; align-items:baseline;
@@ -276,6 +276,10 @@ input[type=range]:disabled{opacity:.4; cursor:not-allowed}
         <input type="range" id="rD" min="4" max="50" step="0.5">
       </label>
       <label class="ctrl">
+        <span class="lab">Bands <b id="vB">—</b></span>
+        <input type="range" id="rB" min="1" max="12" step="1">
+      </label>
+      <label class="ctrl">
         <span class="lab">Faces <b id="vS">—</b></span>
         <input type="range" id="rS" min="0" max="24" step="1">
       </label>
@@ -296,33 +300,37 @@ input[type=range]:disabled{opacity:.4; cursor:not-allowed}
    exactamente como SlabStudio los corta luego en plantillas.
    ═══════════════════════════════════════════════════════════ */
 
-/* Dos familias. Las geométricas son perfiles rectos de pocos lados;
-   los recipientes son perfiles curvos de revolución. Mismo generador:
-   solo cambian los puntos y si se interpolan o no. */
+/* Esto no es un torno: la pieza se construye con planchas.
+   Cada BANDA del perfil es una plancha — un tronco de cono que se
+   corta plano (sector anular) y se curva — y cada CARA es un panel
+   vertical. El perfil escrito abajo es la intención de la forma; el
+   número de bandas decide en cuántos tramos rectos se aproxima, que
+   es exactamente lo que se corta. Por eso el perfil siempre se ve
+   quebrado, nunca curvo. */
 const GROUPS = [
   { title:'Geometric', items:[
-    { id:'cylinder', name:'Cylinder', sides:56, profile:[[7,0],[7,16]] },
-    { id:'cone',     name:'Cone',     sides:56, profile:[[8.5,0],[3,16]] },
-    { id:'dome',     name:'Dome',     sides:56, arc:true },
+    { id:'cylinder', name:'Cylinder', sides:0, bands:1, profile:[[7,0],[7,16]] },
+    { id:'cone',     name:'Cone',     sides:0, bands:1, profile:[[8.5,0],[3,16]] },
+    { id:'dome',     name:'Dome',     sides:0, bands:4, arc:true },
     // r es el circunradio: el lado mide r·√2, así que la altura de un
     // cubo de verdad es esa misma medida, no un número redondo
-    { id:'cube',     name:'Cube',     sides:4, rot:45, profile:[[8,0],[8,11.3]] },
-    { id:'prism',    name:'Prism',    sides:6, profile:[[8,0],[8,16]] },
-    { id:'pyramid',  name:'Pyramid',  sides:4, rot:45, profile:[[9,0],[3.5,16]] },
+    { id:'cube',     name:'Cube',     sides:4, rot:45, bands:1, profile:[[8,0],[8,11.3]] },
+    { id:'prism',    name:'Prism',    sides:6, bands:1, profile:[[8,0],[8,16]] },
+    { id:'pyramid',  name:'Pyramid',  sides:4, rot:45, bands:1, profile:[[9,0],[3.5,16]] },
   ]},
   { title:'Vessels', items:[
-    { id:'bowl',   name:'Bowl',   sides:64, curve:true,
+    { id:'bowl',   name:'Bowl',   sides:0, bands:3, curve:true,
       profile:[[3,0],[4.2,.6],[6.4,2.6],[8.2,5],[9,7]] },
-    { id:'cup',    name:'Cup',    sides:64, curve:true,
+    { id:'cup',    name:'Cup',    sides:0, bands:2, curve:true,
       profile:[[3.4,0],[3.6,.4],[4,4],[4.1,7],[4.3,9.5]] },
-    { id:'plate',  name:'Plate',  sides:64, curve:true,
+    { id:'plate',  name:'Plate',  sides:0, bands:2, curve:true,
       profile:[[4,0],[5,.5],[8,1.4],[11,2.4]] },
-    { id:'vase',   name:'Vase',   sides:64, curve:true,
+    { id:'vase',   name:'Vase',   sides:0, bands:5, curve:true,
       profile:[[3.5,0],[5.5,2],[7.5,7],[6,11],[3.2,14.5],[3,16],[4.2,17.5]] },
-    { id:'bottle', name:'Bottle', sides:64, curve:true,
+    { id:'bottle', name:'Bottle', sides:0, bands:5, curve:true,
       profile:[[4.5,0],[4.8,1],[5,7],[4.3,9.5],[2.2,12],[1.8,14],[1.9,18]] },
-    // la tetera es el cuerpo: pico y asa no salen de un torno
-    { id:'teapot', name:'Teapot', sides:64, curve:true,
+    // la tetera es el cuerpo: pico y asa son piezas aparte
+    { id:'teapot', name:'Teapot', sides:0, bands:4, curve:true,
       profile:[[3,0],[5.5,.8],[8,4],[7.6,6.2],[5,8.3],[3.2,9]] },
   ]},
 ];
@@ -393,6 +401,30 @@ function buildProfile(s){
   return s.profile;
 }
 
+/* Reduce la curva guía a M tramos rectos repartidos por longitud de
+   arco, no por altura: así los tramos se concentran donde la forma
+   gira, que es donde hacen falta más planchas. Cada tramo resultante
+   es una banda = una plancha. */
+function toBands(guide, M){
+  const d=[0];
+  for(let i=1;i<guide.length;i++)
+    d.push(d[i-1] + Math.hypot(guide[i][0]-guide[i-1][0], guide[i][1]-guide[i-1][1]));
+  const total=d[d.length-1];
+  if(!total) return [guide[0], guide[guide.length-1]];
+
+  const out=[guide[0].slice()];
+  for(let b=1;b<=M;b++){
+    const target=(b/M)*total;
+    let i=1; while(i<d.length-1 && d[i]<target) i++;
+    const t=(target-d[i-1])/((d[i]-d[i-1])||1);
+    out.push([
+      guide[i-1][0] + (guide[i][0]-guide[i-1][0])*t,
+      guide[i-1][1] + (guide[i][1]-guide[i-1][1])*t,
+    ]);
+  }
+  return out;
+}
+
 function buildMesh(prof, N, rotDeg){
   const rot=(rotDeg||0)*Math.PI/180;
   const h=prof[prof.length-1][1];
@@ -412,10 +444,12 @@ function buildMesh(prof, N, rotDeg){
       const j=(i+1)%N;
       faces.push([rings[k][i],rings[k][j],rings[k+1][j],rings[k+1][i]]);
     }
-  // tapas
+  // tapas (base y boca): no son planchas de pared, se marcan aparte
   const top=rings[rings.length-1], bot=rings[0];
-  if(top[0][0]**2+top[0][2]**2 > 0.02) faces.push(top.slice().reverse());
-  faces.push(bot.slice());
+  if(top[0][0]**2+top[0][2]**2 > 0.02){
+    const f=top.slice().reverse(); f.cap=true; faces.push(f);
+  }
+  const fb=bot.slice(); fb.cap=true; faces.push(fb);
 
   return {faces, h, rMax:Math.max(...prof.map(p=>p[0]))};
 }
@@ -492,23 +526,39 @@ function draw(){
     if(n[2]<0) n=n.map(q=>-q);               // siempre hacia el ojo
 
     const lit=n[0]*LIGHT[0]+n[1]*LIGHT[1]+n[2]*LIGHT[2];
-    return {pts, depth, t:0.30+0.62*Math.max(0,lit)};
+    return {pts, depth, cap:!!f.cap, t:0.30+0.62*Math.max(0,lit)};
   }).sort((A,B)=>A.depth-B.depth);
 
+  /* Las costuras son lo que se corta, así que se ven. Con caras
+     planas se marca el panel entero; con banda redonda (plancha
+     curvada) solo los dos aros, que es por donde se une de verdad. */
+  const faceted = P.sides>0;
   polys.forEach(p=>{
     ctx.beginPath();
     p.pts.forEach((q,i)=> i? ctx.lineTo(q[0],q[1]) : ctx.moveTo(q[0],q[1]));
     ctx.closePath();
     ctx.fillStyle=shade(p.t); ctx.fill();
-    // el mismo relleno en el trazo cierra las costuras entre caras
+    // un trazo del propio color cierra el antialiasing entre facetas
+    // de una misma banda, que si no se ve como rayado vertical
     ctx.strokeStyle=ctx.fillStyle; ctx.lineWidth=.7; ctx.stroke();
+
+    ctx.strokeStyle='rgba(74,36,24,.30)'; ctx.lineWidth=1; ctx.lineJoin='round';
+    if(faceted || p.cap){
+      ctx.stroke();
+    }else if(p.pts.length===4){
+      ctx.beginPath();
+      ctx.moveTo(p.pts[0][0],p.pts[0][1]); ctx.lineTo(p.pts[1][0],p.pts[1][1]);
+      ctx.moveTo(p.pts[3][0],p.pts[3][1]); ctx.lineTo(p.pts[2][0],p.pts[2][1]);
+      ctx.stroke();
+    }
   });
 }
 
 /* ── interacción ────────────────────────────────────────── */
 const $=id=>document.getElementById(id);
 let base=null, baseH=0, baseR=0;
-const P={h:0, d:0, sides:0};                 // sides 0 = redonda
+// sides 0 = banda redonda (plancha curvada); >0 = paneles planos
+const P={h:0, d:0, sides:0, bands:1};
 
 /* elegir la forma revela el resto de la interfaz */
 function choose(id){
@@ -519,8 +569,10 @@ function choose(id){
 
   P.h=Math.round(baseH*2)/2;
   P.d=Math.round(baseR*2*2)/2;
-  P.sides = cur.sides>12 ? 0 : cur.sides;
-  $('rH').value=P.h; $('rD').value=P.d; $('rS').value=P.sides;
+  P.sides=cur.sides||0;
+  P.bands=cur.bands||1;
+  $('rH').value=P.h; $('rD').value=P.d;
+  $('rS').value=P.sides; $('rB').value=P.bands;
 
   document.querySelectorAll('.shape').forEach(b=>
     b.setAttribute('aria-pressed', String(b.dataset.id===id)));
@@ -544,17 +596,26 @@ function choose(id){
 function rebuild(){
   if(!cur) return;
   const sr=(P.d/2)/baseR, sy=P.h/baseH;
-  const prof=base.map(([r,y])=>[r*sr, y*sy]);
-  mesh=buildMesh(prof, P.sides||64, cur.rot);
+  const guide=base.map(([r,y])=>[r*sr, y*sy]);
+  const prof=toBands(guide, P.bands);        // tramos rectos = planchas
+  mesh=buildMesh(prof, P.sides||72, cur.rot);
+
   $('vH').textContent=P.h.toFixed(1)+' cm';
   $('vD').textContent=P.d.toFixed(1)+' cm';
+  $('vB').textContent=P.bands;
   $('vS').textContent=P.sides? P.sides : 'Round';
-  $('sDims').textContent=
-    (P.sides? P.sides+' sides' : 'round')+' · ⌀'+P.d.toFixed(1)+' × '+P.h.toFixed(1)+' cm';
+
+  // lo que de verdad se corta: una plantilla por banda, repetida
+  // tantas veces como paneles tenga esa banda
+  const pieces = P.sides ? P.bands*P.sides : P.bands;
+  $('sDims').textContent =
+    '⌀'+P.d.toFixed(1)+' × '+P.h.toFixed(1)+' cm · '+
+    P.bands+' template'+(P.bands>1?'s':'')+' · '+
+    pieces+' slab'+(pieces>1?'s':'');
   draw();
 }
 
-[['rH','h'],['rD','d'],['rS','sides']].forEach(([el,key])=>{
+[['rH','h'],['rD','d'],['rS','sides'],['rB','bands']].forEach(([el,key])=>{
   $(el).addEventListener('input',e=>{ P[key]=parseFloat(e.target.value); rebuild(); });
 });
 
