@@ -477,12 +477,34 @@ function buildMesh(prof, N, rotDeg){
       const j=(i+1)%N;
       faces.push([rings[k][i],rings[k][j],rings[k+1][j],rings[k+1][i]]);
     }
-  // tapas (base y boca): no son planchas de pared, se marcan aparte
-  const top=rings[rings.length-1], bot=rings[0];
-  if(top[0][0]**2+top[0][2]**2 > 0.02){
-    const f=top.slice().reverse(); f.cap=true; faces.push(f);
+  /* La boca va abierta: la pieza es una cáscara de planchas, no un
+     volumen. Donde el perfil cierra solo (radio 0, cúpula o esfera)
+     no hace falta tapa. La base sí es una plancha real. */
+  const bot=rings[0];
+  if(bot[0][0]**2+bot[0][2]**2 > 0.02){
+    const fb=bot.slice(); fb.cap=true; faces.push(fb);
   }
-  const fb=bot.slice(); fb.cap=true; faces.push(fb);
+
+  /* Normal exterior de cada cara, orientada con el radio: así el
+     render sabe si está viendo la pared por fuera o por dentro. */
+  faces.forEach(f=>{
+    const [a,b,c]=f;
+    const u=[b[0]-a[0],b[1]-a[1],b[2]-a[2]];
+    const v=[c[0]-a[0],c[1]-a[1],c[2]-a[2]];
+    let n=[u[1]*v[2]-u[2]*v[1], u[2]*v[0]-u[0]*v[2], u[0]*v[1]-u[1]*v[0]];
+    const m=Math.hypot(...n)||1; n=n.map(q=>q/m);
+
+    let ref;
+    if(f.cap) ref=[0,-1,0];
+    else{
+      let cx=0,cz=0; f.forEach(p=>{cx+=p[0]; cz+=p[2]});
+      cx/=f.length; cz/=f.length;
+      const mr=Math.hypot(cx,cz);
+      ref = mr>1e-6 ? [cx/mr,0,cz/mr] : [0,1,0];
+    }
+    if(n[0]*ref[0]+n[1]*ref[1]+n[2]*ref[2] < 0) n=n.map(q=>-q);
+    f.n=n;
+  });
 
   return {faces, h, rMax:Math.max(...prof.map(p=>p[0]))};
 }
@@ -529,8 +551,11 @@ function project(v,w,h,k){
   return [w/2 + r[0]*k, h/2 - r[1]*k, r[2]];
 }
 
-function shade(t){                           // rampa terracota del kit
-  const a=[232,176,138], b=[122,56,30];
+/* dos rampas: la pared por fuera y la pared por dentro, que al estar
+   en sombra y mirando al revés nunca puede verse igual */
+function shade(t, inside){
+  const a = inside ? [152,106,82] : [232,176,138];
+  const b = inside ? [62,33,21]   : [122,56,30];
   const m=Math.max(0,Math.min(1,t));
   return 'rgb('+a.map((c,i)=>Math.round(c+(b[i]-c)*(1-m))).join(',')+')';
 }
@@ -554,16 +579,14 @@ function draw(){
     const pts=cam.map(r=>[w/2 + r[0]*k, h/2 - r[1]*k]);
     const depth=cam.reduce((s,r)=>s+r[2],0)/cam.length;
 
-    // normal de la cara en el espacio de cámara
-    const [a,b,c]=cam;
-    const u=[b[0]-a[0],b[1]-a[1],b[2]-a[2]];
-    const v=[c[0]-a[0],c[1]-a[1],c[2]-a[2]];
-    let n=[u[1]*v[2]-u[2]*v[1], u[2]*v[0]-u[0]*v[2], u[0]*v[1]-u[1]*v[0]];
-    const m=Math.hypot(...n)||1; n=n.map(q=>q/m);
-    if(n[2]<0) n=n.map(q=>-q);               // siempre hacia el ojo
-
-    const lit=n[0]*LIGHT[0]+n[1]*LIGHT[1]+n[2]*LIGHT[2];
-    return {pts, depth, cap:!!f.cap, t:0.30+0.62*Math.max(0,lit)};
+    // la normal exterior ya viene de la malla; si apunta en contra
+    // del ojo es que estamos viendo esa plancha por dentro
+    const n=rotate(f.n);
+    const outside = n[2] > 0;
+    const nv = outside ? n : [-n[0],-n[1],-n[2]];
+    const lit = nv[0]*LIGHT[0]+nv[1]*LIGHT[1]+nv[2]*LIGHT[2];
+    return {pts, depth, cap:!!f.cap, outside,
+            t: (outside?0.30:0.22) + (outside?0.62:0.44)*Math.max(0,lit)};
   }).sort((A,B)=>A.depth-B.depth);
 
   /* Las costuras son lo que se corta, así que se ven. Con caras
@@ -574,7 +597,7 @@ function draw(){
     ctx.beginPath();
     p.pts.forEach((q,i)=> i? ctx.lineTo(q[0],q[1]) : ctx.moveTo(q[0],q[1]));
     ctx.closePath();
-    ctx.fillStyle=shade(p.t); ctx.fill();
+    ctx.fillStyle=shade(p.t, !p.outside); ctx.fill();
     // un trazo del propio color cierra el antialiasing entre facetas
     // de una misma banda, que si no se ve como rayado vertical
     ctx.strokeStyle=ctx.fillStyle; ctx.lineWidth=.7; ctx.stroke();
