@@ -150,7 +150,7 @@ body::before{
 .sheet-head h2{font:400 1.55rem/1.1 var(--dz-serif); color:var(--dz-strong)}
 .dims{font:400 .72rem/1 var(--dz-mono); color:var(--dz-muted); letter-spacing:.04em}
 
-.controls{display:grid; grid-template-columns:repeat(4,1fr); gap:16px}
+.controls{display:grid; grid-template-columns:repeat(5,1fr); gap:14px}
 .ctrl{display:flex; flex-direction:column; gap:9px}
 .lab{
   display:flex; justify-content:space-between; align-items:baseline;
@@ -308,6 +308,10 @@ input[type=range]:disabled{opacity:.4; cursor:not-allowed}
         <input type="range" id="rD" min="4" max="50" step="0.5">
       </label>
       <label class="ctrl">
+        <span class="lab">Wall <b id="vW">—</b></span>
+        <input type="range" id="rW" min="0.5" max="1.5" step="0.1">
+      </label>
+      <label class="ctrl">
         <span class="lab">Bands <b id="vB">—</b></span>
         <input type="range" id="rB" min="1" max="12" step="1">
       </label>
@@ -458,35 +462,78 @@ function toBands(guide, M){
   return out;
 }
 
-function buildMesh(prof, N, rotDeg){
+/* ═══════════════════════════════════════════════════════════
+   El grosor de la plancha NO es un acabado: cambia la pieza.
+   El perfil que se dibuja es la cara EXTERIOR. De ahí salen:
+     · interior = exterior desplazado t hacia el eje
+     · media    = exterior desplazado t/2
+   La media es la que manda para cortar, porque al curvar una
+   plancha la fibra que no se estira ni se comprime es la del
+   centro. Cortar al radio exterior deja la banda larga de
+   π·t ≈ 2,5 cm con plancha de 8 mm, que no cierra.
+   ═══════════════════════════════════════════════════════════ */
+
+/* Desplaza el perfil hacia el eje una distancia d, con inglete en
+   los quiebres para que las bandas sigan encontrándose. */
+function offsetIn(poly, d){
+  if(d<=1e-9 || poly.length<2) return poly.map(p=>p.slice());
+  const n=poly.length, N=[];
+  for(let i=0;i<n-1;i++){
+    const dx=poly[i+1][0]-poly[i][0], dy=poly[i+1][1]-poly[i][1];
+    const L=Math.hypot(dx,dy)||1;
+    N.push([-dy/L, dx/L]);                   // normal hacia el eje
+  }
+  const out=[];
+  out.push([poly[0][0]+d*N[0][0], poly[0][1]+d*N[0][1]]);
+  for(let i=1;i<n-1;i++){
+    const a=[poly[i][0]+d*N[i-1][0], poly[i][1]+d*N[i-1][1]];
+    const b=[poly[i][0]+d*N[i][0],   poly[i][1]+d*N[i][1]];
+    const da=[poly[i][0]-poly[i-1][0], poly[i][1]-poly[i-1][1]];
+    const db=[poly[i+1][0]-poly[i][0], poly[i+1][1]-poly[i][1]];
+    const den=da[0]*db[1]-da[1]*db[0];
+    if(Math.abs(den)<1e-9){ out.push(b); continue; }   // casi recto
+    const t=((b[0]-a[0])*db[1]-(b[1]-a[1])*db[0])/den;
+    out.push([a[0]+da[0]*t, a[1]+da[1]*t]);
+  }
+  const l=n-2;
+  out.push([poly[n-1][0]+d*N[l][0], poly[n-1][1]+d*N[l][1]]);
+  return out;
+}
+
+/* Cáscara real: pared exterior, pared interior, canto de la boca,
+   base por fuera y suelo por dentro. */
+function buildShell(outer, inner, N, rotDeg){
   const rot=(rotDeg||0)*Math.PI/180;
-  const h=prof[prof.length-1][1];
+  const h=outer[outer.length-1][1];
   // Los vértices se comparten entre caras, así que la pieza se centra
   // aquí, al crear cada anillo — nunca recorriendo las caras después.
-  const rings=prof.map(([r,y])=>{
+  const mk = prof => prof.map(([r,y])=>{
     const ring=[];
     for(let i=0;i<N;i++){
       const a=rot + (i/N)*Math.PI*2;
-      ring.push([r*Math.cos(a), y - h/2, r*Math.sin(a)]);
+      ring.push([Math.max(0,r)*Math.cos(a), y - h/2, Math.max(0,r)*Math.sin(a)]);
     }
     return ring;
   });
+  const O=mk(outer), I=mk(inner);
   const faces=[];
-  for(let k=0;k<rings.length-1;k++)
-    for(let i=0;i<N;i++){
-      const j=(i+1)%N;
-      faces.push([rings[k][i],rings[k][j],rings[k+1][j],rings[k+1][i]]);
-    }
-  /* La boca va abierta: la pieza es una cáscara de planchas, no un
-     volumen. Donde el perfil cierra solo (radio 0, cúpula o esfera)
-     no hace falta tapa. La base sí es una plancha real. */
-  const bot=rings[0];
-  if(bot[0][0]**2+bot[0][2]**2 > 0.02){
-    const fb=bot.slice(); fb.cap=true; faces.push(fb);
-  }
+  const quad=(a,b,c,d,ref)=>{ const f=[a,b,c,d]; f.ref=ref; faces.push(f); };
 
-  /* Normal exterior de cada cara, orientada con el radio: así el
-     render sabe si está viendo la pared por fuera o por dentro. */
+  for(let k=0;k<O.length-1;k++) for(let i=0;i<N;i++){
+    const j=(i+1)%N; quad(O[k][i],O[k][j],O[k+1][j],O[k+1][i],'out');
+  }
+  for(let k=0;k<I.length-1;k++) for(let i=0;i<N;i++){
+    const j=(i+1)%N; quad(I[k][i],I[k][j],I[k+1][j],I[k+1][i],'in');
+  }
+  // canto de la boca: el grosor de la plancha, visto de canto
+  const ot=O[O.length-1], it=I[I.length-1];
+  if(outer[outer.length-1][0]-inner[inner.length-1][0] > 0.01)
+    for(let i=0;i<N;i++){ const j=(i+1)%N; quad(ot[i],ot[j],it[j],it[i],'up'); }
+
+  if(outer[0][0]>0.02){ const f=O[0].slice(); f.ref='down'; f.cap=true; faces.push(f); }
+  if(inner[0][0]>0.02){ const f=I[0].slice().reverse(); f.ref='floor'; f.cap=true; faces.push(f); }
+
+  const REF={down:[0,-1,0], up:[0,1,0], floor:[0,1,0]};
   faces.forEach(f=>{
     const [a,b,c]=f;
     const u=[b[0]-a[0],b[1]-a[1],b[2]-a[2]];
@@ -494,19 +541,20 @@ function buildMesh(prof, N, rotDeg){
     let n=[u[1]*v[2]-u[2]*v[1], u[2]*v[0]-u[0]*v[2], u[0]*v[1]-u[1]*v[0]];
     const m=Math.hypot(...n)||1; n=n.map(q=>q/m);
 
-    let ref;
-    if(f.cap) ref=[0,-1,0];
-    else{
+    let ref=REF[f.ref];
+    if(!ref){                                 // paredes: radial
       let cx=0,cz=0; f.forEach(p=>{cx+=p[0]; cz+=p[2]});
       cx/=f.length; cz/=f.length;
       const mr=Math.hypot(cx,cz);
       ref = mr>1e-6 ? [cx/mr,0,cz/mr] : [0,1,0];
+      if(f.ref==='in') ref=ref.map(q=>-q);    // la interior mira al hueco
     }
     if(n[0]*ref[0]+n[1]*ref[1]+n[2]*ref[2] < 0) n=n.map(q=>-q);
     f.n=n;
+    f.inner = (f.ref==='in' || f.ref==='floor');
   });
 
-  return {faces, h, rMax:Math.max(...prof.map(p=>p[0]))};
+  return {faces, h, rMax:Math.max(...outer.map(p=>p[0]))};
 }
 
 /* ── proyección y pintado ───────────────────────────────── */
@@ -618,7 +666,8 @@ function draw(){
 const $=id=>document.getElementById(id);
 let pts=[];                                  // puntos de control en cm
 // sides 0 = banda redonda (plancha curvada); >0 = paneles planos
-const P={h:0, d:0, sides:0, bands:1};
+// wall = grosor de plancha en cm, 0.5 a 1.5
+const P={h:0, d:0, sides:0, bands:1, wall:0.8};
 
 /* elegir la forma revela el resto de la interfaz */
 function maxY(){ return Math.max(...pts.map(p=>p[1])) || 1; }
@@ -657,27 +706,49 @@ function syncSliders(){
   P.h=Math.round(maxY()*10)/10;
   P.d=Math.round(maxR()*2*10)/10;
   $('rH').value=P.h; $('rD').value=P.d;
-  $('rS').value=P.sides; $('rB').value=P.bands;
+  $('rS').value=P.sides; $('rB').value=P.bands; $('rW').value=P.wall;
+}
+
+/* Longitud desarrollada de la pared sobre la cara media: es lo que
+   mide la plantilla una vez estirada, y lo que cambia con el grosor. */
+function slabRun(mid){
+  let s=0;
+  for(let i=1;i<mid.length;i++)
+    s+=Math.hypot(mid[i][0]-mid[i-1][0], mid[i][1]-mid[i-1][1]);
+  return s;
 }
 
 function rebuild(){
   if(!cur) return;
   const guide = cur.curve ? spline(pts,7) : pts.map(p=>p.slice());
-  const prof=toBands(guide, P.bands);        // tramos rectos = planchas
-  mesh=buildMesh(prof, P.sides||72, cur.rot);
-  drawProfile(guide, prof);
+  const outer = toBands(guide, P.bands);     // tramos rectos = planchas
+  const t = P.wall;
+  const inner = offsetIn(outer, t);
+  const mid   = offsetIn(outer, t/2);
+
+  /* La base es una plancha más: el suelo de dentro queda a la altura
+     de su grosor, salvo en formas que cierran solas por abajo. */
+  const flatBase = outer[0][0] > 0.02;
+  if(flatBase) inner.forEach(p=>{ p[1]=Math.max(p[1], t); });
+  inner.forEach(p=>{ p[0]=Math.max(0, p[0]); });
+
+  mesh=buildShell(outer, inner, P.sides||72, cur.rot);
+  drawProfile(guide, outer, inner);
 
   $('vH').textContent=P.h.toFixed(1)+' cm';
   $('vD').textContent=P.d.toFixed(1)+' cm';
   $('vB').textContent=P.bands;
   $('vS').textContent=P.sides? P.sides : 'Round';
+  $('vW').textContent=P.wall.toFixed(1)+' cm';
 
   // lo que de verdad se corta: una plantilla por banda, repetida
-  // tantas veces como paneles tenga esa banda
-  const pieces = P.sides ? P.bands*P.sides : P.bands;
+  // tantas veces como paneles tenga esa banda. La base suma una.
+  const walls  = P.sides ? P.bands*P.sides : P.bands;
+  const pieces = walls + (flatBase?1:0);
+  const inD = Math.max(0, P.d - 2*t);
   $('sDims').textContent =
-    '⌀'+P.d.toFixed(1)+' × '+P.h.toFixed(1)+' cm · '+
-    P.bands+' template'+(P.bands>1?'s':'')+' · '+
+    '⌀'+P.d.toFixed(1)+' ext · ⌀'+inD.toFixed(1)+' int · '+
+    P.h.toFixed(1)+' cm · '+slabRun(mid).toFixed(1)+' cm of wall · '+
     pieces+' slab'+(pieces>1?'s':'');
   draw();
 }
@@ -691,7 +762,7 @@ $('rD').addEventListener('input',e=>{
   const v=parseFloat(e.target.value), f=(v/2)/maxR();
   pts.forEach(p=>p[0]*=f); P.d=v; rebuild();
 });
-[['rS','sides'],['rB','bands']].forEach(([el,key])=>{
+[['rS','sides'],['rB','bands'],['rW','wall']].forEach(([el,key])=>{
   $(el).addEventListener('input',e=>{ P[key]=parseFloat(e.target.value); rebuild(); });
 });
 
@@ -713,11 +784,11 @@ function pSize(){
 function toCv(p,w,h){ return [PAD.l + p[0]*pk, h-PAD.b - p[1]*pk]; }
 function toCm(x,y,h){ return [Math.max(0,(x-PAD.l)/pk), Math.max(0,(h-PAD.b-y)/pk)]; }
 
-let lastGuide=[], lastBands=[];
-function drawProfile(guide, bandPts){
+let lastGuide=[], lastBands=[], lastInner=[];
+function drawProfile(guide, bandPts, innerPts){
   if(!cur) return;
-  guide=guide||lastGuide; bandPts=bandPts||lastBands;
-  lastGuide=guide; lastBands=bandPts;
+  guide=guide||lastGuide; bandPts=bandPts||lastBands; innerPts=innerPts||lastInner;
+  lastGuide=guide; lastBands=bandPts; lastInner=innerPts;
   const {w,h}=pSize();
   pk=Math.min((w-PAD.l-PAD.r)/maxR(), (h-PAD.t-PAD.b)/maxY());
   pctx.clearRect(0,0,w,h);
@@ -735,6 +806,17 @@ function drawProfile(guide, bandPts){
     pctx.beginPath();
     guide.forEach((p,i)=>{const q=toCv(p,w,h); i?pctx.lineTo(q[0],q[1]):pctx.moveTo(q[0],q[1])});
     pctx.stroke();
+  }
+
+  // el grosor de la plancha, relleno entre cara exterior e interior
+  if(innerPts && innerPts.length===bandPts.length){
+    pctx.beginPath();
+    bandPts.forEach((p,i)=>{const q=toCv(p,w,h); i?pctx.lineTo(q[0],q[1]):pctx.moveTo(q[0],q[1])});
+    for(let i=innerPts.length-1;i>=0;i--){
+      const q=toCv(innerPts[i],w,h); pctx.lineTo(q[0],q[1]);
+    }
+    pctx.closePath();
+    pctx.fillStyle='rgba(184,85,47,.16)'; pctx.fill();
   }
 
   // las bandas: lo que de verdad se construye
