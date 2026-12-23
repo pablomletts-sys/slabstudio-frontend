@@ -172,7 +172,8 @@ body::before{
 }
 .sel:focus{outline:2px solid var(--dz-accent-light); outline-offset:1px}
 .paper{display:flex; gap:6px; align-items:center; margin-right:auto}
-.paper .seg{width:116px}
+.paper .seg{width:104px}
+.paper .ghost{padding:0 13px}
 .ctrl{display:flex; flex-direction:column; gap:9px}
 .lab{
   display:flex; justify-content:space-between; align-items:baseline;
@@ -378,7 +379,9 @@ input[type=range]:disabled{opacity:.4; cursor:not-allowed}
         <button type="button" data-p="A4" class="on">A4</button>
         <button type="button" data-p="A3">A3</button>
       </div>
-      <button class="ghost" id="bPDF">Download PDF</button>
+      <button class="ghost" id="bPDF">PDF</button>
+      <button class="ghost" id="bSVG">SVG</button>
+      <button class="ghost" id="bLaser">Laser</button>
     </div>
     <button class="ghost" id="bClear">← Change shape</button>
     <button class="go" id="bGo">Continue →</button>
@@ -1105,6 +1108,110 @@ function sheetLayout(list, maxW){
   return {place, w:W, h:Math.max(0,y-GAP)};
 }
 
+/* ═══ SVG y stencil láser ══════════════════════════════════
+   Dos salidas distintas del mismo encaje:
+
+   · template — para imprimir y recortar a mano: relleno suave,
+     marcas, etiquetas y la firma visible.
+   · stencil  — para una cortadora láser: solo trazos, a pelo de
+     línea (0,01 mm), y el color dice la operación, que es como
+     leen las máquinas: rojo corta, azul marca, negro graba.
+     Sin firma visible, porque una firma en un archivo de láser
+     no se imprime: se corta en la pieza.
+
+   El SVG lleva mm en width/height y un viewBox 1:1, así que
+   cualquier programa lo abre a tamaño real sin reescalar.
+   ═══════════════════════════════════════════════════════════ */
+const CUT='#FF0000', SCORE='#0000FF', ENGRAVE='#111111';
+
+function esc(s){ return String(s).replace(/[<>&"]/g, c=>
+  ({'<':'&lt;','>':'&gt;','&':'&amp;','"':'&quot;'}[c])); }
+
+function buildSVG(mode){
+  const laser = mode==='stencil';
+  const list=buildTemplates().map(t=>({t, o:outline(t)}));
+  if(!list.length) return null;
+  const maxW=Math.max(600, ...list.map(x=>x.o.w*10));
+  const sheet=sheetLayout(list, maxW);
+  const PAD=10;
+  const W=sheet.w+2*PAD, H=sheet.h+2*PAD;
+  const f=v=>(Math.round(v*1000)/1000);
+  const out=[];
+
+  out.push('<?xml version="1.0" encoding="UTF-8"?>');
+  out.push('<svg xmlns="http://www.w3.org/2000/svg" version="1.1" '+
+           'width="'+f(W)+'mm" height="'+f(H)+'mm" viewBox="0 0 '+f(W)+' '+f(H)+'">');
+  out.push('<title>'+esc('SlabStudio — '+cur.name+(laser?' (laser stencil)':''))+'</title>');
+  out.push('<metadata><rdf:RDF xmlns:rdf="http://www.w3.org/1999/02/22-rdf-syntax-ns#" '+
+    'xmlns:dc="http://purl.org/dc/elements/1.1/"><rdf:Description>'+
+    '<dc:creator>SlabStudio by Diablo Atelier</dc:creator>'+
+    '<dc:rights>© '+new Date().getFullYear()+' Diablo Atelier — slabstudio.diabloatelier.com</dc:rights>'+
+    '<dc:title>'+esc(cur.name)+'</dc:title>'+
+    '<dc:description>'+esc(
+      'wall '+P.wall.toFixed(1)+' cm · '+P.clay+' '+P.shrink.toFixed(1)+'% shrinkage · '+
+      (P.joint==='lap'?'lap '+P.allow+' mm':P.joint)+' joints · drawn 1:1 in mm')+
+    '</dc:description></rdf:Description></rdf:RDF></metadata>');
+
+  sheet.place.forEach(p=>{
+    const X=q=>f(PAD+p.x+q[0]*10), Y=q=>f(PAD+p.base-q[1]*10);
+    out.push('<g id="'+esc(p.it.t.label.replace(/\s+/g,'-').toLowerCase())+'">');
+
+    // contorno: lo que se corta
+    const d=p.it.o.pts.map((q,i)=>(i?'L':'M')+X(q)+' '+Y(q)).join(' ')+' Z';
+    out.push('<path d="'+d+'" fill="'+(laser?'none':'#f3e3da')+'" stroke="'+
+             (laser?CUT:'#b8552f')+'" stroke-width="'+(laser?0.01:0.4)+'"/>');
+
+    // marcas: se graban, no se cortan
+    (p.it.o.marks||[]).forEach(m=>{
+      if(m.t==='line'){
+        out.push('<line x1="'+X(m.a)+'" y1="'+Y(m.a)+'" x2="'+X(m.b)+'" y2="'+Y(m.b)+
+          '" stroke="'+(laser?SCORE:'#8a4a2c')+'" stroke-width="'+(laser?0.01:0.3)+'"'+
+          (m.dash?' stroke-dasharray="1.5,1.5"':'')+'/>');
+      }else{
+        const room=Math.min(p.it.o.w,p.it.o.h)*10;
+        const fs=m.big?Math.max(6,Math.min(16,room*0.24)):2.6;
+        out.push('<text x="'+X(m.p)+'" y="'+f(parseFloat(Y(m.p))+fs*0.35)+
+          '" font-size="'+f(fs)+'" text-anchor="middle" fill="'+(laser?ENGRAVE:'#8a7b72')+
+          '" font-family="sans-serif">'+esc(m.s)+'</text>');
+      }
+    });
+
+    if(!laser){
+      out.push('<text x="'+f(PAD+p.x)+'" y="'+f(PAD+p.base+5)+
+        '" font-size="3.2" fill="#3a2a24" font-family="sans-serif">'+
+        esc(p.it.t.label+(p.it.t.count>1?'  ×'+p.it.t.count:'')+'   '+tplDims(p.it.t))+'</text>');
+      const bev=tplBevel(p.it.t);
+      if(bev) out.push('<text x="'+f(PAD+p.x)+'" y="'+f(PAD+p.base+9.5)+
+        '" font-size="2.8" fill="#b8552f" font-family="sans-serif">'+esc(bev)+'</text>');
+    }
+    out.push('</g>');
+  });
+
+  // firma visible solo en la hoja de imprimir
+  if(!laser)
+    out.push('<text x="'+f(W-PAD)+'" y="'+f(H-2)+'" font-size="2.6" text-anchor="end" '+
+      'fill="#8a7b72" font-family="sans-serif">'+esc(
+      'SlabStudio by Diablo Atelier · slabstudio.diabloatelier.com · 1:1 · '+
+      cur.name+' · wall '+P.wall.toFixed(1)+' cm · '+P.clay+' '+P.shrink.toFixed(1)+'%')+'</text>');
+
+  out.push('</svg>');
+  return out.join('\n');
+}
+
+function downloadSVG(mode){
+  const s=buildSVG(mode);
+  if(!s) return;
+  const blob=new Blob([s], {type:'image/svg+xml'});
+  const a=document.createElement('a');
+  a.href=URL.createObjectURL(blob);
+  a.download='slabstudio-'+cur.id+(mode==='stencil'?'-laser':'')+'.svg';
+  a.click();
+  setTimeout(()=>URL.revokeObjectURL(a.href), 2000);
+  $('sHint').textContent = mode==='stencil'
+    ? 'Laser SVG: red cuts · blue scores · black engraves'
+    : 'SVG at 1:1 in millimetres';
+}
+
 function exportPDF(){
   const J=(window.jspdf&&window.jspdf.jsPDF)||window.jsPDF;
   if(!J){ $('sHint').textContent='PDF library still loading — try again in a moment'; return; }
@@ -1284,6 +1391,8 @@ $('segP').addEventListener('click',e=>{
   $('segP').querySelectorAll('button').forEach(x=>x.classList.toggle('on',x===b));
 });
 $('bPDF').addEventListener('click',exportPDF);
+$('bSVG').addEventListener('click',()=>downloadSVG('template'));
+$('bLaser').addEventListener('click',()=>downloadSVG('stencil'));
 
 /* ═══ editor de perfil ═════════════════════════════════════
    El eje de giro es el borde izquierdo: cada punto es un radio
