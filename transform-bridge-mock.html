@@ -1,0 +1,23 @@
+<!DOCTYPE html><html><head><meta charset="utf-8"><title>TransForm (mock)</title></head>
+<body><pre id="log">esperando…</pre>
+<script>
+// TransForm de mentira: solo para probar el contrato del puente
+let got=null;
+addEventListener('message', e=>{
+  const m=e.data;
+  if(!m || m.protocol!=='diablo.piece/1' || got) return;
+  got=m;
+  document.getElementById('log').textContent =
+    'recibidas '+m.pieces.length+' piezas de '+m.from+' ('+m.title+')';
+  // dibujar una línea horizontal a media altura de la primera banda
+  const p=m.pieces.find(x=>x.band===0);
+  const xs=p.outline.map(q=>q[0]), ys=p.outline.map(q=>q[1]);
+  const y=(Math.min(...ys)+Math.max(...ys))/2;
+  const pts=[]; for(let i=0;i<=20;i++)
+    pts.push([Math.min(...xs)+(Math.max(...xs)-Math.min(...xs))*i/20, y]);
+  e.source.postMessage({protocol:'diablo.stencil/1', to:'slabstudio',
+                        strokes:[{piece:p.id, space:'cm', pts}]}, '*');
+  document.getElementById('log').textContent += ' · stencil devuelto';
+});
+addEventListener('load', ()=>{ if(opener) opener.postMessage({protocol:'diablo.ready/1'},'*'); });
+</script></body></html>

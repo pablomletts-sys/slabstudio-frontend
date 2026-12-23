@@ -417,6 +417,7 @@ input[type=range]:disabled{opacity:.4; cursor:not-allowed}
       <button class="ghost" id="bPDF">PDF</button>
       <button class="ghost" id="bSVG">SVG</button>
       <button class="ghost" id="bLaser">Laser</button>
+      <button class="ghost" id="bTF">TransForm →</button>
     </div>
     <button class="ghost" id="bClear">← Change shape</button>
     <button class="ghost" id="bShare">Share</button>
@@ -1842,6 +1843,152 @@ $('bSave').addEventListener('click',saveToLibrary);
 $('bPDF').addEventListener('click',exportPDF);
 $('bSVG').addEventListener('click',()=>downloadSVG('template'));
 $('bLaser').addEventListener('click',()=>downloadSVG('stencil'));
+$('bTF').addEventListener('click',openInTransForm);
+
+/* ═══ puente con TransForm ═════════════════════════════════
+   SlabStudio manda las piezas desplegadas; TransForm devuelve
+   los stencils dibujados sobre ellas.
+
+   La decisión que lo sostiene: lo que vuelve se guarda en
+   coordenadas de superficie (u,v), no en centímetros. TransForm
+   dibuja en el plano, en cm sobre la pieza, porque es lo único
+   que sabe; al entrar aquí se invierte el desplegado y pasa a
+   (u,v). A partir de ahí el stencil es de la PIEZA, no del
+   dibujo: cambias el diámetro, las bandas o la contracción y
+   sigue donde tiene que estar.
+
+   El transporte es postMessage contra una ventana abierta, no
+   la URL: las piezas son polilíneas de cientos de puntos y no
+   caben en un hash; y además hace falta que vuelva algo.
+   ═══════════════════════════════════════════════════════════ */
+const TRANSFORM_URL = window.SS_TRANSFORM_URL ||
+  'https://transfer-laser-diablo.netlify.app/';
+const BRIDGE_SEND = 'diablo.piece/1';
+const BRIDGE_BACK = 'diablo.stencil/1';
+
+/* Invertir el desplegado: de un punto en cm sobre la pieza plana
+   al (u,v) de la superficie. Es el camino de vuelta exacto de
+   devPoint, no una aproximación. */
+function devInverse(mid, tilts, k, pt, lap){
+  const r1=mid[k][0], r2=mid[k+1][0];
+  const dr=r2-r1, dy=mid[k+1][1]-mid[k][1], L=Math.hypot(dr,dy);
+  let phi;
+  if(Math.abs(dr)<0.02){
+    phi = pt[0]/(r1||1);
+  }else{
+    const sinA=Math.abs(dr)/L;
+    const th=Math.atan2(pt[0], pt[1]);
+    phi=(th + bandAng(mid,k,lap)/2)/sinA;
+  }
+  const a=ringPt(mid,tilts,k,phi), b=ringPt(mid,tilts,k+1,phi);
+  let v;
+  if(Math.abs(dr)<0.02){
+    v=(pt[1]-a[1])/((b[1]-a[1])||1);
+  }else{
+    const s=Math.hypot(pt[0],pt[1]), r=Math.abs(s*dr/L);
+    v=(r-a[0])/((b[0]-a[0])||1);
+  }
+  return [phi/(2*Math.PI), Math.max(0, Math.min(1, v))];
+}
+
+function bridgePayload(){
+  const list=buildTemplates();
+  const lap = P.joint==='lap' ? P.allow/10 : 0;
+  return {
+    protocol: BRIDGE_SEND,
+    from: 'slabstudio',
+    title: cur.name,
+    units: 'cm',                       // todo 1:1, sin escalar
+    shrinkage: P.shrink,
+    wall: P.wall,
+    joint: P.joint,
+    pieces: list.map((t,i)=>{
+      const o=outline(t);
+      const band = /^Band (\d+)/.exec(t.label);
+      return {
+        id: t.label.replace(/\s+/g,'-').toLowerCase(),
+        label: t.label,
+        count: t.count,
+        kind: t.kind,
+        band: band ? (+band[1]-1) : null,   // null = base, no tiene superficie
+        outline: o.pts.map(q=>[+q[0].toFixed(3), +q[1].toFixed(3)]),
+        origin: [+( -Math.min(...o.pts.map(p=>p[0])) ).toFixed(3), 0],
+        existing: (o.deco||[]).map(s=>s.map(q=>[+q[0].toFixed(3), +q[1].toFixed(3)])),
+      };
+    }),
+  };
+}
+
+/* Los trazos vuelven en cm sobre la pieza; aquí se convierten. */
+function acceptStencils(msg){
+  if(!msg || msg.protocol!==BRIDGE_BACK || !Array.isArray(msg.strokes)) return 0;
+  const lap = P.joint==='lap' ? P.allow/10 : 0;
+  const byId={};
+  bridgePayload().pieces.forEach(p=>{ byId[p.id]=p; });
+  let n=0;
+  const add=[];
+  msg.strokes.forEach(st=>{
+    const piece=byId[st.piece];
+    if(!piece || piece.band===null) return;    // la base no lleva superficie
+    const pts=(st.pts||[]).map(q=>
+      st.space==='uv' ? [q[0],q[1]]
+                      : devInverse(lastMid, P.tilts, piece.band,
+                                   [q[0]-piece.origin[0], q[1]], lap));
+    if(pts.length>1){ add.push({k:piece.band, pts}); n++; }
+  });
+  if(n){
+    P.strokes=(P.strokes||[]).concat(add);
+    P.deco.on=true;
+    rebuild();
+    if(view==='templates') setView('templates');
+  }
+  return n;
+}
+
+let bridgeWin=null, bridgeTimer=0;
+
+function openInTransForm(){
+  if(!cur) return;
+  const payload=bridgePayload();
+  bridgeWin=window.open(TRANSFORM_URL, 'transform');
+  if(!bridgeWin){
+    $('sHint').textContent='Allow pop-ups for this site to open TransForm';
+    return;
+  }
+  $('sHint').textContent='Opening TransForm…';
+
+  // La otra ventana tarda en cargar y no sabemos cuánto, así que
+  // se le ofrece la carga cada poco hasta que conteste.
+  let tries=0;
+  clearInterval(bridgeTimer);
+  bridgeTimer=setInterval(()=>{
+    if(++tries>40){                    // ~12 s
+      clearInterval(bridgeTimer);
+      $('sHint').textContent =
+        'TransForm did not answer — use the SVG button and open it there by hand';
+      return;
+    }
+    try{ bridgeWin.postMessage(payload, '*'); }catch(e){}
+  }, 300);
+}
+
+window.addEventListener('message', e=>{
+  const m=e.data;
+  if(!m || typeof m!=='object') return;
+  if(m.protocol==='diablo.ready/1'){        // TransForm dice que ya está
+    clearInterval(bridgeTimer);
+    try{ bridgeWin && bridgeWin.postMessage(bridgePayload(), '*'); }catch(err){}
+    $('sHint').textContent='Pieces sent to TransForm';
+    return;
+  }
+  if(m.protocol===BRIDGE_BACK){
+    clearInterval(bridgeTimer);
+    const n=acceptStencils(m);
+    $('sHint').textContent = n
+      ? n+' stencil'+(n>1?'s':'')+' brought back from TransForm'
+      : 'TransForm sent nothing this tool could place';
+  }
+});
 
 /* ═══ guardar, compartir y cuenta ══════════════════════════
    Tres capas distintas, y conviene no confundirlas:
