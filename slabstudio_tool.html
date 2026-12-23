@@ -2860,7 +2860,12 @@ function setLanguage(code, skipSave){
 function _i18nInit(){
   _i18nCaptureEnglish();
   let saved = null;
-  try { saved = localStorage.getItem('slabstudio_lang'); } catch(e){}
+  // ?lang=xx from another Diablo tool wins over what is saved (DESIGN.md §11)
+  try {
+    const q = new URLSearchParams(location.search).get('lang');
+    if (q && I18N_LANGS.some(l=>l[0]===q)) { saved = q; localStorage.setItem('slabstudio_lang', q); }
+  } catch(e){}
+  if (!saved) { try { saved = localStorage.getItem('slabstudio_lang'); } catch(e){} }
   if (!saved) {
     const nav = (navigator.language || 'en').slice(0,2).toLowerCase();
     if (I18N_LANGS.some(l=>l[0]===nav)) saved = nav;
