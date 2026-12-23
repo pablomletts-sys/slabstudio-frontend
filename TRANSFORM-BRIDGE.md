@@ -35,6 +35,7 @@ también funciona.
 {
   "protocol": "diablo.piece/1",
   "from": "slabstudio",        // o "slipform"
+  "lang": "es",                // opcional: idioma de pantalla del usuario (pista)
   "title": "Vase",
   "units": "cm",               // siempre cm, siempre 1:1
   "shrinkage": 12,             // % ya aplicado a las piezas
@@ -111,3 +112,13 @@ que cargue el script.
 La herramienta lo dice y sugiere el botón **Laser**, que baja el mismo
 desplegado como SVG 1:1 para abrirlo a mano. El puente es una comodidad, no
 una dependencia.
+
+## Idioma
+
+Dos idiomas, cada uno con su trabajo. **Los datos del puente van siempre en
+inglés** (claves, `kind`, `from`, ids): ninguna herramienta lee texto
+traducido de otra. El **idioma de pantalla** lo elige el usuario en cada
+herramienta y viaja como pista: la herramienta que abre otra añade `?lang=xx`
+a la URL (`xx` ∈ `en es fr pt ru ar`), y la receptora, si lo soporta, lo
+adopta y lo guarda. El campo `lang` del mensaje `diablo.piece/1` es opcional y
+solo repite esa pista. Ver `design/DESIGN.md` §11 en `slipform`.

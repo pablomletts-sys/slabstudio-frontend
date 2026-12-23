@@ -1863,6 +1863,9 @@ $('bTF').addEventListener('click',openInTransForm);
    ═══════════════════════════════════════════════════════════ */
 const TRANSFORM_URL = window.SS_TRANSFORM_URL ||
   'https://transfer-laser-diablo.netlify.app/';
+/* Idioma de pantalla: el enlace lleva ?lang=xx (DESIGN.md §11). Los datos del puente van siempre en inglés. */
+function displayLang(){try{return localStorage.getItem('slabstudio_lang')||(navigator.language||'en').slice(0,2).toLowerCase();}catch(e){return 'en';}}
+function toolUrl(u){try{const x=new URL(u);x.searchParams.set('lang',displayLang());return x.toString();}catch(e){return u;}}
 const BRIDGE_SEND = 'diablo.piece/1';
 const BRIDGE_BACK = 'diablo.stencil/1';
 
@@ -1897,6 +1900,7 @@ function bridgePayload(){
   return {
     protocol: BRIDGE_SEND,
     from: 'slabstudio',
+    lang: displayLang(),               // pista opcional de idioma de pantalla
     title: cur.name,
     units: 'cm',                       // todo 1:1, sin escalar
     shrinkage: P.shrink,
@@ -1950,7 +1954,7 @@ let bridgeWin=null, bridgeTimer=0;
 function openInTransForm(){
   if(!cur) return;
   const payload=bridgePayload();
-  bridgeWin=window.open(TRANSFORM_URL, 'transform');
+  bridgeWin=window.open(toolUrl(TRANSFORM_URL), 'transform');
   if(!bridgeWin){
     $('sHint').textContent='Allow pop-ups for this site to open TransForm';
     return;
