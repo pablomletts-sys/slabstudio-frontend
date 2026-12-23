@@ -1,55 +1,377 @@
-# SlabStudio — Diablo Atelier design kit
+# Diablo Atelier — sistema de diseño de las herramientas
 
-El sitio usa el kit de diseño de Diablo Atelier, extraído de SlipForm
-(`pablomletts-sys/slipform`, carpeta `design/`).
+Este documento describe **cómo se construye una herramienta de Diablo
+Atelier**: no solo los colores, sino la arquitectura de pantalla, las barras,
+el recorrido del usuario y las convenciones de salida.
 
-- `ds-tokens.css` — tokens `--dz-*` del kit, **más una capa puente** al final.
-- `ds-components.css` — componentes `.n-*` del kit, disponibles para markup nuevo.
+Nació del kit de SlipForm y se completó construyendo el generador de formas de
+SlabStudio (`slabstudio_shapes.html`), que es hoy la implementación de
+referencia. **SlipForm, Glaze Lab, TransForm, CookieForm y las herramientas
+que vengan deben seguirlo.** Cuando una regla y el código discrepen, manda este
+documento; si el código tiene razón, se actualiza el documento.
 
-Las dos hojas se enlazan desde cada página antes de su `<style>`.
+---
 
-## La capa puente
+## 1. Principios
 
-SlabStudio ya tenía ~57 nombres de token propios (`--tc`, `--cream`, `--kiln`…)
-usados en más de mil sitios. En vez de reescribir cada referencia, el puente
-reapunta esos nombres a los valores del kit:
+Cinco reglas que explican casi todas las decisiones de abajo.
+
+1. **El papel es el fondo, el blanco flota.** El lienzo siempre es papel cálido
+   con trama de puntos. El blanco está reservado a superficies que flotan
+   encima: barras, tarjetas, hojas. Una sección a sangre en blanco rompe el
+   sistema.
+2. **El trabajo ocupa el centro; la interfaz lo rodea sin taparlo.** Las barras
+   flotan en los bordes y el encuadre del contenido reserva su hueco. Nada que
+   el usuario esté mirando queda debajo de un panel.
+3. **La interfaz aparece cuando hace falta.** Al abrir solo hay lo necesario
+   para empezar. Los controles, los pasos y las acciones salen al elegir.
+   Una pantalla llena de controles apagados es ruido.
+4. **Una sola terracota.** Hay un acento y es `--dz-accent`. Más de uno y la
+   jerarquía desaparece.
+5. **El verde solo significa correcto.** No es decorativo, no es un color de
+   marca, no se usa para categorías. Verde = esto está bien.
+
+---
+
+## 2. Tokens
+
+Viven en `ds-tokens.css`. **Ninguna herramienta define colores a mano.**
 
 ```css
---tc:var(--dz-accent);  --cream:var(--dz-bg);  --kiln:var(--dz-ink);  …
+:root{
+  /* fondo */
+  --dz-bg:#f2ebe2;          /* papel */
+  --dz-dot:#dccdbc;         /* trama de puntos */
+
+  /* superficies que flotan */
+  --dz-surface:#ffffff;     /* barras, tarjetas, hojas */
+  --dz-surface-2:#f6f5f0;   /* superficie secundaria, hover */
+  --dz-input:#faf9f6;       /* campos */
+  --dz-seg:#ecebe5;         /* fondo de control segmentado, raíl de slider */
+
+  /* líneas */
+  --dz-line:#e6dccf;        --dz-line-strong:#d6c8bd;
+
+  /* tinta */
+  --dz-ink:#4a2418;         /* botón primario, sombras */
+  --dz-strong:#2a1d18;      /* titulares, valores */
+  --dz-text:#3a2a24;        /* texto */
+  --dz-text-2:#5a4a42;      /* texto secundario */
+  --dz-muted:#8a7b72;       /* etiquetas, pistas */
+
+  /* acento, uno solo */
+  --dz-accent:#b8552f;      --dz-accent-soft:#f3dccd;  --dz-accent-light:#e8b08a;
+
+  /* estado */
+  --dz-ok:#1c7a55;          --dz-ok-soft:#dcf3e9;      --dz-bad:#b3401f;
+
+  /* sombras */
+  --dz-shadow:0 1px 2px rgba(74,36,24,.07), 0 8px 24px rgba(74,36,24,.09);
+  --dz-shadow-sheet:0 -1px 2px rgba(74,36,24,.05), 0 10px 40px rgba(74,36,24,.16);
+
+  /* radios */
+  --dz-r-pill:999px;  --dz-r-sheet:24px;  --dz-r-card:14px;  --dz-r-input:12px;
+
+  /* tipografía */
+  --dz-font:'Figtree','DM Sans',system-ui,sans-serif;   /* interfaz */
+  --dz-serif:'Fraunces',Georgia,serif;                  /* titulares */
+  --dz-mono:'Spline Sans Mono',ui-monospace,monospace;  /* números y etiquetas */
+}
 ```
 
-Así el CSS existente adopta el kit sin tocarse. Para código nuevo, usá
-directamente `--dz-*`.
+### Tipografía
 
-De paso quedó resuelta una deriva previa: `--tc` tenía tres valores distintos
-según la página (`#C4522A`, `#b85c38`, `#9e5a3c`). Ahora hay una sola
-terracota, `--dz-accent` (#b8552f).
+| Rol | Familia | Uso |
+|---|---|---|
+| Titulares | **Fraunces** 400 | Título de la hoja, nombre de la pieza. Serif de contraste suave, con movimiento. |
+| Interfaz | **Figtree** 400–700 | Botones, etiquetas, texto corrido. |
+| Números | **Spline Sans Mono** 400–500 | Medidas, cotas, migajas, pistas. Todo lo que el usuario compara columna a columna. |
 
-## Zonas que NO siguen el kit (a propósito)
+Newsreader / Inter / IBM Plex Mono fue la combinación anterior y **ya no se
+usa**: resultaba rígida. Si una herramienta las tiene, se migran.
 
-Cambiarlas rompe cosas reales:
+Las etiquetas de control van en mono, mayúsculas, `letter-spacing:.11em`,
+tamaño `.68rem`, color `--dz-muted`; su **valor** va al final de la misma
+línea en `--dz-strong`.
 
-1. **Salida impresa.** El SVG de las plantillas lleva `fill="#FAF8F5"` de fondo
-   y las variables `--c-*` (`--c-fold`, `--c-score`, `--c-grid`…) definen las
-   líneas de corte, plegado y marcado. Son colores funcionales sobre papel, no
-   decoración. Todo `<script>` de `slabstudio_tool.html` y toda declaración
-   `--c-*` quedan fuera del mapeo de color.
-2. **Slabby** (`#ef9f27`). La mascota es un activo de marca con su propio
-   ámbar; no se funde con la terracota.
-3. **`#b8aea4`.** Es el texto apagado *sobre las tarjetas oscuras* de precios.
-   Mapearlo al apagado del kit (#8a7b72) lo dejaría ilegible sobre `--dz-ink`.
+### Trama de fondo
 
-## Reglas de uso
+Fija, detrás de todo, nunca scrollea:
 
-Las del kit (`slipform/design/DESIGN.md`). Las dos que más se rompen solas:
+```css
+body::before{
+  content:''; position:fixed; inset:0; z-index:0; pointer-events:none;
+  background:radial-gradient(var(--dz-dot) 1.2px, transparent 1.4px);
+  background-size:22px 22px;
+}
+```
 
-- **El blanco flota.** La página es papel (`--dz-bg`); el blanco se reserva
-  para superficies que flotan encima (tarjetas, barras, píldoras). Una sección
-  a sangre completa va en papel, no en blanco.
-- **Verde solo significa OK.** Nunca como color decorativo.
+---
 
-## Reaplicar
+## 3. Arquitectura de pantalla
 
-`apply_kit.py` (en el historial del chat) hace la conversión mecánica con las
-protecciones de arriba. Para páginas nuevas alcanza con enlazar las dos hojas
-y usar `--dz-*`.
+Cinco zonas fijas. Ninguna scrollea con el documento; el contenido se encuadra
+en el hueco que dejan.
+
+```
+┌─────────────────────────────────────────────────────────┐
+│  ◖marca◗  ◖migaja◗                    ◖acciones/cuenta◗ │ barra superior
+│              ◖ 1 ✓ · 2 · 3 · 4 · 5 ◗                    │ pasos
+│ ┌──────┐                                      ┌───────┐ │
+│ │ raíl │            ESCENARIO                 │ panel │ │
+│ │ izq. │          (el trabajo)                │ dcho. │ │
+│ └──────┘                                      └───────┘ │
+│                                                   ◉ ◉   │ herramientas
+│        ╭────────────────────────────────────╮           │
+│        │  hoja de controles                 │           │ hoja
+│        ╰────────────────────────────────────╯           │
+└─────────────────────────────────────────────────────────┘
+```
+
+### Barra superior — `z-index:40`
+
+`position:fixed; top:12px; left:14px; right:14px`, `pointer-events:none` en el
+contenedor y `auto` en los hijos, para que el hueco entre pastillas no capture
+clics.
+
+**No es una barra: son pastillas sueltas.** Marca, migaja y acciones van cada
+una en su pastilla, `height:40px`, `padding:0 16px`, `--dz-r-pill`,
+`rgba(255,255,255,.86)` con `backdrop-filter:blur(10px)` y `--dz-shadow`.
+
+- **Marca**: cuadro de acento 22px radio 6 + nombre en 600 `.96rem`, `.05em`.
+- **Migaja**: mono `.7rem`, `.12em`, mayúsculas, `--dz-muted`, con `›` delante.
+- **Acciones**: `margin-left:auto`.
+
+### Pasos — `z-index:38`, `top:66px`, centrado
+
+Pastilla única con `padding:5px` sobre `rgba(255,255,255,.9)`. Cada paso:
+`padding:7px 15px`, mono-mayúscula 600 `.72rem`, con un disco de 18px delante.
+
+| Estado | Fondo | Texto | Disco |
+|---|---|---|---|
+| Pendiente | — | `--dz-muted` | `--dz-seg` |
+| Activo | `--dz-accent-soft` | `--dz-accent` | acento, texto blanco |
+| Hecho | — | `--dz-ok` | `--dz-ok-soft`, con `✓` en lugar del número |
+
+**Aparece al empezar, no antes.** Y el número se sustituye por `✓` al
+completarse: un paso hecho no necesita su número.
+
+### Raíl izquierdo — `z-index:35`
+
+Tarjeta blanca `--dz-r-sheet`, `left:18px`, centrada en vertical, 182px.
+Es el **selector de materia prima** de la herramienta: formas en SlabStudio,
+moldes en SlipForm, recetas base en Glaze.
+
+Dentro va agrupado por familias, con un encabezado mono-mayúscula `.6rem`
+`.16em` y rejilla de 2 columnas. Cada ítem: icono de línea 30px sobre texto
+`.68rem`. Activo = `--dz-accent-soft` con el icono en acento.
+
+Los iconos son **de línea, `stroke-width:1.5`, sin relleno**, en `viewBox`
+cuadrado. Nunca iconos macizos ni de dos colores.
+
+### Escenario
+
+Lo que el usuario mira. El encuadre descuenta por JS el alto de la barra, el de
+la hoja y el ancho del raíl y del panel derecho:
+
+```js
+stage.style.paddingTop    = (hayTrabajo ? 124 : 86) + 'px';
+stage.style.paddingBottom = (altoDeLaHoja + 22) + 'px';
+stage.style.paddingLeft   = anchoPantalla > 760  ? 232 : 0;
+stage.style.paddingRight  = (hayTrabajo && anchoPantalla > 1080) ? 340 : 0;
+```
+
+**Esto no es opcional.** Sin ello la pieza queda debajo de la hoja y el usuario
+no se entera de que le falta ver media pantalla.
+
+### Panel derecho — `z-index:34`, `right:72px; top:112px`, 252px
+
+Tarjeta blanca para la **edición fina**: el editor de perfil en SlabStudio, la
+curva de cocción en Glaze. Cabecera con título serif `1.05rem` y un contador
+mono a la derecha. Pie con una pista mono `.6rem` centrada que enumera los
+gestos disponibles.
+
+Se oculta a menos de 1080px y en las vistas de salida.
+
+### Herramientas redondas — `z-index:30`, `right:18px`, centradas
+
+Botones de 40px, círculo blanco con `--dz-shadow`, glifo en `--dz-text-2` que
+pasa a acento en hover. Solo acciones sobre la **vista**, nunca sobre el
+documento: encuadrar, reiniciar, girar. Dos o tres como mucho.
+
+### Hoja inferior — `z-index:36`
+
+```css
+position:fixed; bottom:0; left:50%; transform:translateX(-50%);
+width:min(880px, calc(100% - 20px));
+border-radius:24px 24px 0 0;
+box-shadow:var(--dz-shadow-sheet);
+max-height:46vh; display:flex; flex-direction:column;
+```
+
+Tres partes:
+
+1. **Asa**: 46×4px, `--dz-line-strong`, radio completo, centrada.
+2. **Cuerpo** (`padding:10px 26px 18px; overflow-y:auto`): antetítulo mono
+   `.64rem` `.16em` con el paso, titular serif `1.55rem`, cota mono al lado, y
+   la rejilla de controles.
+3. **Pie** (`padding:13px 20px 15px`, borde superior `--dz-line`): pista a la
+   izquierda con `margin-right:auto`, y los botones a la derecha.
+
+En SlipForm la hoja es de 600px porque es mobile-first. En herramientas de
+escritorio con rejillas anchas **se usa 880px**: forzar 600 deja los controles
+apretados. El lenguaje del kit se mantiene; cambia la escala.
+
+---
+
+## 4. Controles
+
+Rejilla: `repeat(auto-fit, minmax(142px, 1fr))`, `gap:14px 16px`. Un control
+que necesite toda la fila usa `grid-column:1/-1`.
+
+| Control | Cuándo | Forma |
+|---|---|---|
+| **Slider** | magnitud continua | raíl 4px `--dz-seg`, pulgar 17px de acento con borde blanco de 2px |
+| **Segmentado** | 2–3 opciones excluyentes | `.seg` pastilla sobre `--dz-seg`, `padding:3px`; activo en blanco con texto de acento |
+| **Select** | 4+ opciones excluyentes | `--dz-input`, borde `--dz-line`, `--dz-r-input`, `padding:7px 9px` |
+| **Casilla numérica** | valor exacto, repetido N veces | 46px, radio 8, mono centrado |
+| **Botón fantasma** | acción secundaria | 38px, blanco, borde `--dz-line` |
+| **Botón primario** | la acción que avanza | 38px, fondo `--dz-ink`, hover `--dz-accent` |
+
+Un control que no aplica **se atenúa, no se esconde**: `opacity:.38;
+pointer-events:none`. Desaparecer mueve la rejilla y desorienta; atenuar enseña
+que existe y cuándo serviría.
+
+Los controles **leen el documento, no lo imponen.** Si el usuario edita por
+otra vía (arrastrando un punto, por ejemplo), los valores se actualizan solos.
+Nunca al revés.
+
+---
+
+## 5. El recorrido del usuario
+
+El patrón, en cinco tiempos. Vale para cualquier herramienta de la casa.
+
+**1 · Lienzo vacío.** Al abrir hay papel, el raíl con las opciones de partida y
+un estado vacío centrado: icono de línea punteada 92px en `--dz-line-strong`,
+titular serif `2.35rem`, y una o dos frases diciendo qué pasará después. Ni
+pasos, ni hoja, ni herramientas.
+
+**2 · Elegir revela.** Al escoger del raíl aparecen a la vez los pasos, la hoja
+de controles, el panel derecho y las herramientas. El paso 1 pasa a `✓` y el 2
+a activo.
+
+**3 · Ajustar en vivo.** Todo cambio —slider, casilla, arrastre de un punto—
+rehace el modelo y repinta en el mismo gesto. Sin botón de «aplicar». Si una
+operación no puede ir en vivo, es que está mal planteada.
+
+**4 · Salida.** El botón primario cambia la vista, no la página: mismo lienzo,
+mismo marco, contenido distinto. En la vista de salida se ocultan el panel de
+edición y los controles del documento, y el pie cambia a las descargas. El
+primario pasa a `Back to …`.
+
+**5 · Persistencia, en tres capas que no se mezclan.**
+
+- **Borrador** en `localStorage`, sin cuenta, guardado con retardo. Falla en
+  silencio: un borrador nunca puede romper la herramienta.
+- **Enlace**: el documento entero codificado en el hash de la URL
+  (`#d=<base64url>`). Compartir no necesita servidor ni que el otro tenga
+  cuenta. **Al abrir, el enlace manda sobre el borrador**: lo que alguien te
+  comparte no puede perder contra lo que tuvieras tú en esa pestaña.
+- **Biblioteca** en el servidor, con cuenta. Las tres capas conviven; las dos
+  primeras funcionan con el backend caído.
+
+### Retroalimentación
+
+No hay toasts flotantes. **La pista del pie de la hoja es la línea de estado**:
+ahí se escribe «Link copied…», «Saved…», «Could not save: …». Está donde el
+usuario acaba de pulsar y no tapa nada.
+
+---
+
+## 6. Lienzos y dibujo
+
+Para herramientas que pintan en `<canvas>` o SVG.
+
+- **Rampa de material**: de `rgb(232,176,138)` a `rgb(122,56,30)`, interpolada
+  por la luz. Es la terracota del acento llevada a volumen.
+- **Interior**: rampa propia, de `rgb(152,106,82)` a `rgb(62,33,21)`, y menos
+  iluminada. Una superficie vista por dentro **nunca** se pinta igual que una
+  vista por fuera; si lo hace, la pieza parece maciza.
+- **Luz** fija arriba-izquierda-delante, normalizada: `[-0.45, 0.72, 0.53]`.
+- **Costuras** en `rgba(74,36,24,.30)`, 1px. Las que marcan cómo se construye
+  la pieza se dibujan; las que son artefacto del teselado, no.
+- Entre facetas de una misma banda, **trazar con el propio color de relleno**
+  para cerrar el antialiasing: si no, aparece un rayado vertical fantasma.
+- **Puntos de control**: círculo de 5px (6 al pasar o arrastrar), relleno
+  blanco, borde `--dz-ink` de 1.5px; activo relleno de acento.
+- **Ejes y guías**: punteado `[3,4]` en `--dz-line-strong`.
+
+### Marcas de registro
+
+Si la herramienta produce piezas que alguien tiene que montar:
+
+- Divisiones numeradas sobre el **recorrido real de la pieza montada**, no
+  sobre el dibujo. Así la marca 5 de una pieza cae sobre la 5 de la contigua.
+  En SlabStudio son `DIV=8` divisiones, marca de `TICK=0.38 cm`.
+- Las piezas repetidas no llevan divisiones, llevan **flecha de lado arriba**:
+  un trapecio casi simétrico se monta del revés.
+- Etiqueta grande de la pieza dentro de ella, **escalada a su tamaño**
+  (`min(ancho,alto) × 0.24`). En piezas pequeñas se omite antes que tapar los
+  números.
+
+---
+
+## 7. Salida
+
+| Formato | Para qué | Reglas |
+|---|---|---|
+| **PDF** | imprimir y recortar | 1:1 real, unidad mm. Teselado A4/A3 con margen 10 mm y **solape 10 mm**; guía punteada solo en los bordes que continúan; pie con fila/columna y la ficha técnica. |
+| **SVG** | archivo editable | `width`/`height` en mm y `viewBox` 1:1. Relleno suave, marcas, cotas y firma visible al pie. Metadatos Dublin Core con autor, copyright y ficha. |
+| **SVG láser** | cortadora | Solo trazos, **0.01 mm**. El color es la operación: `#FF0000` corta, `#0000FF` marca, `#111111` graba. **Sin firma visible**: en un archivo de láser una firma no se imprime, se corta en la pieza. |
+
+Un raster (PNG/JPG) **no es una salida válida** para corte o impresión técnica:
+no hay trayectoria que seguir ni escala que respetar.
+
+---
+
+## 8. Responsive
+
+| Ancho | Qué cambia |
+|---|---|
+| > 1080px | todo visible |
+| 760–1080px | se oculta el panel derecho; el escenario recupera su ancho |
+| < 760px | el raíl pasa a barra horizontal con scroll sobre el pie; los encabezados de grupo giran a vertical; la hoja ocupa el ancho completo |
+
+---
+
+## 9. Qué queda fuera del sistema, a propósito
+
+Cada herramienta tendrá zonas que no siguen el kit. **Hay que documentarlas,
+no corregirlas a ciegas.** En SlabStudio son tres:
+
+- **La salida impresa.** Los colores de las plantillas son funcionales (corte,
+  pliegue, marcado) y no siguen la paleta de pantalla. Un `--c-fold` azul está
+  así porque se tiene que distinguir del corte, no porque nadie lo revisara.
+- **Los activos de marca.** El ámbar de Slabby (`#ef9f27`) es un personaje, no
+  un color de interfaz.
+- **Texto sobre fondos oscuros.** `#b8aea4` sobre las tarjetas oscuras de
+  precios es legible; pasarlo a `--dz-muted` lo rompe.
+
+---
+
+## 10. Cómo adoptar esto en otra herramienta
+
+1. Enlazar `ds-tokens.css` y usar solo `--dz-*`.
+2. Montar las cinco zonas del punto 3, con el encuadre por JS incluido.
+3. Implementar el recorrido del punto 5: vacío → elegir revela → vivo →
+   salida → tres capas de persistencia.
+4. Si la herramienta ya tiene decenas de nombres de token propios, **no
+   reescribir cada referencia**: añadir una capa puente que reapunte los
+   nombres viejos a los valores del kit, y escribir lo nuevo en `--dz-*`.
+   Eso resuelve de paso cualquier deriva de color entre páginas.
+5. Listar en el `DESIGN.md` de esa herramienta sus zonas fuera del sistema,
+   con el motivo.
+
+**Implementación de referencia:** `slabstudio_shapes.html` en
+`pablomletts-sys/slabstudio-frontend`, rama `design-kit`.
