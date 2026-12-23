@@ -150,7 +150,20 @@ body::before{
 .sheet-head h2{font:400 1.55rem/1.1 var(--dz-serif); color:var(--dz-strong)}
 .dims{font:400 .72rem/1 var(--dz-mono); color:var(--dz-muted); letter-spacing:.04em}
 
-.controls{display:grid; grid-template-columns:repeat(5,1fr); gap:14px}
+.controls{display:grid; grid-template-columns:repeat(auto-fit,minmax(142px,1fr)); gap:14px 16px}
+.seg{
+  display:flex; gap:2px; background:var(--dz-seg);
+  border-radius:var(--dz-r-pill); padding:3px;
+}
+.seg button{
+  flex:1; border:none; background:none; cursor:pointer;
+  padding:5px 2px; border-radius:var(--dz-r-pill);
+  font:600 .68rem/1 var(--dz-font); color:var(--dz-muted);
+  transition:background .14s ease,color .14s ease;
+}
+.seg button:hover{color:var(--dz-strong)}
+.seg button.on{background:var(--dz-surface); color:var(--dz-accent); box-shadow:0 1px 2px rgba(74,36,24,.1)}
+.ctrl.off{opacity:.38; pointer-events:none}
 .ctrl{display:flex; flex-direction:column; gap:9px}
 .lab{
   display:flex; justify-content:space-between; align-items:baseline;
@@ -318,6 +331,18 @@ input[type=range]:disabled{opacity:.4; cursor:not-allowed}
       <label class="ctrl">
         <span class="lab">Faces <b id="vS">—</b></span>
         <input type="range" id="rS" min="0" max="24" step="1">
+      </label>
+      <div class="ctrl">
+        <span class="lab">Joint</span>
+        <div class="seg" id="segJ">
+          <button type="button" data-j="butt" class="on">Butt</button>
+          <button type="button" data-j="lap">Lap</button>
+          <button type="button" data-j="mitre">Mitre</button>
+        </div>
+      </div>
+      <label class="ctrl" id="ctrlA">
+        <span class="lab">Allowance <b id="vA">—</b></span>
+        <input type="range" id="rA" min="0" max="20" step="1">
       </label>
     </div>
   </div>
@@ -668,7 +693,8 @@ const $=id=>document.getElementById(id);
 let pts=[];                                  // puntos de control en cm
 // sides 0 = banda redonda (plancha curvada); >0 = paneles planos
 // wall = grosor de plancha en cm, 0.5 a 1.5
-const P={h:0, d:0, sides:0, bands:1, wall:0.8};
+// joint: butt | lap | mitre ; allow en mm, solo cuenta con lap
+const P={h:0, d:0, sides:0, bands:1, wall:0.8, joint:'butt', allow:8};
 
 /* elegir la forma revela el resto de la interfaz */
 function maxY(){ return Math.max(...pts.map(p=>p[1])) || 1; }
@@ -725,28 +751,68 @@ let lastMid=[], lastFlatBase=true, view='shape';
        con el alto medido sobre la cara plana (apotema), no sobre
        el radio, que es un error clásico de medio milímetro por cm
    ═══════════════════════════════════════════════════════════ */
+/* ═══ margen de unión ══════════════════════════════════════
+   Tres uniones reales, y cada una toca un sitio distinto:
+
+   · a tope (butt): los cantos se encuentran. La plantilla es
+     exacta y no se añade nada. Es lo que ya había.
+   · solape (lap): un canto monta sobre el otro, así que hace
+     falta material de más — en la costura vertical de cada
+     banda y en el canto superior de todas menos la última.
+     El tamaño de la pieza CAMBIA.
+   · inglete (mitre): los cantos se biselan para encontrarse
+     limpios. No se añade largo: lo que cambia es el ÁNGULO de
+     corte, que es el dato que falta en la mesa de trabajo.
+
+   El bisel vertical de una pieza de N caras es 180/N grados por
+   canto — 22,5° a ocho caras. El horizontal es la mitad de lo
+   que gira el perfil entre una banda y la siguiente.
+   ═══════════════════════════════════════════════════════════ */
 function buildTemplates(){
   const N=P.sides, mid=lastMid, out=[];
+  const lap   = P.joint==='lap'   ? P.allow/10 : 0;   // mm → cm
+  const mitre = P.joint==='mitre';
+  const vBev  = (mitre && N) ? 180/N : 0;
+
+  // inclinación de cada banda respecto a la vertical
+  const tilt=[];
+  for(let k=0;k<mid.length-1;k++)
+    tilt.push(Math.atan2(mid[k+1][0]-mid[k][0], mid[k+1][1]-mid[k][1])*180/Math.PI);
+
   for(let k=0;k<mid.length-1;k++){
     const r1=mid[k][0], r2=mid[k+1][0];
     const dr=r2-r1, dy=mid[k+1][1]-mid[k][1];
     const L=Math.hypot(dr,dy);
+    const last=(k===mid.length-2);
+    const up = last ? 0 : lap;                 // solape del canto de arriba
+    // bisel horizontal: media vuelta del perfil en esa costura
+    const hBev = mitre ? Math.abs((last? -tilt[k] : tilt[k+1]-tilt[k]))/2 : 0;
     const label='Band '+(k+1);
+
     if(N){
       const s=Math.sin(Math.PI/N), c=Math.cos(Math.PI/N);
-      out.push({kind:'trap', w1:2*r1*s, w2:2*r2*s,
-                h:Math.hypot(dy, dr*c), count:N, label});
+      out.push({kind:'trap', w1:2*r1*s+lap, w2:2*r2*s+lap,
+                h:Math.hypot(dy, dr*c)+up, count:N, label, vBev, hBev});
     }else if(Math.abs(dr)<0.02){
-      out.push({kind:'rect', w:2*Math.PI*r1, h:Math.abs(dy), count:1, label});
+      out.push({kind:'rect', w:2*Math.PI*r1+lap, h:Math.abs(dy)+up,
+                count:1, label, vBev:0, hBev});
     }else{
       const p1=Math.abs(r1*L/dr), p2=Math.abs(r2*L/dr);
-      out.push({kind:'sector', ri:Math.min(p1,p2), ro:Math.max(p1,p2),
-                ang:2*Math.PI*Math.abs(dr)/L, count:1, label});
+      let ri=Math.min(p1,p2), ro=Math.max(p1,p2);
+      // el canto de arriba es el arco exterior solo si la pared se abre
+      if(up){ if(r2>r1) ro+=up; else ri=Math.max(0.05, ri-up); }
+      // el solape vertical se mide en el centro de la banda
+      const ang=2*Math.PI*Math.abs(dr)/L + (lap? lap/((ri+ro)/2) : 0);
+      out.push({kind:'sector', ri, ro, ang, count:1, label, vBev:0, hBev});
     }
   }
   const br=lastInner.length? lastInner[0][0] : 0;
   if(lastFlatBase && br>0.02)
-    out.push({kind:N?'ngon':'disc', r:br, n:N, count:1, label:'Base'});
+    out.push({kind:N?'ngon':'disc', r:br+lap, n:N, count:1, label:'Base',
+              // la base es una superficie horizontal: gira 90° respecto
+              // a la vertical, y el inglete reparte ese giro entre los
+              // dos cantos, igual que en las costuras entre bandas
+              vBev:0, hBev: mitre ? Math.abs(90-Math.abs(tilt[0]))/2 : 0});
   return out;
 }
 
@@ -782,6 +848,13 @@ function tplDims(t){
   if(t.kind==='ngon')   return t.n+'-gon ⌀'+f(t.r*2)+' cm';
   return 'r '+f(t.ri)+'–'+f(t.ro)+' · '+Math.round(t.ang*180/Math.PI)+'°';
 }
+function tplBevel(t){
+  if(P.joint!=='mitre') return '';
+  const b=[];
+  if(t.vBev>0.4) b.push('sides '+t.vBev.toFixed(1)+'°');
+  if(t.hBev>0.4) b.push('edge '+t.hBev.toFixed(1)+'°');
+  return b.length? 'bevel '+b.join(' · ') : '';
+}
 
 function drawTemplates(){
   const {w,h}=sizeCanvas();
@@ -789,13 +862,23 @@ function drawTemplates(){
   const list=buildTemplates().map(t=>({t, o:outline(t)}));
   if(!list.length) return;
 
-  const GAP=26, LBL=30, PAD=14;
+  const GAP=26, LBL=(P.joint==='mitre'?44:30), PAD=14;
+  /* una pieza estrecha puede llevar una etiqueta más ancha que ella,
+     así que la celda la mide a ella y al texto */
+  list.forEach(it=>{
+    ctx.font='600 12px Figtree, system-ui, sans-serif';
+    let tw=ctx.measureText(it.t.label+(it.t.count>1?'  ×'+it.t.count:'')).width;
+    ctx.font='400 10.5px "Spline Sans Mono", ui-monospace, monospace';
+    tw=Math.max(tw, ctx.measureText(tplDims(it.t)).width,
+                    ctx.measureText(tplBevel(it.t)).width);
+    it.tw=tw+10;
+  });
   // se prueba una escala y se mira si cabe; si no, se baja
   let k=Math.min(w,h)/10;
   const pack=kk=>{
     const rows=[]; let row=[], rw=0;
     list.forEach(it=>{
-      const iw=it.o.w*kk, ih=it.o.h*kk+LBL;
+      const iw=Math.max(it.o.w*kk, it.tw), ih=it.o.h*kk+LBL;
       if(rw && rw+GAP+iw > w-2*PAD){ rows.push({row,rw}); row=[]; rw=0; }
       row.push({it,iw,ih}); rw += (rw?GAP:0)+iw;
     });
@@ -812,9 +895,10 @@ function drawTemplates(){
     let x=(w-r.rw)/2;
     r.row.forEach(({it,iw,ih})=>{
       const base=y+rh-LBL;
+      const ox=(iw-it.o.w*k)/2;              // la pieza va centrada en su celda
       ctx.beginPath();
       it.o.pts.forEach((q,i)=>{
-        const X=x+q[0]*k, Y=base-q[1]*k;
+        const X=x+ox+q[0]*k, Y=base-q[1]*k;
         i?ctx.lineTo(X,Y):ctx.moveTo(X,Y);
       });
       ctx.closePath();
@@ -828,6 +912,11 @@ function drawTemplates(){
       ctx.fillStyle='#8a7b72';
       ctx.font='400 10.5px "Spline Sans Mono", ui-monospace, monospace';
       ctx.fillText(tplDims(it.t), x+iw/2, base+28);
+      const bev=tplBevel(it.t);
+      if(bev){
+        ctx.fillStyle='#b8552f';
+        ctx.fillText(bev, x+iw/2, base+40);
+      }
       x += iw+GAP;
     });
     y += rh+GAP;
@@ -865,6 +954,7 @@ function rebuild(){
   $('vB').textContent=P.bands;
   $('vS').textContent=P.sides? P.sides : 'Round';
   $('vW').textContent=P.wall.toFixed(1)+' cm';
+  syncJoint();
 
   // lo que de verdad se corta: una plantilla por banda, repetida
   // tantas veces como paneles tenga esa banda. La base suma una.
@@ -887,8 +977,26 @@ $('rD').addEventListener('input',e=>{
   const v=parseFloat(e.target.value), f=(v/2)/maxR();
   pts.forEach(p=>p[0]*=f); P.d=v; rebuild();
 });
-[['rS','sides'],['rB','bands'],['rW','wall']].forEach(([el,key])=>{
-  $(el).addEventListener('input',e=>{ P[key]=parseFloat(e.target.value); rebuild(); });
+[['rS','sides'],['rB','bands'],['rW','wall'],['rA','allow']].forEach(([el,key])=>{
+  $(el).addEventListener('input',e=>{
+    P[key]=parseFloat(e.target.value);
+    rebuild();
+    if(view==='templates') setView('templates');
+  });
+});
+
+/* El margen solo existe si la unión es de solape */
+function syncJoint(){
+  $('segJ').querySelectorAll('button').forEach(b=>
+    b.classList.toggle('on', b.dataset.j===P.joint));
+  $('ctrlA').classList.toggle('off', P.joint!=='lap');
+  $('vA').textContent = P.joint==='lap' ? P.allow+' mm' : '—';
+  $('rA').value=P.allow;
+}
+$('segJ').addEventListener('click',e=>{
+  const b=e.target.closest('button[data-j]'); if(!b) return;
+  P.joint=b.dataset.j; syncJoint();
+  if(view==='templates') setView('templates'); else rebuild();
 });
 
 /* ═══ editor de perfil ═════════════════════════════════════
@@ -1076,9 +1184,12 @@ function setView(v){
   if(t){
     const list=buildTemplates();
     const total=list.reduce((s,x)=>s+x.count,0);
+    const j = P.joint==='lap'   ? 'lap '+P.allow+' mm'
+            : P.joint==='mitre' ? 'mitred'
+            : 'butt joints';
     $('sDims').textContent =
       list.length+' template'+(list.length>1?'s':'')+' · '+
-      total+' slab'+(total>1?'s':'')+' · '+P.wall.toFixed(1)+' cm stock';
+      total+' slab'+(total>1?'s':'')+' · '+P.wall.toFixed(1)+' cm stock · '+j;
   }else{
     rebuild();
   }
