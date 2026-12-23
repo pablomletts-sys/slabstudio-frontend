@@ -761,6 +761,17 @@ body {
   transition: background .2s;
 }
 .preset-card:hover .preset-preview { background: rgba(158,90,60,.06); }
+/* la capacidad, sobre la miniatura: es el dato que se busca de un vistazo */
+.preset-shot { position: relative; }
+.preset-vol {
+  position: absolute; top: 8px; right: 8px;
+  font-family: 'Spline Sans Mono',ui-monospace,monospace;
+  font-size: 10.5px; font-weight: 500; letter-spacing: .02em;
+  color: var(--tc); background: rgba(255,255,255,.92);
+  border: 1px solid var(--linen); border-radius: 999px;
+  padding: 3px 9px; line-height: 1.3; white-space: nowrap;
+  box-shadow: 0 1px 2px rgba(74,36,24,.07);
+}
 .preset-label {
   padding: 10px 14px;
   font-size: 12px;
@@ -1419,14 +1430,53 @@ function renderActivity(templates) {
 }
 
 /* ── PRESETS ─────────────────────────────────────── */
+/* Cada preset lleva su tamaño real (alto × diámetro máximo, en cm) y el
+   grosor de plancha por defecto: sin medidas no hay volumen que mostrar. */
+const PRESET_WALL = 0.8;
 const PRESETS = [
-  { name: 'Classic Vase',  sub: 'Round · 9 pts',  profile: [[0.3,0],[0.7,0.15],[1,0.35],[1,0.65],[0.7,0.85],[0.5,1]], faces:0 },
-  { name: 'Wide Bowl',     sub: 'Round · 7 pts',  profile: [[0.2,0],[0.9,0.2],[1,0.5],[0.85,0.8],[0.6,1]],            faces:0 },
-  { name: 'Tall Bottle',   sub: 'Round · 9 pts',  profile: [[0.2,0],[0.5,0.05],[0.5,0.3],[0.9,0.6],[0.9,0.85],[0.5,1]], faces:0 },
-  { name: 'Straight Mug',  sub: 'Round · 6 pts',  profile: [[0.5,0],[0.5,0.05],[0.55,0.5],[0.55,0.95],[0.5,1]],       faces:0 },
-  { name: 'Cone',          sub: 'Round · 6 pts',  profile: [[0.1,0],[0.5,0.4],[0.9,0.8],[0.95,1]],                    faces:0 },
-  { name: 'Teapot Body',   sub: 'Round · 8 pts',  profile: [[0.4,0],[0.9,0.1],[1,0.4],[0.95,0.7],[0.8,0.9],[0.6,1]], faces:0 },
+  { name: 'Classic Vase',  sub: 'Round · 9 pts',  h:20, d:14, profile: [[0.3,0],[0.7,0.15],[1,0.35],[1,0.65],[0.7,0.85],[0.5,1]], faces:0 },
+  { name: 'Wide Bowl',     sub: 'Round · 7 pts',  h:10, d:24, profile: [[0.2,0],[0.9,0.2],[1,0.5],[0.85,0.8],[0.6,1]],            faces:0 },
+  { name: 'Tall Bottle',   sub: 'Round · 9 pts',  h:24, d:13, profile: [[0.2,0],[0.5,0.05],[0.5,0.3],[0.9,0.6],[0.9,0.85],[0.5,1]], faces:0 },
+  { name: 'Straight Mug',  sub: 'Round · 6 pts',  h:10, d:9,  profile: [[0.5,0],[0.5,0.05],[0.55,0.5],[0.55,0.95],[0.5,1]],       faces:0 },
+  { name: 'Cone',          sub: 'Round · 6 pts',  h:14, d:16, profile: [[0.1,0],[0.5,0.4],[0.9,0.8],[0.95,1]],                    faces:0 },
+  { name: 'Teapot Body',   sub: 'Round · 8 pts',  h:13, d:16, profile: [[0.4,0],[0.9,0.1],[1,0.4],[0.95,0.7],[0.8,0.9],[0.6,1]], faces:0 },
 ];
+
+/* Capacidad interior en ml (= cm³): sólido de revolución del perfil
+   INTERIOR, que es el exterior menos el grosor de pared, medido desde
+   el suelo interior (apoyado encima de la plancha de la base) hasta el
+   borde. Es lo que de verdad le entra a la pieza, no su bulto exterior. */
+function capacityML(profile, hCm, dCm, wall, faces){
+  const rmax = Math.max.apply(null, profile.map(function(p){ return p[0]; }));
+  if (!(rmax > 0) || !(hCm > 0) || !(dCm > 0)) return 0;
+  const sx = (dCm/2)/rmax, sy = hCm;
+  // área de la sección: círculo, o polígono regular de N lados
+  const area = function(r){
+    return faces > 2 ? 0.5*faces*r*r*Math.sin(2*Math.PI/faces) : Math.PI*r*r;
+  };
+  const N = 1200; let v = 0;
+  for (let i = 0; i < N; i++){
+    const y0 = (i/N)*sy, y1 = ((i+1)/N)*sy, ym = (y0+y1)/2;
+    if (ym < wall) continue;                       // por debajo del suelo interior
+    let r = 0;
+    for (let k = 0; k < profile.length-1; k++){
+      const a = profile[k], b = profile[k+1], ya = a[1]*sy, yb = b[1]*sy;
+      if (ym >= ya && ym <= yb){
+        const t = (yb-ya) ? (ym-ya)/(yb-ya) : 0;
+        r = (a[0] + (b[0]-a[0])*t) * sx;
+        break;
+      }
+    }
+    v += area(Math.max(0, r - wall)) * (y1-y0);
+  }
+  return v;
+}
+
+function fmtVolume(ml){
+  if (!(ml > 0)) return '—';
+  if (ml >= 1000) return (ml/1000).toFixed(ml >= 10000 ? 1 : 2).replace('.', ',') + ' L';
+  return Math.round(ml/5)*5 + ' ml';
+}
 
 function renderPresets() {
   const grid = document.getElementById('presets-grid');
@@ -1435,18 +1485,27 @@ function renderPresets() {
   PRESETS.forEach(p => {
     const card = document.createElement('div');
     card.className = 'preset-card';
+    const shot = document.createElement('div');
+    shot.className = 'preset-shot';
     const cv = document.createElement('canvas');
     cv.width = 200; cv.height = 200;
     cv.style.cssText = 'width:100%;display:block;border-radius:8px 8px 0 0;background:var(--chalk)';
+    const vol = document.createElement('span');
+    vol.className = 'preset-vol';
+    vol.textContent = fmtVolume(capacityML(p.profile, p.h, p.d, PRESET_WALL, p.faces || 0));
+    vol.title = `Capacidad interior con pared de ${PRESET_WALL} cm`;
+    shot.appendChild(cv); shot.appendChild(vol);
     const info = document.createElement('div');
     info.style.cssText = 'padding:10px 12px';
-    info.innerHTML = `<div class="preset-label">${p.name}</div><div class="preset-sub">${p.sub}</div>`;
-    card.appendChild(cv);
+    info.innerHTML = `<div class="preset-label">${p.name}</div>` +
+      `<div class="preset-sub">${p.h} × ${p.d} cm</div>`;
+    card.appendChild(shot);
     card.appendChild(info);
     requestAnimationFrame(() => drawProfileThumb(cv, p.profile, p.faces || 0));
     card.onclick = () => {
       localStorage.setItem('ss_preset', p.name);
       localStorage.setItem('ss_preset_profile', JSON.stringify(p.profile));
+      localStorage.setItem('ss_preset_size', JSON.stringify({ h: p.h, d: p.d, wall: PRESET_WALL }));
       window.location.href = 'https://slabstudio.diabloatelier.com/slabstudio_tool';
     };
     grid.appendChild(card);
