@@ -384,6 +384,8 @@ input[type=range]:disabled{opacity:.4; cursor:not-allowed}
       <button class="ghost" id="bLaser">Laser</button>
     </div>
     <button class="ghost" id="bClear">← Change shape</button>
+    <button class="ghost" id="bShare">Share</button>
+    <button class="ghost" id="bSave">Save</button>
     <button class="go" id="bGo">Continue →</button>
   </footer>
 </section>
@@ -1316,6 +1318,7 @@ function rebuild(){
   inner.forEach(p=>{ p[0]=Math.max(0, p[0]); });
 
   lastMid=mid; lastFlatBase=flatBase;
+  saveDraft();
   mesh=buildShell(outer, inner, P.sides||72, cur.rot);
   drawProfile(guide, outer, inner);
 
@@ -1390,9 +1393,165 @@ $('segP').addEventListener('click',e=>{
   P.paper=b.dataset.p;
   $('segP').querySelectorAll('button').forEach(x=>x.classList.toggle('on',x===b));
 });
+$('bShare').addEventListener('click',copyShare);
+$('bSave').addEventListener('click',saveToLibrary);
 $('bPDF').addEventListener('click',exportPDF);
 $('bSVG').addEventListener('click',()=>downloadSVG('template'));
 $('bLaser').addEventListener('click',()=>downloadSVG('stencil'));
+
+/* ═══ guardar, compartir y cuenta ══════════════════════════
+   Tres capas distintas, y conviene no confundirlas:
+
+   · borrador  — localStorage, sin cuenta. Cierras la pestaña y
+     al volver sigue tu pieza. Es lo que la gente espera y no
+     cuesta nada.
+   · enlace    — el diseño entero cabe en el hash de la URL, así
+     que compartir no necesita servidor ni que el otro tenga
+     cuenta. Sobrevive a que se caiga el backend.
+   · biblioteca— eso sí es del servidor, contra /api/library del
+     backend que ya existe.
+   ═══════════════════════════════════════════════════════════ */
+const DRAFT_KEY='ss_shapes_draft';
+
+function designState(){
+  return {
+    v:1, shape:cur?cur.id:null,
+    pts: pts.map(p=>[+p[0].toFixed(3), +p[1].toFixed(3)]),
+    bands:P.bands, sides:P.sides, wall:P.wall,
+    joint:P.joint, allow:P.allow,
+    clay:P.clay, shrink:P.shrink, paper:P.paper,
+  };
+}
+
+function applyState(s){
+  if(!s || !s.shape) return false;
+  const found=ALL.find(x=>x.id===s.shape);
+  if(!found) return false;
+  choose(s.shape);                            // deja la interfaz montada
+  if(Array.isArray(s.pts) && s.pts.length>=2) pts=s.pts.map(p=>[+p[0],+p[1]]);
+  ['bands','sides','wall','joint','allow','clay','shrink','paper'].forEach(k=>{
+    if(s[k]!==undefined && s[k]!==null) P[k]=s[k];
+  });
+  syncSliders(); syncJoint();
+  $('segP').querySelectorAll('button').forEach(b=>
+    b.classList.toggle('on', b.dataset.p===P.paper));
+  rebuild();
+  return true;
+}
+
+/* ── borrador local ─────────────────────────────────────── */
+let draftTimer=0;
+function saveDraft(){
+  if(!cur) return;
+  clearTimeout(draftTimer);
+  draftTimer=setTimeout(()=>{
+    try{ localStorage.setItem(DRAFT_KEY, JSON.stringify(designState())); }
+    catch(e){ /* cuota llena o modo privado: el borrador es opcional */ }
+  }, 400);
+}
+function loadDraft(){
+  try{ return JSON.parse(localStorage.getItem(DRAFT_KEY)); }catch(e){ return null; }
+}
+
+/* ── enlace ─────────────────────────────────────────────── */
+function b64url(s){
+  return btoa(unescape(encodeURIComponent(s)))
+    .replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'');
+}
+function unb64url(s){
+  s=s.replace(/-/g,'+').replace(/_/g,'/');
+  while(s.length%4) s+='=';
+  return decodeURIComponent(escape(atob(s)));
+}
+function shareLink(){
+  return location.origin+location.pathname+'#d='+b64url(JSON.stringify(designState()));
+}
+async function copyShare(){
+  const url=shareLink();
+  try{
+    await navigator.clipboard.writeText(url);
+    $('sHint').textContent='Link copied — it carries the whole design, no account needed';
+  }catch(e){
+    // sin permiso de portapapeles: al menos dejarlo en la barra
+    location.hash='d='+b64url(JSON.stringify(designState()));
+    $('sHint').textContent='Link is in the address bar — copy it from there';
+  }
+}
+
+/* ── biblioteca, contra el backend que ya existe ─────────── */
+const API_BASE = window.SS_API_BASE || 'https://web-production-c0039.up.railway.app';
+const Auth = {
+  get accessToken(){ return localStorage.getItem('ss_access'); },
+  get refreshToken(){ return localStorage.getItem('ss_refresh'); },
+  get user(){ try{ return JSON.parse(localStorage.getItem('ss_user')); }catch(e){ return null; } },
+  clear(){ ['ss_access','ss_refresh','ss_user'].forEach(k=>localStorage.removeItem(k)); },
+};
+
+async function apiFetch(path, opts={}){
+  const req=token=>fetch(API_BASE+path, {
+    ...opts,
+    headers:{'Content-Type':'application/json',
+             ...(token?{Authorization:'Bearer '+token}:{}),
+             ...(opts.headers||{})},
+    body: opts.body && typeof opts.body!=='string' ? JSON.stringify(opts.body) : opts.body,
+  });
+  let res=await req(Auth.accessToken);
+  if(res.status===401 && Auth.refreshToken){
+    const rf=await fetch(API_BASE+'/api/auth/refresh',{
+      method:'POST', headers:{'Content-Type':'application/json'},
+      body:JSON.stringify({refreshToken:Auth.refreshToken})});
+    if(rf.ok){
+      const j=await rf.json();
+      if(j.accessToken) localStorage.setItem('ss_access', j.accessToken);
+      res=await req(j.accessToken);
+    }else{ Auth.clear(); }
+  }
+  if(!res.ok) throw new Error((await res.text().catch(()=>''))||('HTTP '+res.status));
+  return res.status===204 ? null : res.json();
+}
+
+/* El esquema del backend no conoce bandas, grosor ni unión, así
+   que van en `meta`. Si el servidor las ignora, lo que se guarda
+   sigue abriendo — pierde los ajustes nuevos, no el diseño. */
+function libraryPayload(name){
+  const s=designState();
+  return {
+    name,
+    form: s.shape,
+    height_cm: P.h, width_cm: P.d,
+    clay: P.clay, shrinkage: P.shrink,
+    faces: P.sides,
+    profile: s.pts,
+    meta: {bands:s.bands, wall:s.wall, joint:s.joint, allow:s.allow, v:1},
+  };
+}
+
+async function saveToLibrary(){
+  if(!cur) return;
+  if(!Auth.accessToken){ $('sHint').textContent='Sign in to save to your library'; return; }
+  const name=prompt('Name this shape', cur.name);
+  if(!name) return;
+  try{
+    await apiFetch('/api/library', {method:'POST', body:libraryPayload(name.trim())});
+    $('sHint').textContent='Saved "'+name.trim()+'" to your library';
+  }catch(e){
+    $('sHint').textContent = /limit/i.test(e.message)
+      ? 'Library limit reached on your plan'
+      : 'Could not save: '+String(e.message).slice(0,70);
+  }
+}
+
+async function loadFromLibrary(id){
+  try{
+    const d=await apiFetch('/api/library/'+id+'/load-to-tool', {method:'POST'});
+    const c=(d&&d.toolConfig)||{};
+    applyState({v:1, shape:c.form, pts:c.profile, sides:c.faces,
+                clay:c.clay, shrink:c.shrinkage, ...(c.meta||{})});
+    $('sHint').textContent='Loaded "'+((d&&d.shape&&d.shape.name)||'shape')+'"';
+  }catch(e){
+    $('sHint').textContent='Could not load that shape';
+  }
+}
 
 /* ═══ editor de perfil ═════════════════════════════════════
    El eje de giro es el borde izquierdo: cada punto es un radio
@@ -1566,7 +1725,7 @@ function setView(v){
   $('sName').textContent = t ? 'Templates' : cur.name;
   $('controls').style.display = t ? 'none' : '';
   $('bGo').textContent = t ? 'Back to shape ←' : 'Continue →';
-  $('bClear').style.display = t ? 'none' : '';
+  ['bClear','bShare','bSave'].forEach(n=>$(n).style.display = t ? 'none' : '');
   $('paperBox').style.display = t ? 'flex' : 'none';
   $('sHint').textContent = t
     ? 'Flat pieces, measured on the mid surface of the slab'
@@ -1594,6 +1753,17 @@ function setView(v){
 }
 $('bGo').addEventListener('click',()=> setView(view==='templates'?'shape':'templates'));
 window.addEventListener('resize',draw);
+
+/* Al abrir: manda el enlace si lo hay, si no el borrador. Un
+   enlace compartido nunca debe perder contra lo que tuvieras
+   tú guardado en esa misma pestaña. */
+(function restore(){
+  const m=/[#&]d=([A-Za-z0-9_-]+)/.exec(location.hash);
+  if(m){ try{ if(applyState(JSON.parse(unb64url(m[1])))) return; }catch(e){} }
+  const d=loadDraft();
+  if(d) try{ applyState(d); }catch(e){}
+})();
+
 draw();
 </script>
 </body>
