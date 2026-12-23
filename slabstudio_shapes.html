@@ -864,26 +864,101 @@ function buildTemplates(){
 
 /* Cada plantilla se reduce a su contorno; a partir de ahí el
    encaje y el dibujo son iguales para todas. */
+/* ═══ marcas de registro ═══════════════════════════════════
+   Cortar las piezas no basta: hay que poder montarlas. Las
+   bandas redondas llevan DIV divisiones angulares numeradas,
+   repartidas sobre los 360° de la pieza montada, así que la
+   marca 5 de una banda cae sobre la marca 5 de la siguiente y
+   sobre la 5 de la base. Los paneles planos no las necesitan
+   —son N copias iguales— pero sí saber cuál es el lado de
+   arriba, que a ojo se pierde en cuanto hay tres en la mesa.
+   ═══════════════════════════════════════════════════════════ */
+const DIV=8, TICK=0.38;                      // divisiones y largo en cm
+
 function outline(t){
-  const p=[];
+  const p=[], mk=[];
+  const line=(a,b,dash)=>mk.push({t:'line', a, b, dash:!!dash});
+  const text=(q,s,big)=>mk.push({t:'text', p:q, s, big:!!big});
+  const lap = P.joint==='lap' ? P.allow/10 : 0;
+  const tag = t.label.replace('Band ','B');
+
   if(t.kind==='rect'){
     p.push([0,0],[t.w,0],[t.w,t.h],[0,t.h]);
+    // el solape sobra del reparto: las divisiones van sobre la
+    // circunferencia real, no sobre la plancha con su añadido
+    const circ=t.w-lap;
+    for(let i=0;i<=DIV;i++){
+      const x=circ*i/DIV;
+      line([x,0],[x,TICK]); line([x,t.h],[x,t.h-TICK]);
+      if(i<DIV) text([x+0.2, TICK+0.45], String(i+1));
+    }
+    if(lap) line([circ,0],[circ,t.h], true);
+    text([t.w/2, t.h/2], tag, true);
+
   }else if(t.kind==='trap'){
     const a=Math.max(t.w1,t.w2)/2;
     p.push([a-t.w1/2,0],[a+t.w1/2,0],[a+t.w2/2,t.h],[a-t.w2/2,t.h]);
-  }else if(t.kind==='disc'){
-    for(let i=0;i<64;i++){const a=i/64*Math.PI*2; p.push([t.r+t.r*Math.cos(a), t.r+t.r*Math.sin(a)]);}
-  }else if(t.kind==='ngon'){
-    for(let i=0;i<t.n;i++){const a=-Math.PI/2+i/t.n*Math.PI*2; p.push([t.r+t.r*Math.cos(a), t.r+t.r*Math.sin(a)]);}
+    line([a,0],[a,t.h], true);                       // eje de la pieza
+    // flecha de "este lado arriba": sin ella el trapecio se monta al revés
+    line([a-0.45,t.h-0.8],[a,t.h-0.25]);
+    line([a+0.45,t.h-0.8],[a,t.h-0.25]);
+    if(lap){
+      line([a+t.w1/2-lap,0],[a+t.w2/2-lap,t.h], true);
+    }
+    text([a, t.h/2], tag, true);
+
+  }else if(t.kind==='disc' || t.kind==='ngon'){
+    if(t.kind==='disc')
+      for(let i=0;i<64;i++){const a=i/64*Math.PI*2; p.push([t.r+t.r*Math.cos(a), t.r+t.r*Math.sin(a)]);}
+    else
+      for(let i=0;i<t.n;i++){const a=-Math.PI/2+i/t.n*Math.PI*2; p.push([t.r+t.r*Math.cos(a), t.r+t.r*Math.sin(a)]);}
+    const cx=t.r, cy=t.r;
+    line([cx-0.55,cy],[cx+0.55,cy]); line([cx,cy-0.55],[cx,cy+0.55]);
+    /* En una base facetada las marcas van en el centro de cada lado,
+       que es donde se apoya cada panel, y son tantas como paneles.
+       En una base redonda son las DIV divisiones de siempre. */
+    const faceted = t.kind==='ngon';
+    const nm = faceted ? t.n : DIV;
+    const ap = faceted ? t.r*Math.cos(Math.PI/t.n) : t.r;   // apotema
+    for(let i=0;i<nm;i++){
+      const a=-Math.PI/2 + (i + (faceted?0.5:0))/nm*Math.PI*2;
+      const co=Math.cos(a), si=Math.sin(a);
+      line([cx+(ap-TICK)*co, cy+(ap-TICK)*si],[cx+ap*co, cy+ap*si]);
+      text([cx+(ap-TICK-0.55)*co, cy+(ap-TICK-0.55)*si], String(i+1));
+    }
+    // sin etiqueta grande: la base no se confunde con nada, la cruz
+    // marca el centro y el pie ya la nombra. Escribirla ahí dentro
+    // solo tapa los números de registro.
+
   }else{
     const n=48, a0=-t.ang/2;
     for(let i=0;i<=n;i++){const a=a0+t.ang*i/n; p.push([t.ro*Math.sin(a), t.ro*Math.cos(a)]);}
     for(let i=n;i>=0;i--){const a=a0+t.ang*i/n; p.push([t.ri*Math.sin(a), t.ri*Math.cos(a)]);}
+    // el solape ocupa ángulo al final del sector y no entra en el reparto
+    const rm=(t.ri+t.ro)/2;
+    const lapAng = lap ? lap/rm : 0;
+    const circAng = t.ang - lapAng;
+    for(let i=0;i<=DIV;i++){
+      const a=a0 + circAng*i/DIV;
+      const si=Math.sin(a), co=Math.cos(a);
+      line([t.ro*si, t.ro*co],[(t.ro-TICK)*si, (t.ro-TICK)*co]);
+      line([t.ri*si, t.ri*co],[(t.ri+TICK)*si, (t.ri+TICK)*co]);
+      if(i<DIV) text([(t.ri+TICK+0.6)*si, (t.ri+TICK+0.6)*co], String(i+1));
+    }
+    if(lap){
+      const a=a0+circAng, si=Math.sin(a), co=Math.cos(a);
+      line([t.ri*si, t.ri*co],[t.ro*si, t.ro*co], true);
+    }
+    text([rm*Math.sin(a0+circAng*0.5), rm*Math.cos(a0+circAng*0.5)], tag, true);
   }
+
   const xs=p.map(q=>q[0]), ys=p.map(q=>q[1]);
   const x0=Math.min(...xs), y0=Math.min(...ys);
-  return {pts:p.map(q=>[q[0]-x0, q[1]-y0]),
-          w:Math.max(...xs)-x0, h:Math.max(...ys)-y0};
+  const sh=q=>[q[0]-x0, q[1]-y0];
+  return {pts:p.map(sh), w:Math.max(...xs)-x0, h:Math.max(...ys)-y0,
+          marks:mk.map(m=> m.t==='line'
+            ? {t:'line', a:sh(m.a), b:sh(m.b), dash:m.dash}
+            : {t:'text', p:sh(m.p), s:m.s, big:m.big})};
 }
 
 function tplDims(t){
@@ -950,6 +1025,34 @@ function drawTemplates(){
       ctx.closePath();
       ctx.fillStyle='rgba(184,85,47,.13)'; ctx.fill();
       ctx.strokeStyle='#b8552f'; ctx.lineWidth=1.6; ctx.lineJoin='round'; ctx.stroke();
+
+      // marcas de registro
+      (it.o.marks||[]).forEach(m=>{
+        if(m.t==='line'){
+          ctx.beginPath();
+          ctx.setLineDash(m.dash?[4,3]:[]);
+          ctx.strokeStyle=m.dash?'rgba(74,36,24,.38)':'#8a4a2c';
+          ctx.lineWidth=m.dash?1:1.2;
+          ctx.moveTo(x+ox+m.a[0]*k, base-m.a[1]*k);
+          ctx.lineTo(x+ox+m.b[0]*k, base-m.b[1]*k);
+          ctx.stroke(); ctx.setLineDash([]);
+        }else{
+          ctx.textAlign='center'; ctx.textBaseline='middle';
+          if(m.big){
+            // la etiqueta se mide contra la pieza: en una base pequeña
+            // una tipografía fija se comería los números de registro
+            const room=Math.min(it.o.w, it.o.h)*k;
+            ctx.fillStyle='rgba(74,36,24,.30)';
+            ctx.font='700 '+Math.max(9,Math.min(26,room*0.24))+'px Figtree, system-ui, sans-serif';
+          }else{
+            ctx.fillStyle='rgba(74,36,24,.52)';
+            ctx.font='500 9px "Spline Sans Mono", ui-monospace, monospace';
+          }
+          ctx.fillText(m.s, x+ox+m.p[0]*k, base-m.p[1]*k);
+          ctx.textBaseline='alphabetic';
+        }
+      });
+      ctx.textAlign='start';
 
       ctx.textAlign='center';
       ctx.fillStyle='#2a1d18';
@@ -1037,6 +1140,24 @@ function exportPDF(){
         const a=pts[i], b=pts[(i+1)%pts.length];
         doc.line(a[0],a[1],b[0],b[1]);
       }
+
+      // marcas de registro, en la misma escala que la pieza
+      (p.it.o.marks||[]).forEach(m=>{
+        const X=q=>ox+p.x+q[0]*10, Y=q=>oy+p.base-q[1]*10;
+        if(m.t==='line'){
+          doc.setLineWidth(m.dash?0.25:0.35);
+          doc.setDrawColor(m.dash?130:120, m.dash?110:70, m.dash?100:50);
+          if(m.dash) doc.setLineDashPattern([1.5,1.5],0);
+          doc.line(X(m.a),Y(m.a),X(m.b),Y(m.b));
+          if(m.dash) doc.setLineDashPattern([],0);
+        }else{
+          const room=Math.min(p.it.o.w, p.it.o.h)*10;   // mm
+          const fs = m.big ? Math.max(6,Math.min(16,room*0.24)) : 6.5;
+          doc.setTextColor(120,95,85);
+          doc.setFontSize(fs);
+          doc.text(m.s, X(m.p), Y(m.p)+fs*0.13, {align:'center'});
+        }
+      });
       doc.setTextColor(60,45,38); doc.setFontSize(8);
       const lbl=p.it.t.label+(p.it.t.count>1?'  x'+p.it.t.count:'')+'   '+tplDims(p.it.t);
       doc.text(lbl, ox+p.x, oy+p.base+5);
