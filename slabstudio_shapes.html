@@ -50,7 +50,7 @@ body::before{
   height:40px; padding:0 16px;
 }
 .mark{
-  width:22px; height:22px; border-radius:6px; background:var(--dz-accent);
+  width:16px; height:16px; border-radius:6px; background:var(--dz-accent);
   display:grid; place-items:center; flex:none;
 }
 .mark::after{content:''; width:9px; height:9px; border-radius:2px; background:#fff}
@@ -264,19 +264,73 @@ input[type=range]:disabled{opacity:.4; cursor:not-allowed}
 }
 .round:hover{color:var(--dz-accent)}
 
+
+/* ── conmutador 3D / perfil (como SlipForm) ──────────────── */
+.vswitch{
+  position:fixed; z-index:37; left:50%; transform:translateX(-50%);
+  bottom:calc(46vh + 14px); display:none; gap:2px; padding:4px;
+  background:rgba(255,255,255,.9); backdrop-filter:blur(10px);
+  border-radius:var(--dz-r-pill); box-shadow:var(--dz-shadow);
+}
+.vswitch button{
+  border:none; background:none; cursor:pointer; padding:7px 16px;
+  border-radius:var(--dz-r-pill); color:var(--dz-muted);
+  font:600 .72rem/1 var(--dz-mono); letter-spacing:.1em; text-transform:uppercase;
+}
+.vswitch button.on{ background:var(--dz-accent-soft); color:var(--dz-accent); }
+
 @media (max-width:760px){
+  /* La botonera se queda A LA IZQUIERDA también en móvil: una columna
+     estrecha que se desplaza sola, en vez de la tira de abajo que antes
+     tapaba el perfil. Misma posición en todas las pantallas. */
   .rail{
-    left:10px; right:10px; top:auto; bottom:84px; transform:none; width:auto;
-    flex-direction:row; align-items:center; overflow-x:auto; padding:10px;
+    left:8px; right:auto; top:62px; bottom:calc(46vh + 10px);
+    transform:none; width:72px; padding:8px 6px;
+    display:flex; flex-direction:column; overflow-y:auto; overscroll-behavior:contain;
   }
   .rail h3{
-    display:flex; align-items:center; writing-mode:vertical-rl; rotate:180deg;
-    padding:0 2px; border:none !important; margin:0 !important;
+    position:sticky; top:0; z-index:1; background:var(--dz-surface);
+    writing-mode:horizontal-tb; rotate:none;
+    padding:6px 2px 4px; margin:0 !important; border:none !important;
+    font-size:.56rem; letter-spacing:.09em; text-align:center;
   }
-  .rail h3 + .grid{margin:0 6px 0 0}
-  .grid{grid-auto-flow:column; grid-template-columns:none; grid-template-rows:1fr}
-  .shape{flex:none; width:72px}
-  .empty h1{font-size:1.9rem}
+  .grid{ grid-auto-flow:row; grid-template-columns:1fr; gap:2px; }
+  .shape{ width:auto; flex:none; padding:8px 2px 6px; }
+  .shape span{ font-size:.58rem; }
+
+  /* el 3D deja sitio al raíl y no se mete debajo */
+  .stage{ left:86px; }
+  .empty{ left:86px; }
+  .empty h1{ font-size:1.6rem }
+  .empty p{ font-size:.86rem }
+
+  /* la tira de pasos cabía sólo en ancho: ahora se desplaza y el paso
+     activo se trae a la vista, así "Templates" deja de quedar cortado */
+  .steps{
+    left:86px; right:10px; transform:none; max-width:none;
+    overflow-x:auto; scrollbar-width:none; justify-content:flex-start;
+  }
+  .steps::-webkit-scrollbar{ display:none }
+  .step{ flex:none; padding:7px 11px; font-size:.66rem }
+  .step span{ display:none }        /* sólo el número, salvo el activo */
+  .step.on span{ display:inline }
+
+  /* los botones de abajo envuelven en vez de salirse por el costado */
+  .sheet{ width:calc(100% - 16px) }
+  .sheet-foot{ flex-wrap:wrap; gap:8px; padding:11px 14px 14px }
+  .sheet-foot .hint{ flex:1 1 100%; order:-1 }
+  .paper{ flex-wrap:wrap; gap:8px }
+  .sheet-foot .ghost, .sheet-foot .go{ flex:1 1 auto; min-width:92px }
+
+  /* 3D y perfil no caben juntos: manda el conmutador */
+  .vswitch.on{ display:flex }
+  .profile{
+    left:86px; right:10px; top:106px; width:auto;
+    bottom:calc(46vh + 56px); overflow:auto;
+  }
+  body.v-profile .profile.on{ display:flex }
+  body.v-profile .stage, body.v-profile .tools{ display:none }
+  body.v-3d .profile{ display:none !important }
 }
 </style>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js" defer></script>
@@ -286,7 +340,7 @@ input[type=range]:disabled{opacity:.4; cursor:not-allowed}
 <header class="top">
   <div class="brand"><span class="mark"></span><b>SLABSTUDIO</b></div>
   <div class="crumb">› New form</div>
-  <div class="end"><a href="slabstudio_dashboard.html">← Dashboard</a><a class="cta" href="slabstudio_auth.html">Sign in</a></div>
+  <div class="end"><a class="cta" href="slabstudio_auth.html">Sign in</a></div>
 </header>
 
 <nav class="rail" id="rail" aria-label="Basic shapes"></nav>
@@ -319,13 +373,19 @@ input[type=range]:disabled{opacity:.4; cursor:not-allowed}
   <button class="round" id="bFit"  title="Fit to view">⤢</button>
   <button class="round" id="bSpin" title="Auto-rotate">↻</button>
 </div>
+<!-- Ver 3D o perfil, como en SlipForm. En pantalla ancha los dos caben
+     a la vez, así que esto sólo manda cuando no caben. -->
+<div class="vswitch" id="vswitch" role="tablist" aria-label="View">
+  <button type="button" role="tab" data-v="3d" class="on">3D</button>
+  <button type="button" role="tab" data-v="profile">Profile</button>
+</div>
 
 <nav class="steps" id="steps" aria-label="Steps">
-  <span class="step on"><i>1</i>Shape</span>
-  <span class="step"><i>2</i>Size</span>
-  <span class="step"><i>3</i>Profile</span>
-  <span class="step"><i>4</i>Facets</span>
-  <span class="step"><i>5</i>Templates</span>
+  <span class="step on"><i>1</i><span>Shape</span></span>
+  <span class="step"><i>2</i><span>Size</span></span>
+  <span class="step"><i>3</i><span>Profile</span></span>
+  <span class="step"><i>4</i><span>Facets</span></span>
+  <span class="step"><i>5</i><span>Templates</span></span>
 </nav>
 
 <section class="sheet" id="sheet" aria-label="Shape settings">
@@ -860,6 +920,7 @@ function choose(id){
   $('sheet').classList.add('on');
   $('profile').classList.add('on');
   $('tools').classList.add('on');
+  $('vswitch').classList.add('on');
   $('sName').textContent=cur.name;
   $('sKicker').textContent='STEP 2 OF 5';
   document.querySelectorAll('.step').forEach((s,i)=>{
@@ -2277,7 +2338,7 @@ $('bClear').addEventListener('click',()=>{
   cur=null; mesh=null;
   document.querySelectorAll('.shape').forEach(b=>b.setAttribute('aria-pressed','false'));
   $('empty').style.display='';
-  ['steps','sheet','tools','profile'].forEach(n=>$(n).classList.remove('on'));
+  ['steps','sheet','tools','profile','vswitch'].forEach(n=>$(n).classList.remove('on'));
   draw();
 });
 
@@ -2360,6 +2421,44 @@ window.addEventListener('resize',draw);
 })();
 
 draw();
+
+/* ── conmutador 3D / perfil ──────────────────────────────────
+   En pantalla ancha los dos se ven a la vez y esto no estorba.
+   Cuando no caben, decide cuál ocupa el escenario. */
+(function(){
+  const sw = document.getElementById('vswitch');
+  if (!sw) return;
+  function setView(v){
+    document.body.classList.toggle('v-3d', v === '3d');
+    document.body.classList.toggle('v-profile', v === 'profile');
+    sw.querySelectorAll('button').forEach(b => b.classList.toggle('on', b.dataset.v === v));
+    if (v === '3d' && typeof sizeCanvas === 'function') sizeCanvas();
+    if (v === 'profile' && typeof drawProfile === 'function') drawProfile();
+  }
+  sw.addEventListener('click', e => {
+    const b = e.target.closest('button[data-v]');
+    if (b) setView(b.dataset.v);
+  });
+  setView('3d');
+})();
+
+/* El paso activo se trae a la vista: en móvil la tira se desplaza y
+   si no, el último paso queda cortado fuera de la pantalla. */
+(function(){
+  const steps = document.getElementById('steps');
+  if (!steps || !window.MutationObserver) return;
+  let t = 0;
+  new MutationObserver(() => {
+    clearTimeout(t);
+    t = setTimeout(() => {
+      const on = steps.querySelector('.step.on');
+      if (on && steps.scrollWidth > steps.clientWidth + 4) {
+        steps.scrollTo({ left: on.offsetLeft - steps.clientWidth / 2 + on.offsetWidth / 2,
+                         behavior: 'smooth' });
+      }
+    }, 60);
+  }).observe(steps, { attributes: true, subtree: true, attributeFilter: ['class'] });
+})();
 </script>
 </body>
 </html>

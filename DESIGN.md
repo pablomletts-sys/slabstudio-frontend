@@ -156,6 +156,14 @@ Pastilla única con `padding:5px` sobre `rgba(255,255,255,.9)`. Cada paso:
 **Aparece al empezar, no antes.** Y el número se sustituye por `✓` al
 completarse: un paso hecho no necesita su número.
 
+### Conmutador 3D / perfil — `z-index:37`
+
+Cuando el escenario y el panel de perfil no caben a la vez (pantalla
+estrecha), **no se apilan ni se encogen: se turnan.** Una pastilla
+centrada sobre la hoja, con dos pestañas mono-mayúscula, decide cuál
+ocupa el escenario. En pantalla ancha los dos se ven y la pastilla no
+aparece. Nace en SlipForm y vale para toda herramienta con vista doble.
+
 ### Raíl izquierdo — `z-index:35`
 
 Tarjeta blanca `--dz-r-sheet`, `left:18px`, centrada en vertical, 182px.
@@ -168,6 +176,13 @@ Dentro va agrupado por familias, con un encabezado mono-mayúscula `.6rem`
 
 Los iconos son **de línea, `stroke-width:1.5`, sin relleno**, en `viewBox`
 cuadrado. Nunca iconos macizos ni de dos colores.
+
+**El raíl va siempre a la izquierda, también en móvil.** No se convierte en
+una tira horizontal abajo: ahí tapa el lienzo y compite con la hoja de
+ajustes, y además mueve de sitio la misma herramienta según la pantalla. En
+pantalla estrecha se estrecha a 72px, pasa a una sola columna y se desplaza
+en vertical; el escenario y los pasos arrancan a su derecha (`left:86px`).
+Esto vale para todas las herramientas Diablo.
 
 ### Escenario
 
