@@ -284,6 +284,40 @@ input[type=range]:disabled{opacity:.4; cursor:not-allowed}
 .tabs button.on{ background:var(--dz-surface); color:var(--dz-accent); box-shadow:var(--dz-shadow-sm, 0 1px 2px rgba(74,36,24,.08)) }
 .controls > [data-tab].hide{ display:none }
 
+/* deshacer y rehacer, junto al perfil que es donde se edita a mano */
+.profile header{ display:flex; align-items:center; gap:8px }
+.phist{ margin-left:auto; display:flex; gap:2px }
+.phist button{
+  width:26px; height:26px; border:1px solid var(--dz-line); background:var(--dz-surface);
+  border-radius:8px; cursor:pointer; color:var(--dz-text-2);
+  font:400 .95rem/1 var(--dz-font); display:grid; place-items:center; padding:0;
+}
+.phist button:hover:not(:disabled){ border-color:var(--dz-accent); color:var(--dz-accent) }
+.phist button:disabled{ opacity:.35; cursor:default }
+
+/* ── el raíl también se pliega ────────────────────────────────
+   Pantalla limpia: con la forma ya elegida, la lista de formas
+   sobra casi siempre. (DESIGN.md §5) */
+.railtab{
+  position:fixed; z-index:36; left:14px; top:14px;
+  width:38px; height:38px; display:grid; place-items:center;
+  border:none; border-radius:var(--dz-r-pill); cursor:pointer;
+  background:rgba(255,255,255,.9); backdrop-filter:blur(10px);
+  box-shadow:var(--dz-shadow); padding:0;
+}
+.railtab .ico{
+  width:15px; height:11px; position:relative;
+  border-top:2px solid var(--dz-text-2); border-bottom:2px solid var(--dz-text-2);
+}
+.railtab .ico::after{
+  content:''; position:absolute; left:0; right:0; top:4px;
+  border-top:2px solid var(--dz-text-2);
+}
+.railtab:hover .ico, .railtab:hover .ico::after{ border-color:var(--dz-accent) }
+.rail{ transition:opacity .14s ease }
+body.rail-off .rail{ display:none }
+@media (max-width:760px){ body.rail-off .profile{ left:10px } }
+
 /* ── la hoja de ajustes se pliega ─────────────────────────────
    El tirador es un botón: pliega la hoja a una sola barra y
    devuelve el alto al lienzo. Se puede también arrastrarlo.
@@ -329,7 +363,7 @@ input[type=range]:disabled{opacity:.4; cursor:not-allowed}
      estrecha que se desplaza sola, en vez de la tira de abajo que antes
      tapaba el perfil. Misma posición en todas las pantallas. */
   .rail{
-    left:8px; right:auto; top:62px; bottom:calc(46vh + 10px);
+    left:8px; right:auto; top:60px; bottom:calc(46vh + 10px);
     transform:none; width:72px; padding:8px 6px;
     display:flex; flex-direction:column; overflow-y:auto; overscroll-behavior:contain;
   }
@@ -361,7 +395,7 @@ input[type=range]:disabled{opacity:.4; cursor:not-allowed}
   /* 3D y perfil no caben juntos: manda el conmutador */
   .vswitch.on{ display:flex }
   .profile{
-    left:86px; right:10px; top:106px; width:auto;
+    left:86px; right:10px; top:60px; width:auto;
     bottom:calc(var(--sheet-h, 46vh) + 52px); overflow:hidden;
   }
   body.v-profile .profile.on{ display:flex }
@@ -373,12 +407,8 @@ input[type=range]:disabled{opacity:.4; cursor:not-allowed}
 </head>
 <body>
 
-<header class="top">
-  <div class="brand"><span class="mark"></span><b>SLABSTUDIO</b></div>
-  <div class="crumb">› New form</div>
-  <div class="end"><a class="cta" href="slabstudio_auth.html">Sign in</a></div>
-</header>
 
+<button type="button" class="railtab" id="railTab" aria-expanded="true" aria-controls="rail" title="Ocultar o mostrar las formas"><span class="ico"></span></button>
 <nav class="rail" id="rail" aria-label="Basic shapes"></nav>
 
 <div class="stage"><canvas id="view"></canvas></div>
@@ -400,9 +430,13 @@ input[type=range]:disabled{opacity:.4; cursor:not-allowed}
   <header>
     <h4>Profile</h4>
     <span id="pInfo">—</span>
+    <span class="phist">
+      <button type="button" id="bUndo" title="Atrás" disabled>↶</button>
+      <button type="button" id="bRedo" title="Adelante" disabled>↷</button>
+    </span>
   </header>
   <canvas id="pcv"></canvas>
-  <p class="phint">Drag a point · double-click to add · right-click to remove</p>
+  <p class="phint" id="phint">Drag a point · double-click to add · right-click to remove</p>
 </aside>
 
 <div class="tools" id="tools">
@@ -2368,6 +2402,7 @@ function nearest(e){
 pcv.addEventListener('pointerdown',e=>{
   const n=nearest(e);
   if(n.i<0) return;
+  pSnap();                       // un arrastre entero = un paso atrás
   drag_i=n.i; pcv.setPointerCapture(e.pointerId);
 });
 pcv.addEventListener('pointermove',e=>{
@@ -2394,13 +2429,13 @@ pcv.addEventListener('dblclick',e=>{
   const [r,y]=toCm(n.x,n.y,n.h);
   let at=pts.findIndex(p=>p[1]>y);
   if(at<=0) at=pts.length;                   // fuera de rango: al final
-  pts.splice(at,0,[r,y]); syncSliders(); rebuild();
+  pSnap(); pts.splice(at,0,[r,y]); syncSliders(); rebuild();
 });
 pcv.addEventListener('contextmenu',e=>{
   e.preventDefault();
   const n=nearest(e);
   if(n.i<0 || pts.length<=2) return;
-  pts.splice(n.i,1); hover_i=-1; syncSliders(); rebuild();
+  pSnap(); pts.splice(n.i,1); hover_i=-1; syncSliders(); rebuild();
 });
 
 /* volver al lienzo en blanco */
@@ -2644,6 +2679,93 @@ function redraw(){
   try { const s = localStorage.getItem('ss_tab');
         if (s && [...bar.children].some(b => b.dataset.tab === s)) ini = s; } catch(e){}
   mostrar(ini);
+})();
+
+/* ── plegar el raíl ──────────────────────────────────────────
+   Con la forma elegida, la lista de formas estorba más que ayuda.
+   El lienzo se recalcula solo: sizeCanvas mide el hueco libre. */
+(function(){
+  const tab = document.getElementById('railTab');
+  if (!tab) return;
+  const KEY = 'ss_rail_off';
+  function set(off, save){
+    document.body.classList.toggle('rail-off', off);
+    tab.setAttribute('aria-expanded', String(!off));
+    if (save !== false) { try { localStorage.setItem(KEY, off ? '1' : '0'); } catch(e){} }
+    if (typeof redraw === 'function') requestAnimationFrame(redraw);
+  }
+  try { if (localStorage.getItem(KEY) === '1') set(true, false); } catch(e){}
+  tab.addEventListener('click', () => set(!document.body.classList.contains('rail-off')));
+})();
+
+/* ── atrás y adelante en el perfil ───────────────────────────
+   Se guarda el perfil ANTES de cada cambio: arrastrar un punto,
+   añadirlo o quitarlo. Un arrastre entero cuenta como un paso. */
+let pHist=[], pRedo=[];
+function pSnap(){
+  pHist.push(JSON.stringify(pts));
+  if(pHist.length>80) pHist.shift();
+  pRedo.length=0; pHistUI();
+}
+function pHistUI(){
+  const u=document.getElementById('bUndo'), r=document.getElementById('bRedo');
+  if(u) u.disabled = !pHist.length;
+  if(r) r.disabled = !pRedo.length;
+}
+function pAplicar(txt){
+  const arr=JSON.parse(txt);
+  pts.length=0; arr.forEach(q=>pts.push(q));
+  hover_i=-1; drag_i=-1;
+  syncSliders(); rebuild(); pHistUI();
+}
+function pUndo(){ if(!pHist.length) return; pRedo.push(JSON.stringify(pts)); pAplicar(pHist.pop()); }
+function pRedoF(){ if(!pRedo.length) return; pHist.push(JSON.stringify(pts)); pAplicar(pRedo.pop()); }
+document.getElementById('bUndo').addEventListener('click', pUndo);
+document.getElementById('bRedo').addEventListener('click', pRedoF);
+addEventListener('keydown', e=>{
+  if(!(e.metaKey||e.ctrlKey)) return;
+  if(e.key==='z' && !e.shiftKey){ e.preventDefault(); pUndo(); }
+  else if((e.key==='z' && e.shiftKey) || e.key==='y'){ e.preventDefault(); pRedoF(); }
+});
+
+/* ── editar el perfil con el dedo ────────────────────────────
+   En una pantalla táctil no hay doble clic ni clic derecho, así que
+   sin esto en el móvil sólo se podían mover los puntos, no añadirlos
+   ni quitarlos. Toque en la curva = añadir; mantener pulsado un
+   punto = quitarlo. */
+(function(){
+  let t0=0, x0=0, y0=0, sobre=-1, largo=0, hecho=false;
+  pcv.addEventListener('pointerdown', e=>{
+    if(e.pointerType==='mouse') return;        // el ratón ya tiene doble clic
+    t0=Date.now(); x0=e.clientX; y0=e.clientY; hecho=false;
+    sobre=nearest(e).i;
+    clearTimeout(largo);
+    if(sobre>=0){
+      largo=setTimeout(()=>{
+        if(pts.length<=2) return;
+        pSnap(); pts.splice(sobre,1); hover_i=-1; drag_i=-1;
+        hecho=true; syncSliders(); rebuild();
+        if(navigator.vibrate) navigator.vibrate(12);
+      }, 550);
+    }
+  });
+  pcv.addEventListener('pointerup', e=>{
+    if(e.pointerType==='mouse') return;
+    clearTimeout(largo);
+    if(hecho) return;
+    const quieto = Math.hypot(e.clientX-x0, e.clientY-y0) < 8;
+    if(!quieto || Date.now()-t0 > 400) return;
+    if(sobre>=0) return;                        // toque sobre un punto: no hace nada
+    const n=nearest(e); const [r,y]=toCm(n.x,n.y,n.h);
+    let at=pts.findIndex(q=>q[1]>y); if(at<=0) at=pts.length;
+    pSnap(); pts.splice(at,0,[r,y]); syncSliders(); rebuild();
+  });
+  pcv.addEventListener('pointercancel', ()=>clearTimeout(largo));
+  // el texto de ayuda, según con qué se esté tocando
+  if(matchMedia('(pointer: coarse)').matches){
+    const h=document.getElementById('phint');
+    if(h) h.textContent='Arrastra un punto · toca la curva para añadir · mantén pulsado para quitar';
+  }
 })();
 </script>
 </body>

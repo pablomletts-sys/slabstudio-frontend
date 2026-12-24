@@ -197,6 +197,27 @@ Un control que admite negativos (el tilt por aro) lleva botones − y +.
 Un campo numérico suelto esconde que el valor puede bajar de cero, y en
 el móvil escribir un signo menos es incómodo.
 
+### Todo lo que rodea al lienzo se puede plegar
+
+La hoja de ajustes **y** el raíl. Con la forma ya elegida, la lista de
+formas estorba más de lo que ayuda, y el trabajo es mirar la pieza. No
+hay barra superior: la marca y los enlaces de navegación no valen el
+alto que ocupan en una herramienta de pantalla completa.
+
+### Lo que se edita a mano lleva atrás y adelante
+
+Un editor de puntos sin deshacer castiga el tanteo, que es justamente
+como se usa. Los botones van junto al editor, no en una barra general, y
+responden también a Ctrl/Cmd+Z y Ctrl/Cmd+Shift+Z. Un arrastre entero
+cuenta como un solo paso.
+
+### Lo que se hace con doble clic o clic derecho hay que poder hacerlo con el dedo
+
+En una pantalla táctil no existen ninguno de los dos. El editor de perfil
+permitía mover puntos pero no añadirlos ni quitarlos: en el móvil quedaba
+a medias sin que se notara. Toque en la curva para añadir, mantener
+pulsado para quitar, y el texto de ayuda cambia según el puntero.
+
 ### La hoja se pliega
 
 El tirador de la hoja **es un botón**, no un adorno: un toque la pliega a
