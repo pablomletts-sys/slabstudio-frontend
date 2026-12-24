@@ -87,7 +87,7 @@ body::before{
 .shape[aria-pressed="true"] svg{color:var(--dz-accent)}
 
 /* ── lienzo ──────────────────────────────────────────────── */
-.stage{position:fixed; inset:0; z-index:10; display:grid; place-items:center}
+.stage{position:fixed; inset:0; z-index:10}
 #view{display:block; cursor:grab; touch-action:none}
 #view.drag{cursor:grabbing}
 
@@ -106,27 +106,14 @@ body::before{
 .empty p{font-size:.95rem; line-height:1.55; color:var(--dz-text-2)}
 
 /* ── barra de pasos: aparece al elegir forma ─────────────── */
-.steps{
-  position:fixed; z-index:38; top:66px; left:50%; transform:translateX(-50%);
-  display:none; gap:2px; padding:5px;
-  background:rgba(255,255,255,.9); backdrop-filter:blur(10px);
-  border-radius:var(--dz-r-pill); box-shadow:var(--dz-shadow);
-}
-.steps.on{display:flex}
-.step{
-  border:none; background:none; cursor:pointer;
-  display:inline-flex; align-items:center; gap:7px; padding:7px 15px;
-  border-radius:var(--dz-r-pill); color:var(--dz-muted);
-  font:600 .72rem/1 var(--dz-font); letter-spacing:.09em; text-transform:uppercase;
-}
-.step i{
-  display:grid; place-items:center; width:18px; height:18px; border-radius:999px;
-  background:var(--dz-seg); font:500 .62rem/1 var(--dz-mono); font-style:normal;
-}
-.step.on{background:var(--dz-accent-soft); color:var(--dz-accent)}
-.step.on i{background:var(--dz-accent); color:#fff}
-.step.done{color:var(--dz-ok)}
-.step.done i{background:var(--dz-ok-soft); color:var(--dz-ok)}
+
+
+
+
+
+
+
+
 
 /* ── hoja de controles ───────────────────────────────────── */
 .sheet{
@@ -357,21 +344,12 @@ input[type=range]:disabled{opacity:.4; cursor:not-allowed}
   .shape span{ font-size:.58rem; }
 
   /* el 3D deja sitio al raíl y no se mete debajo */
-  .stage{ left:86px; }
   .empty{ left:86px; }
   .empty h1{ font-size:1.6rem }
   .empty p{ font-size:.86rem }
 
   /* la tira de pasos cabía sólo en ancho: ahora se desplaza y el paso
-     activo se trae a la vista, así "Templates" deja de quedar cortado */
-  .steps{
-    left:86px; right:10px; transform:none; max-width:none;
-    overflow-x:auto; scrollbar-width:none; justify-content:flex-start;
-  }
-  .steps::-webkit-scrollbar{ display:none }
-  .step{ flex:none; padding:7px 11px; font-size:.66rem }
-  .step span{ display:none }        /* sólo el número, salvo el activo */
-  .step.on span{ display:inline }
+     activo se trae a la vista, así "Templates" deja de quedar cortado */        /* sólo el número, salvo el activo */
 
   /* los botones de abajo envuelven en vez de salirse por el costado */
   .sheet{ width:calc(100% - 16px) }
@@ -438,23 +416,10 @@ input[type=range]:disabled{opacity:.4; cursor:not-allowed}
   <button type="button" role="tab" data-v="profile">Profile</button>
 </div>
 
-<nav class="steps" id="steps" aria-label="Steps">
-  <button type="button" class="step on" data-step="clay"><i>1</i><span>Clay</span></button>
-  <button type="button" class="step" data-step="size"><i>2</i><span>Size</span></button>
-  <button type="button" class="step" data-step="rings"><i>3</i><span>Rings</span></button>
-  <button type="button" class="step" data-step="deco"><i>4</i><span>Deco</span></button>
-  <button type="button" class="step" data-step="joint"><i>5</i><span>Joint</span></button>
-  <button type="button" class="step" data-step="templates"><i>6</i><span>Templates</span></button>
-</nav>
 
 <section class="sheet" id="sheet" aria-label="Shape settings">
   <button type="button" class="grab" id="grab" aria-expanded="true" aria-controls="sheetBody" title="Ocultar o mostrar los ajustes"><span class="bar"></span><span class="peek" id="grabPeek"></span></button>
   <div class="sheet-body">
-    <p class="kicker" id="sKicker">STEP 1 OF 6</p>
-    <div class="sheet-head">
-      <h2 id="sName">—</h2>
-      <span class="dims" id="sDims"></span>
-    </div>
     <div class="tabs" id="tabs" role="tablist" aria-label="Ajustes"></div>
     <div class="controls" id="controls">
       <label class="ctrl">
@@ -831,26 +796,36 @@ const stage=document.querySelector('.stage');
 
 function sizeCanvas(){
   const dpr=Math.min(window.devicePixelRatio||1, 2);
-  // la pieza se encuadra en el hueco libre: ni bajo la barra de pasos
-  // ni detrás de la hoja de controles
-  const sheetEl=document.getElementById('sheet');
-  const sh = sheetEl.classList.contains('on') ? sheetEl.getBoundingClientRect().height : 0;
-  const top = cur ? 124 : 86;
-  stage.style.paddingTop=top+'px';
-  stage.style.paddingBottom=(sh+22)+'px';
-  const wide=window.innerWidth>1080;
-  const padL=window.innerWidth>760 ? 232 : 86;   // el raíl está a la izquierda en todas las pantallas
-  const padR=(cur && wide) ? 340 : 0;        // hueco del editor de perfil
-  stage.style.paddingLeft=padL+'px';
-  stage.style.paddingRight=padR+'px';
+  /* El lienzo se coloca en el hueco que de verdad queda libre, medido
+     de los elementos que lo rodean. Antes se hacía con relleno del
+     escenario más centrado automático, y la pieza acababa desviada
+     (58px a la derecha en móvil). */
+  const vis = el => el && getComputedStyle(el).display !== 'none';
+  const M = 12;
+  const rail  = document.querySelector('.rail');
+  const prof  = document.getElementById('profile');
+  const top   = document.querySelector('.top');
+  const hoja  = document.getElementById('sheet');
 
-  const w=Math.min(window.innerWidth - padL - padR - 60, 900);
-  const h=Math.max(240, window.innerHeight - top - sh - 22);
+  const x0 = vis(rail) ? rail.getBoundingClientRect().right + M : M;
+  const x1 = vis(prof) ? prof.getBoundingClientRect().left  - M : window.innerWidth - M;
+  const y0 = (top ? top.getBoundingClientRect().bottom : 0) + M;
+  const y1 = (hoja && hoja.classList.contains('on')
+                ? hoja.getBoundingClientRect().top : window.innerHeight) - M;
+
+  const libreW = Math.max(160, x1-x0), libreH = Math.max(200, y1-y0);
+  const w = Math.min(libreW, 900), h = libreH;
+
+  stage.style.padding='0';
+  cv.style.position='absolute';
+  cv.style.left = Math.round(x0 + (libreW-w)/2) + 'px';
+  cv.style.top  = Math.round(y0 + (libreH-h)/2) + 'px';
   cv.style.width=w+'px'; cv.style.height=h+'px';
   cv.width=Math.round(w*dpr); cv.height=Math.round(h*dpr);
   ctx.setTransform(dpr,0,0,dpr,0,0);
   return {w,h};
 }
+
 
 /* gira un vector al espacio de cámara: [derecha, arriba, hacia el ojo] */
 function rotate(v){
@@ -957,6 +932,12 @@ function draw(){
 
 /* ── interacción ────────────────────────────────────────── */
 const $=id=>document.getElementById(id);
+/* Algunos rótulos de la hoja se quitaron (paso, nombre y medidas de la
+   pieza: ya se leen en la pestaña Size). Se devuelve un hueco mudo para
+   no sembrar comprobaciones por todo el código. */
+const MUDO={textContent:'',style:{},classList:{add(){},remove(){},toggle(){}},
+            setAttribute(){},querySelector(){return null},querySelectorAll(){return []}};
+const $$=id=>document.getElementById(id)||MUDO;
 let pts=[];                                  // puntos de control en cm
 // sides 0 = banda redonda (plancha curvada); >0 = paneles planos
 // wall = grosor de plancha en cm, 0.5 a 1.5
@@ -982,14 +963,13 @@ function choose(id){
   document.querySelectorAll('.shape').forEach(b=>
     b.setAttribute('aria-pressed', String(b.dataset.id===id)));
   $('empty').style.display='none';
-  $('steps').classList.add('on');
   $('sheet').classList.add('on');
   $('profile').classList.add('on');
   $('tools').classList.add('on');
   $('vswitch').classList.add('on');
   refSpan = 0;            // forma nueva: se reencuadra
-  $('sName').textContent=cur.name;
-  $('sKicker').textContent='STEP 2 OF 6';
+  $$('sName').textContent=cur.name;
+  $$('sKicker').textContent='STEP 2 OF 6';
 yaw=-0.62; pitch=0.30; scale=1;
   view='shape';
   rebuild();
@@ -1855,7 +1835,7 @@ function rebuild(){
   const walls  = P.sides ? P.bands*P.sides : P.bands;
   const pieces = walls + (flatBase?1:0);
   const inD = Math.max(0, P.d - 2*t);
-  $('sDims').textContent =
+  $$('sDims').textContent =
     '⌀'+P.d.toFixed(1)+' ext · ⌀'+inD.toFixed(1)+' int · '+
     P.h.toFixed(1)+' cm · '+slabRun(mid).toFixed(1)+' cm of wall · '+
     pieces+' slab'+(pieces>1?'s':'');
@@ -2428,7 +2408,7 @@ $('bClear').addEventListener('click',()=>{
   cur=null; mesh=null;
   document.querySelectorAll('.shape').forEach(b=>b.setAttribute('aria-pressed','false'));
   $('empty').style.display='';
-  ['steps','sheet','tools','profile','vswitch'].forEach(n=>$(n).classList.remove('on'));
+  ['sheet','tools','profile','vswitch'].forEach(n=>$(n).classList.remove('on'));
   draw();
 });
 
@@ -2467,8 +2447,8 @@ function setView(v){
   const t=(v==='templates');
   $('profile').classList.toggle('on', !t && !!cur);
   $('tools').classList.toggle('on', !t && !!cur);
-  $('sKicker').textContent = t ? 'STEP 6 OF 6' : 'STEP 2 OF 6';
-  $('sName').textContent = t ? 'Templates' : cur.name;
+  $$('sKicker').textContent = t ? 'STEP 6 OF 6' : 'STEP 2 OF 6';
+  $$('sName').textContent = t ? 'Templates' : cur.name;
   $('controls').style.display = t ? 'none' : '';
   $('bGo').textContent = t ? 'Back to shape ←' : 'Continue →';
   ['bClear','bShare','bSave'].forEach(n=>$(n).style.display = t ? 'none' : '');
@@ -2476,19 +2456,13 @@ function setView(v){
   $('sHint').textContent = t
     ? 'Flat pieces, measured on the mid surface of the slab'
     : 'Drag to orbit · wheel to zoom';
-  document.querySelectorAll('.step').forEach((s,i)=>{
-    const done = t ? i<4 : i===0;
-    const on   = t ? i===4 : i===1;
-    s.classList.toggle('done', done); s.classList.toggle('on', on);
-    s.querySelector('i').textContent = done ? '✓' : String(i+1);
-  });
   if(t){
     const list=buildTemplates();
     const total=list.reduce((s,x)=>s+x.count,0);
     const j = P.joint==='lap'   ? 'lap '+P.allow+' mm'
             : P.joint==='mitre' ? 'mitred'
             : 'butt joints';
-    $('sDims').textContent =
+    $$('sDims').textContent =
       list.length+' template'+(list.length>1?'s':'')+' · '+
       total+' slab'+(total>1?'s':'')+' · '+P.wall.toFixed(1)+' cm stock · '+j+
       ' · cut '+((shrinkScale()-1)*100).toFixed(1)+'% oversize for '+P.clay.toLowerCase();
@@ -2497,36 +2471,13 @@ function setView(v){
   }
   draw();
 }
-/* Antes esto sólo alternaba forma↔plantillas, así que desde Size
-   "Continue" saltaba al paso 5. Ahora recorre los grupos en orden y
-   los pasos del encabezado llevan a cualquiera de ellos. */
-const PASOS = ['clay','size','rings','deco','joint','templates'];
-function irAPaso(id){
-  if(id==='templates'){ setView('templates'); }
-  else {
-    if(view==='templates') setView('shape');
-    const t=document.querySelector('#tabs button[data-tab="'+id+'"]');
-    if(t) t.click();
-  }
-  document.querySelectorAll('#steps .step').forEach(s=>{
-    const i=PASOS.indexOf(s.dataset.step), j=PASOS.indexOf(id);
-    s.classList.toggle('on', i===j);
-    s.classList.toggle('done', i<j);
-  });
-  const ult = id==='templates';
-  $('bGo').textContent = ult ? 'Back to shape ←' : 'Continue →';
-  $('sKicker').textContent = 'STEP ' + (PASOS.indexOf(id)+1) + ' OF ' + PASOS.length;
-}
-function pasoActual(){
-  const on=document.querySelector('#steps .step.on');
-  return on ? on.dataset.step : 'size';
-}
-$('steps').addEventListener('click',e=>{
-  const s=e.target.closest('.step[data-step]'); if(s) irAPaso(s.dataset.step);
-});
+/* "Continue" recorre las pestañas en orden. Antes sólo alternaba
+   forma↔plantillas, así que desde Size saltaba al último paso. */
 $('bGo').addEventListener('click',()=>{
-  const i=PASOS.indexOf(pasoActual());
-  irAPaso(i<0 || i>=PASOS.length-1 ? PASOS[0] : PASOS[i+1]);
+  const ids = window.ssGrupos || [];
+  const act = (document.querySelector('#tabs button.on')||{}).dataset;
+  const i = ids.indexOf(act && act.tab);
+  window.ssMostrar(ids[(i < 0 || i >= ids.length-1) ? 0 : i+1]);
 });
 window.addEventListener('resize',draw);
 
@@ -2573,23 +2524,6 @@ function redraw(){
   setView('3d');
 })();
 
-/* El paso activo se trae a la vista: en móvil la tira se desplaza y
-   si no, el último paso queda cortado fuera de la pantalla. */
-(function(){
-  const steps = document.getElementById('steps');
-  if (!steps || !window.MutationObserver) return;
-  let t = 0;
-  new MutationObserver(() => {
-    clearTimeout(t);
-    t = setTimeout(() => {
-      const on = steps.querySelector('.step.on');
-      if (on && steps.scrollWidth > steps.clientWidth + 4) {
-        steps.scrollTo({ left: on.offsetLeft - steps.clientWidth / 2 + on.offsetWidth / 2,
-                         behavior: 'smooth' });
-      }
-    }, 60);
-  }).observe(steps, { attributes: true, subtree: true, attributeFilter: ['class'] });
-})();
 
 /* ── plegar y desplegar la hoja de ajustes ───────────────────
    Toque en el tirador, o arrastrarlo. Se recuerda entre visitas:
@@ -2602,9 +2536,9 @@ function redraw(){
   const KEY = 'ss_sheet_min';
 
   function label(){
-    const n = document.getElementById('sName');
-    const t = (n && n.textContent || '').trim();
-    peek.textContent = (t && t !== '—') ? t + ' · ajustes' : 'Ajustes';
+    // ya no hay nombre de pieza en la hoja: plegada dice en qué grupo estás
+    const t = document.querySelector('#tabs button.on');
+    peek.textContent = t ? t.textContent + ' · ajustes' : 'Ajustes';
   }
   function set(min, save){
     sheet.classList.toggle('min', min);
@@ -2628,8 +2562,9 @@ function redraw(){
   });
   grab.addEventListener('pointercancel', () => { y0 = null; });
   // al cambiar de paso, si está plegada se actualiza lo que dice la barra
-  new MutationObserver(() => { if (sheet.classList.contains('min')) label(); })
-    .observe(document.getElementById('sName'), { childList:true, characterData:true, subtree:true });
+  const bar = document.getElementById('tabs');
+  if (bar) new MutationObserver(() => { if (sheet.classList.contains('min')) label(); })
+    .observe(bar, { attributes:true, subtree:true, attributeFilter:['class'] });
 })();
 
 /* El alto real de la hoja, publicado como --sheet-h: lo usan el
@@ -2663,6 +2598,7 @@ function redraw(){
     { id:'rings', nom:'Rings',  busca:['bands','tilt'] },
     { id:'deco',  nom:'Deco',   busca:['decoration'] },
     { id:'joint', nom:'Joint',  busca:['joint','allowance'] },
+    { id:'templates', nom:'Templates', busca:[], vista:true },
   ];
   let ultimo = 'size';
   [...box.children].forEach(el => {
@@ -2674,26 +2610,30 @@ function redraw(){
     el.dataset.tab = ultimo;
   });
 
+  /* Única navegación de la herramienta: la barra de pasos de arriba
+     decía exactamente esto mismo, así que se quitó. */
   function mostrar(id){
+    const esVista = id === 'templates';
+    if (esVista) { if (view !== 'templates') setView('templates'); }
+    else if (view === 'templates') setView('shape');
+
     [...box.children].forEach(el => el.classList.toggle('hide', el.dataset.tab !== id));
+    document.getElementById('controls').classList.toggle('hide', esVista);
     [...bar.children].forEach(b => {
       const on = b.dataset.tab === id;
       b.classList.toggle('on', on);
       b.setAttribute('aria-selected', String(on));
     });
+    const i = GRUPOS.findIndex(g => g.id === id);
+    $$('sKicker').textContent = 'STEP ' + (i+1) + ' OF ' + GRUPOS.length;
+    $('bGo').textContent = esVista ? 'Back to shape ←' : 'Continue →';
     try { localStorage.setItem('ss_tab', id); } catch(e){}
-    // pestañas y pasos son lo mismo: lo que se toca en una se marca en la otra
-    if (typeof irAPaso === 'function') {
-      document.querySelectorAll('#steps .step').forEach(s => {
-        const P = ['clay','size','rings','deco','joint','templates'];
-        s.classList.toggle('on', s.dataset.step === id);
-        s.classList.toggle('done', P.indexOf(s.dataset.step) < P.indexOf(id));
-      });
-    }
   }
+  window.ssMostrar = mostrar;
+  window.ssGrupos  = GRUPOS.map(g => g.id);
 
   GRUPOS.forEach(g => {
-    if (![...box.children].some(el => el.dataset.tab === g.id)) return;
+    if (!g.vista && ![...box.children].some(el => el.dataset.tab === g.id)) return;
     const b = document.createElement('button');
     b.type = 'button'; b.role = 'tab'; b.dataset.tab = g.id; b.textContent = g.nom;
     b.addEventListener('click', () => mostrar(g.id));

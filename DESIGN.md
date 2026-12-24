@@ -162,12 +162,27 @@ Más de seis u ocho controles en una parrilla obligan a buscar. Se agrupan
 en pestañas por **lo que se decide a la vez**, no por tipo de control: en
 SlabStudio son Clay, Size, Rings, Deco y Joint.
 
-**La barra de pasos y las pestañas son la misma navegación.** Dos barras
-que dicen cosas distintas es lo que hace que una parezca de adorno. Los
-pasos son botones: llevan a su grupo, se pueden tocar para volver atrás, y
-«Continue» avanza de uno en uno. Nada de saltar del 2 al 5.
+**Una sola navegación, y son las pestañas.** No hay barra de pasos
+aparte: dos barras diciendo lo mismo son ruido, y dos diciendo cosas
+distintas hacen que una parezca de adorno. Las pestañas llevan el
+recorrido entero, la última incluida (en SlabStudio, Templates, que
+cambia la vista en vez de el grupo de controles). «Continue» avanza a la
+siguiente y el rótulo «STEP n OF m» sale de ahí.
 
 El grupo abierto se recuerda entre visitas.
+
+**La hoja no repite lo que ya está en otro sitio.** Nada de rótulo de
+paso, nombre de la pieza ni sus medidas en la cabecera: el paso lo dicen
+las pestañas y las medidas están en su propio grupo. Cada línea de
+cabecera es alto que se le quita al lienzo.
+
+### El escenario se coloca en el hueco libre, medido
+
+El lienzo no se centra con relleno más `place-items`: se mide el hueco
+que dejan el raíl, el panel lateral, la barra superior y la hoja, y se
+coloca ahí por coordenadas. Con relleno la pieza acababa desviada —58px
+a la derecha en pantalla estrecha— y el fallo no se ve hasta que alguien
+lo mide.
 
 ### El encuadre del 3D no persigue a la pieza
 
