@@ -156,6 +156,32 @@ Pastilla única con `padding:5px` sobre `rgba(255,255,255,.9)`. Cada paso:
 **Aparece al empezar, no antes.** Y el número se sustituye por `✓` al
 completarse: un paso hecho no necesita su número.
 
+### Pestañas en la hoja, y los pasos son las pestañas
+
+Más de seis u ocho controles en una parrilla obligan a buscar. Se agrupan
+en pestañas por **lo que se decide a la vez**, no por tipo de control: en
+SlabStudio son Clay, Size, Rings, Deco y Joint.
+
+**La barra de pasos y las pestañas son la misma navegación.** Dos barras
+que dicen cosas distintas es lo que hace que una parezca de adorno. Los
+pasos son botones: llevan a su grupo, se pueden tocar para volver atrás, y
+«Continue» avanza de uno en uno. Nada de saltar del 2 al 5.
+
+El grupo abierto se recuerda entre visitas.
+
+### El encuadre del 3D no persigue a la pieza
+
+La escala se fija al elegir la forma y **no se recalcula en cada cambio**.
+Si se recalcula, al subir el diámetro la vista se aleja y la pieza parece
+*encoger de alto* en vez de ensancharse, que es lo contrario de lo que
+uno acaba de pedir. El botón ⤢ y el doble clic vuelven a encuadrar.
+
+### Un ángulo que va a los dos lados se toca, no se escribe
+
+Un control que admite negativos (el tilt por aro) lleva botones − y +.
+Un campo numérico suelto esconde que el valor puede bajar de cero, y en
+el móvil escribir un signo menos es incómodo.
+
 ### La hoja se pliega
 
 El tirador de la hoja **es un botón**, no un adorno: un toque la pliega a
