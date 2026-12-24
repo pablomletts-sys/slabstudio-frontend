@@ -156,6 +156,29 @@ Pastilla única con `padding:5px` sobre `rgba(255,255,255,.9)`. Cada paso:
 **Aparece al empezar, no antes.** Y el número se sustituye por `✓` al
 completarse: un paso hecho no necesita su número.
 
+### La hoja se pliega
+
+El tirador de la hoja **es un botón**, no un adorno: un toque la pliega a
+una sola barra y otro la devuelve. También responde a arrastrarlo arriba
+o abajo. Plegada muestra en mono-mayúscula qué contiene (`PIEZA ·
+AJUSTES`), para que se sepa qué se está abriendo.
+
+Vale para todas las herramientas Diablo: en pantalla pequeña la hoja se
+come media pantalla, y hay momentos —mirar la pieza, comparar bandas—
+en que estorba más de lo que ayuda.
+
+Dos cosas que hay que respetar al implementarlo:
+
+- **El alto de la hoja se publica como `--sheet-h`**, medido desde el
+  borde inferior de la ventana hasta su borde superior (no es su alto:
+  la hoja puede no estar pegada abajo). Todo lo que deba flotar encima
+  de ella se ancla a esa variable, o acabará tapando el tirador.
+- **Cambiar el tamaño de un canvas lo deja en blanco.** Al plegar o
+  desplegar hay que redimensionar *y* volver a dibujar, nunca lo uno
+  sin lo otro.
+
+El estado se recuerda entre visitas.
+
 ### Conmutador 3D / perfil — `z-index:37`
 
 Cuando el escenario y el panel de perfil no caben a la vez (pantalla

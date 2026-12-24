@@ -265,10 +265,36 @@ input[type=range]:disabled{opacity:.4; cursor:not-allowed}
 .round:hover{color:var(--dz-accent)}
 
 
+/* ── la hoja de ajustes se pliega ─────────────────────────────
+   El tirador es un botón: pliega la hoja a una sola barra y
+   devuelve el alto al lienzo. Se puede también arrastrarlo.
+   Regla común a todas las herramientas (DESIGN.md §5). */
+.grab{
+  width:100%; height:auto; background:none; border:none; cursor:pointer;
+  border-radius:var(--dz-r-sheet) var(--dz-r-sheet) 0 0;
+  display:flex; flex-direction:column; align-items:center; gap:3px;
+  padding:9px 0 3px; margin:0; flex:none;
+  touch-action:none; -webkit-tap-highlight-color:transparent;
+}
+.grab:hover .bar{ background:var(--dz-accent) }
+.grab .bar{
+  width:46px; height:4px; border-radius:999px;
+  background:var(--dz-line-strong); transition:background .14s ease;
+}
+.grab .peek{
+  display:none; font:400 .62rem/1 var(--dz-mono);
+  letter-spacing:.14em; text-transform:uppercase; color:var(--dz-muted);
+  padding-bottom:7px;
+}
+.sheet.min .sheet-body,
+.sheet.min .sheet-foot{ display:none }
+.sheet.min .grab .peek{ display:block }
+.sheet.min{ max-height:none }
+
 /* ── conmutador 3D / perfil (como SlipForm) ──────────────── */
 .vswitch{
   position:fixed; z-index:37; left:50%; transform:translateX(-50%);
-  bottom:calc(46vh + 14px); display:none; gap:2px; padding:4px;
+  bottom:calc(var(--sheet-h, 46vh) + 12px); display:none; gap:2px; padding:4px;
   background:rgba(255,255,255,.9); backdrop-filter:blur(10px);
   border-radius:var(--dz-r-pill); box-shadow:var(--dz-shadow);
 }
@@ -389,7 +415,7 @@ input[type=range]:disabled{opacity:.4; cursor:not-allowed}
 </nav>
 
 <section class="sheet" id="sheet" aria-label="Shape settings">
-  <div class="grab"></div>
+  <button type="button" class="grab" id="grab" aria-expanded="true" aria-controls="sheetBody" title="Ocultar o mostrar los ajustes"><span class="bar"></span><span class="peek" id="grabPeek"></span></button>
   <div class="sheet-body">
     <p class="kicker" id="sKicker">STEP 1 OF 5</p>
     <div class="sheet-head">
@@ -779,7 +805,7 @@ function sizeCanvas(){
   stage.style.paddingTop=top+'px';
   stage.style.paddingBottom=(sh+22)+'px';
   const wide=window.innerWidth>1080;
-  const padL=window.innerWidth>760 ? 232 : 0;
+  const padL=window.innerWidth>760 ? 232 : 86;   // el raíl está a la izquierda en todas las pantallas
   const padR=(cur && wide) ? 340 : 0;        // hueco del editor de perfil
   stage.style.paddingLeft=padL+'px';
   stage.style.paddingRight=padR+'px';
@@ -2422,6 +2448,13 @@ window.addEventListener('resize',draw);
 
 draw();
 
+
+/* Cambiar el tamaño de un canvas lo deja en blanco, así que después de
+   redimensionar hay que volver a pintar: nunca lo uno sin lo otro. */
+function redraw(){
+  if (typeof sizeCanvas === 'function') sizeCanvas();
+  if (typeof draw === 'function') { try { draw(); } catch(e){} }
+}
 /* ── conmutador 3D / perfil ──────────────────────────────────
    En pantalla ancha los dos se ven a la vez y esto no estorba.
    Cuando no caben, decide cuál ocupa el escenario. */
@@ -2432,7 +2465,7 @@ draw();
     document.body.classList.toggle('v-3d', v === '3d');
     document.body.classList.toggle('v-profile', v === 'profile');
     sw.querySelectorAll('button').forEach(b => b.classList.toggle('on', b.dataset.v === v));
-    if (v === '3d' && typeof sizeCanvas === 'function') sizeCanvas();
+    if (v === '3d') redraw();
     if (v === 'profile' && typeof drawProfile === 'function') drawProfile();
   }
   sw.addEventListener('click', e => {
@@ -2458,6 +2491,64 @@ draw();
       }
     }, 60);
   }).observe(steps, { attributes: true, subtree: true, attributeFilter: ['class'] });
+})();
+
+/* ── plegar y desplegar la hoja de ajustes ───────────────────
+   Toque en el tirador, o arrastrarlo. Se recuerda entre visitas:
+   quien trabaja en pantalla pequeña la quiere plegada casi siempre. */
+(function(){
+  const sheet = document.getElementById('sheet');
+  const grab  = document.getElementById('grab');
+  const peek  = document.getElementById('grabPeek');
+  if (!sheet || !grab) return;
+  const KEY = 'ss_sheet_min';
+
+  function label(){
+    const n = document.getElementById('sName');
+    const t = (n && n.textContent || '').trim();
+    peek.textContent = (t && t !== '—') ? t + ' · ajustes' : 'Ajustes';
+  }
+  function set(min, save){
+    sheet.classList.toggle('min', min);
+    grab.setAttribute('aria-expanded', String(!min));
+    if (min) label();
+    if (save !== false) { try { localStorage.setItem(KEY, min ? '1' : '0'); } catch(e){} }
+    redraw();
+  }
+  try { if (localStorage.getItem(KEY) === '1') set(true, false); } catch(e){}
+
+  let y0 = null, moved = false;
+  grab.addEventListener('pointerdown', e => { y0 = e.clientY; moved = false; grab.setPointerCapture(e.pointerId); });
+  grab.addEventListener('pointermove', e => {
+    if (y0 === null) return;
+    const d = e.clientY - y0;
+    if (Math.abs(d) > 24) { moved = true; set(d > 0); y0 = null; }
+  });
+  grab.addEventListener('pointerup', () => {
+    if (y0 !== null && !moved) set(!sheet.classList.contains('min'));
+    y0 = null;
+  });
+  grab.addEventListener('pointercancel', () => { y0 = null; });
+  // al cambiar de paso, si está plegada se actualiza lo que dice la barra
+  new MutationObserver(() => { if (sheet.classList.contains('min')) label(); })
+    .observe(document.getElementById('sName'), { childList:true, characterData:true, subtree:true });
+})();
+
+/* El alto real de la hoja, publicado como --sheet-h: lo usan el
+   conmutador de vista y cualquier cosa que deba quedar por encima
+   de ella sin taparle el tirador. */
+(function(){
+  const sheet = document.getElementById('sheet');
+  if (!sheet || !window.ResizeObserver) return;
+  // distancia desde el borde inferior de la ventana hasta el BORDE SUPERIOR
+  // de la hoja: no su alto, porque la hoja puede no estar pegada abajo
+  // (la franja del modo pruebas la sube unos píxeles).
+  const pub = () => document.body.style.setProperty('--sheet-h',
+    (sheet.classList.contains('on')
+      ? Math.max(0, innerHeight - sheet.getBoundingClientRect().top) : 0) + 'px');
+  new ResizeObserver(pub).observe(sheet);
+  new MutationObserver(pub).observe(sheet, { attributes:true, attributeFilter:['class'] });
+  addEventListener('resize', pub); pub();
 })();
 </script>
 </body>
