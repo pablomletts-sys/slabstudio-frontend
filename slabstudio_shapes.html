@@ -217,8 +217,11 @@ input[type=range]:disabled{opacity:.4; cursor:not-allowed}
 
 /* ── editor de perfil ────────────────────────────────────── */
 .profile{
-  position:fixed; z-index:34; right:72px; top:112px;
+  position:fixed; z-index:34; right:18px; top:60px;
   width:252px; display:none; flex-direction:column;
+  /* no se mete debajo de la hoja: su alto llega justo hasta ella */
+  max-height:calc(100vh - 60px - var(--sheet-h, 46vh) - 16px);
+  overflow-y:auto;
   background:var(--dz-surface); border-radius:var(--dz-r-sheet);
   box-shadow:var(--dz-shadow); padding:14px 14px 10px;
 }
@@ -307,6 +310,10 @@ input[type=range]:disabled{opacity:.4; cursor:not-allowed}
 }
 .ptrow input:focus{ outline:none; color:var(--dz-accent) }
 .ptrow.sel label{ border-color:var(--dz-accent) }
+
+/* el panel del perfil se pliega a su cabecera, como la hoja */
+.profile.min #pcv, .profile.min .ptlist, .profile.min .phint{ display:none }
+.profile.min{ bottom:auto !important }
 
 /* deshacer y rehacer, junto al perfil que es donde se edita a mano */
 .profile header{ display:flex; align-items:center; gap:8px }
@@ -427,6 +434,25 @@ body.rail-off .rail{ display:none }
   body.v-profile .stage, body.v-profile .tools{ display:none }
   body.v-3d .profile{ display:none !important }
 }
+
+/* ── el valor del deslizador es un campo ──────────────────────
+   Hay medidas que se saben y acertarlas arrastrando es una lotería.
+   Un valor que no es número (Round) no se puede editar: se muestra
+   como etiqueta, con el mismo ancho, para que no estire la fila. */
+.lab .num{
+  width:62px; flex:0 0 62px; border:1px solid transparent; background:none;
+  padding:1px 3px; border-radius:6px; text-align:right;
+  color:var(--dz-strong); font:500 .78rem/1 var(--dz-mono);
+}
+.lab .num:hover{ border-color:var(--dz-line) }
+.lab .num:focus{ outline:none; border-color:var(--dz-accent); color:var(--dz-accent);
+                 background:var(--dz-surface) }
+.lab .num.txt{ border-color:transparent; cursor:default; pointer-events:none;
+               color:var(--dz-text-2); text-overflow:ellipsis }
+.lab .num::-webkit-outer-spin-button, .lab .num::-webkit-inner-spin-button{
+  -webkit-appearance:none; margin:0 }
+.lab .num[type=number]{ -moz-appearance:textfield }
+.lab .u{ font:400 .62rem/1 var(--dz-mono); color:var(--dz-muted); margin-left:2px }
 </style>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js" defer></script>
 </head>
@@ -458,6 +484,7 @@ body.rail-off .rail{ display:none }
     <span class="phist">
       <button type="button" id="bUndo" title="Atrás" disabled>↶</button>
       <button type="button" id="bRedo" title="Adelante" disabled>↷</button>
+      <button type="button" id="bPMin" title="Ocultar o mostrar el perfil">–</button>
     </span>
   </header>
   <canvas id="pcv"></canvas>
@@ -790,21 +817,38 @@ function buildShell(outer, inner, N, rotDeg){
     return ring;
   });
   const O=mk(outer), I=mk(inner);
+  /* El labio, siempre plano. Si el aro de arriba lleva inclinación, el
+     borde sale en diagonal por geometría, pero en el taller eso se
+     recorta a nivel antes de secar: enseñarlo torcido confunde más de
+     lo que informa. Se nivela sólo para VER; las plantillas siguen
+     trayendo el corte real, que es lo que hay que cortar. */
+  (()=>{
+    const to=O[O.length-1], ti=I[I.length-1];
+    if(!to || !to.length) return;
+    // una sola altura para los dos aros: si se nivela cada uno por su
+    // media, el canto queda plano pero torcido entre ellos
+    const y=to.reduce((s,v)=>s+v[1],0)/to.length;
+    to.forEach(v=>{ v[1]=y; });
+    if(ti && ti.length) ti.forEach(v=>{ v[1]=y; });
+  })();
   const faces=[];
-  const quad=(a,b,c,d,ref)=>{ const f=[a,b,c,d]; f.ref=ref; faces.push(f); };
+  // band: a qué banda pertenece la cara, para poder encenderla desde
+  // la plantilla correspondiente (-2 = base, -1 = canto)
+  const quad=(a,b,c,d,ref,band)=>{ const f=[a,b,c,d]; f.ref=ref;
+    f.band = band==null ? -1 : band; faces.push(f); };
 
   for(let k=0;k<O.length-1;k++) for(let i=0;i<N;i++){
-    const j=(i+1)%N; quad(O[k][i],O[k][j],O[k+1][j],O[k+1][i],'out');
+    const j=(i+1)%N; quad(O[k][i],O[k][j],O[k+1][j],O[k+1][i],'out',k);
   }
   for(let k=0;k<I.length-1;k++) for(let i=0;i<N;i++){
-    const j=(i+1)%N; quad(I[k][i],I[k][j],I[k+1][j],I[k+1][i],'in');
+    const j=(i+1)%N; quad(I[k][i],I[k][j],I[k+1][j],I[k+1][i],'in',k);
   }
   // canto de la boca: el grosor de la plancha, visto de canto
   const ot=O[O.length-1], it=I[I.length-1];
   if(outer[outer.length-1][0]-inner[inner.length-1][0] > 0.01)
     for(let i=0;i<N;i++){ const j=(i+1)%N; quad(ot[i],ot[j],it[j],it[i],'up'); }
 
-  if(outer[0][0]>0.02){ const f=O[0].slice(); f.ref='down'; f.cap=true; faces.push(f); }
+  if(outer[0][0]>0.02){ const f=O[0].slice(); f.ref='down'; f.cap=true; f.band=-2; faces.push(f); }
   if(inner[0][0]>0.02){ const f=I[0].slice().reverse(); f.ref='floor'; f.cap=true; faces.push(f); }
 
   const REF={down:[0,-1,0], up:[0,1,0], floor:[0,1,0]};
@@ -1507,9 +1551,47 @@ function tplBevel(t){
   return b.length? 'bevel '+b.join(' · ') : '';
 }
 
+
+/* ── el 3D, al lado de las plantillas ────────────────────────
+   Con seis bandas desplegadas no hay forma de saber cuál es cuál en
+   la pieza. Se dibuja la pieza en pequeño en una esquina y, al pasar
+   por una plantilla, se enciende su banda. */
+let tplHover = -1;
+function drawMini(x, y, size){
+  if(!mesh) return;
+  const cx=x+size/2, cy=y+size/2;
+  ctx.save();
+  ctx.fillStyle='rgba(255,255,255,.92)';
+  ctx.strokeStyle='var(--dz-line)';
+  if(ctx.roundRect){ ctx.beginPath(); ctx.roundRect(x,y,size,size,14); ctx.fill(); }
+  else ctx.fillRect(x,y,size,size);
+  let span=0;
+  mesh.faces.forEach(f=>f.forEach(v=>{ span=Math.max(span, Math.hypot(v[0],v[1],v[2])); }));
+  const k=(size*0.40)/(span||1);
+  const polys = mesh.faces.map(f=>{
+    const cam=f.map(rotate);
+    return { pts:cam.map(r=>[cx+r[0]*k, cy-r[1]*k]),
+             depth:cam.reduce((s,r)=>s+r[2],0)/cam.length,
+             outside:rotate(f.n)[2]>0, band:f.band };
+  }).sort((A,B)=> (A.outside-B.outside) || (A.depth-B.depth));
+  polys.forEach(q=>{
+    ctx.beginPath();
+    q.pts.forEach((v,i)=> i? ctx.lineTo(v[0],v[1]) : ctx.moveTo(v[0],v[1]));
+    ctx.closePath();
+    const on = tplHover>=0 && q.band===tplHover;
+    ctx.fillStyle = on ? (q.outside?'#b8552f':'#7d3418')
+                       : (q.outside?'#ece0d4':'#d9c8ba');
+    ctx.fill();
+    if(on){ ctx.strokeStyle='#8d3f22'; ctx.lineWidth=0.6; ctx.stroke(); }
+  });
+  ctx.restore();
+}
+
+let tplBoxes=[];
 function drawTemplates(){
   const {w,h}=sizeCanvas();
   ctx.clearRect(0,0,w,h);
+  tplBoxes=[];
   const list=buildTemplates().map(t=>({t, o:outline(t)}));
   if(!list.length) return;
 
@@ -1547,14 +1629,21 @@ function drawTemplates(){
     r.row.forEach(({it,iw,ih})=>{
       const base=y+rh-LBL;
       const ox=(iw-it.o.w*k)/2;              // la pieza va centrada en su celda
+      // dónde cayó, para poder encender su banda en el 3D de la esquina
+      const mb=/^Band (\d+)/.exec(it.t.label);
+      tplBoxes.push({x:x+ox, y:base-it.o.h*k, w:it.o.w*k, h:it.o.h*k,
+                     band: mb ? (+mb[1]-1) : -2});
       ctx.beginPath();
       it.o.pts.forEach((q,i)=>{
         const X=x+ox+q[0]*k, Y=base-q[1]*k;
         i?ctx.lineTo(X,Y):ctx.moveTo(X,Y);
       });
       ctx.closePath();
-      ctx.fillStyle='rgba(184,85,47,.13)'; ctx.fill();
-      ctx.strokeStyle='#b8552f'; ctx.lineWidth=1.6; ctx.lineJoin='round'; ctx.stroke();
+      const mb2=/^Band (\d+)/.exec(it.t.label);
+      const esta = tplHover>=0 && mb2 && (+mb2[1]-1)===tplHover;
+      ctx.fillStyle = esta ? 'rgba(184,85,47,.28)' : 'rgba(184,85,47,.13)'; ctx.fill();
+      ctx.strokeStyle='#b8552f'; ctx.lineWidth = esta ? 2.6 : 1.6;
+      ctx.lineJoin='round'; ctx.stroke();
 
       // decoración: va debajo de las marcas, es del objeto no del taller
       (it.o.deco||[]).forEach(s=>{
@@ -1610,6 +1699,10 @@ function drawTemplates(){
     y += rh+GAP;
   });
   ctx.textAlign='start';
+  // la pieza en pequeño, abajo a la derecha: dice qué banda es cuál
+  const mini=Math.max(96, Math.min(160, Math.min(w,h)*0.2));
+  drawMini(w-mini-14, 14, mini);          // arriba a la derecha, que suele estar libre
+
 }
 
 /* ═══ PDF a escala 1:1 ═════════════════════════════════════
@@ -2896,6 +2989,11 @@ function syncPtList(){
       i.value = isFinite(num) ? num : '';
       i.type  = isFinite(num) ? 'number' : 'text';
       if(!isFinite(num)) i.value=txt;              // 'Round', '3 tilted'…
+      /* Un valor de texto no es editable, así que se muestra como
+         etiqueta: de lo contrario el campo se estira y 'Round' ocupa
+         más que los números de al lado. */
+      i.readOnly = !isFinite(num);
+      i.classList.toggle('txt', !isFinite(num));
     });
   }
   window.ssSyncNums = sincronizar;
@@ -2903,6 +3001,59 @@ function syncPtList(){
     {childList:true, characterData:true, subtree:true});
   sincronizar();
 })();
+
+/* ── plegar el panel del perfil ──────────────────────────────
+   En pantalla estrecha ocupa media vista y no siempre se está
+   editando. Se recuerda, como la hoja y el raíl. */
+(function(){
+  const pan=document.getElementById('profile'), b=document.getElementById('bPMin');
+  if(!pan||!b) return;
+  const KEY='ss_prof_min';
+  function set(min, save){
+    pan.classList.toggle('min', min);
+    b.textContent = min ? '+' : '–';
+    b.setAttribute('aria-expanded', String(!min));
+    if(save!==false){ try{ localStorage.setItem(KEY, min?'1':'0'); }catch(e){} }
+    if(typeof redraw==='function') requestAnimationFrame(redraw);
+  }
+  try{ if(localStorage.getItem(KEY)==='1') set(true,false); }catch(e){}
+  b.addEventListener('click', ()=> set(!pan.classList.contains('min')));
+})();
+
+/* ── el lienzo sigue a lo que lo rodea ───────────────────────
+   Al plegar o desplegar el raíl, la hoja o el perfil cambia el hueco
+   libre; sizeCanvas lo mide, pero había que acordarse de llamarlo en
+   cada sitio. Un observador lo hace por todos. */
+(function(){
+  if(!window.ResizeObserver) return;
+  let t=0;
+  const vuelve=()=>{ clearTimeout(t); t=setTimeout(()=>{
+    if(typeof redraw==='function') redraw();
+    if(typeof drawProfile==='function' && document.getElementById('profile').classList.contains('on')) drawProfile();
+  }, 60); };
+  ['rail','sheet','profile','tabs'].forEach(id=>{
+    const el=document.getElementById(id); if(!el) return;
+    new ResizeObserver(vuelve).observe(el);
+    new MutationObserver(vuelve).observe(el, {attributes:true, attributeFilter:['class','style']});
+  });
+  new MutationObserver(vuelve).observe(document.body, {attributes:true, attributeFilter:['class']});
+})();
+
+/* Al pasar por una plantilla se enciende su banda en el 3D pequeño, y
+   al revés la plantilla se marca. Es la única forma de saber cuál de
+   seis sectores desplegados es el cuello y cuál la panza. */
+cv.addEventListener('pointermove', e=>{
+  if(view!=='templates') return;
+  const r=cv.getBoundingClientRect();
+  const x=e.clientX-r.left, y=e.clientY-r.top;
+  let hit=-1;
+  for(const b of tplBoxes)
+    if(x>=b.x && x<=b.x+b.w && y>=b.y && y<=b.y+b.h){ hit=b.band; break; }
+  if(hit!==tplHover){ tplHover=hit; drawTemplates(); }
+});
+cv.addEventListener('pointerleave', ()=>{
+  if(view==='templates' && tplHover!==-1){ tplHover=-1; drawTemplates(); }
+});
 </script>
 </body>
 </html>
