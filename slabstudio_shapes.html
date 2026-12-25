@@ -284,6 +284,30 @@ input[type=range]:disabled{opacity:.4; cursor:not-allowed}
 .tabs button.on{ background:var(--dz-surface); color:var(--dz-accent); box-shadow:var(--dz-shadow-sm, 0 1px 2px rgba(74,36,24,.08)) }
 .controls > [data-tab].hide{ display:none }
 
+/* ── cada punto, en centímetros ───────────────────────────────
+   Arrastrar sirve para tantear; para una medida concreta hace falta
+   escribirla. Cada fila es un pliegue: su diámetro y su altura. */
+.ptlist{
+  margin:10px 0 0; max-height:168px; overflow-y:auto; display:grid; gap:3px;
+  flex:none;              /* en columna flex se aplastaba a cero */
+}
+.ptrow{ display:grid; grid-template-columns:18px 1fr 1fr; gap:5px; align-items:center }
+.ptrow > i{
+  font:400 .6rem/1 var(--dz-mono); color:var(--dz-muted);
+  font-style:normal; text-align:center;
+}
+.ptrow label{
+  display:flex; align-items:center; gap:3px; background:var(--dz-surface-2);
+  border:1px solid var(--dz-line); border-radius:8px; padding:2px 5px;
+}
+.ptrow label span{ font:400 .58rem/1 var(--dz-mono); color:var(--dz-muted) }
+.ptrow input{
+  width:100%; min-width:0; border:none; background:none; padding:2px 0;
+  font:400 .72rem/1.2 var(--dz-mono); color:var(--dz-strong); text-align:right;
+}
+.ptrow input:focus{ outline:none; color:var(--dz-accent) }
+.ptrow.sel label{ border-color:var(--dz-accent) }
+
 /* deshacer y rehacer, junto al perfil que es donde se edita a mano */
 .profile header{ display:flex; align-items:center; gap:8px }
 .phist{ margin-left:auto; display:flex; gap:2px }
@@ -394,6 +418,7 @@ body.rail-off .rail{ display:none }
 
   /* 3D y perfil no caben juntos: manda el conmutador */
   .vswitch.on{ display:flex }
+  .ptlist{ max-height:112px }
   .profile{
     left:86px; right:10px; top:60px; width:auto;
     bottom:calc(var(--sheet-h, 46vh) + 52px); overflow:hidden;
@@ -436,6 +461,7 @@ body.rail-off .rail{ display:none }
     </span>
   </header>
   <canvas id="pcv"></canvas>
+  <div class="ptlist" id="ptList"></div>
   <p class="phint" id="phint">Drag a point · double-click to add · right-click to remove</p>
 </aside>
 
@@ -469,8 +495,8 @@ body.rail-off .rail{ display:none }
         <input type="range" id="rW" min="0.5" max="1.5" step="0.1">
       </label>
       <label class="ctrl">
-        <span class="lab">Bands <b id="vB">—</b></span>
-        <input type="range" id="rB" min="1" max="12" step="1">
+        <span class="lab">Folds <b id="vB">—</b></span>
+        <input type="range" id="rB" min="1" max="6" step="1">
       </label>
       <label class="ctrl">
         <span class="lab">Faces <b id="vS">—</b></span>
@@ -990,7 +1016,7 @@ function choose(id){
   cur=ALL.find(s=>s.id===id);
   pts=cur.profile.map(p=>p.slice());         // copia editable
   P.sides=cur.sides||0;
-  P.bands=cur.bands||1;
+  P.sub=1; P.bands=Math.max(1, pts.length-1);
   P.tilts=[];
   syncSliders();
 
@@ -1017,7 +1043,7 @@ function syncSliders(){
   P.h=Math.round(maxY()*10)/10;
   P.d=Math.round(maxR()*2*10)/10;
   $('rH').value=P.h; $('rD').value=P.d;
-  $('rS').value=P.sides; $('rB').value=P.bands; $('rW').value=P.wall;
+  $('rS').value=P.sides; $('rB').value=P.sub; $('rW').value=P.wall;
 }
 
 /* Longitud desarrollada de la pared sobre la cara media: es lo que
@@ -1837,8 +1863,15 @@ function slabRun(mid){
 
 function rebuild(){
   if(!cur) return;
+  /* Cada punto del perfil es un pliegue. Antes se trazaba una curva por
+     los puntos y luego se recortaba en P.bands tramos por longitud de
+     arco, así que los cortes caían donde no había puntos: de ahí el
+     '8 pts · 3 bands' que no cuadraba. La curva pasa exacta por cada
+     punto de control, así que subdividirla conserva todos y añade los
+     intermedios sólo para suavizar. */
   const guide = cur.curve ? spline(pts,7) : pts.map(p=>p.slice());
-  const outer = toBands(guide, P.bands);     // tramos rectos = planchas
+  const outer = (cur.curve && P.sub>1) ? spline(pts, P.sub) : pts.map(p=>p.slice());
+  P.bands = outer.length - 1;                // ya no se fija aparte: se deduce
   const t = P.wall;
   const inner = offsetIn(outer, t);
   const mid   = offsetIn(outer, t/2);
@@ -1856,7 +1889,7 @@ function rebuild(){
 
   $('vH').textContent=P.h.toFixed(1)+' cm';
   $('vD').textContent=P.d.toFixed(1)+' cm';
-  $('vB').textContent=P.bands;
+  $('vB').textContent = P.bands + (P.sub>1 ? ' ('+P.sub+'×)' : '');
   $('vS').textContent=P.sides? P.sides : 'Round';
   $('vW').textContent=P.wall.toFixed(1)+' cm';
   $('vK').textContent=P.shrink.toFixed(1)+'%';
@@ -1885,7 +1918,7 @@ $('rD').addEventListener('input',e=>{
   const v=parseFloat(e.target.value), f=(v/2)/maxR();
   pts.forEach(p=>p[0]*=f); P.d=v; rebuild();
 });
-[['rS','sides'],['rB','bands'],['rW','wall'],['rA','allow']].forEach(([el,key])=>{
+[['rS','sides'],['rB','sub'],['rW','wall'],['rA','allow']].forEach(([el,key])=>{
   $(el).addEventListener('input',e=>{
     P[key]=parseFloat(e.target.value);
     rebuild();
@@ -2167,7 +2200,7 @@ function designState(){
   return {
     v:1, shape:cur?cur.id:null,
     pts: pts.map(p=>[+p[0].toFixed(3), +p[1].toFixed(3)]),
-    bands:P.bands, sides:P.sides, wall:P.wall, tilts:P.tilts.slice(), deco:P.deco, strokes:P.strokes,
+    bands:P.bands, sub:P.sub, sides:P.sides, wall:P.wall, tilts:P.tilts.slice(), deco:P.deco, strokes:P.strokes,
     joint:P.joint, allow:P.allow,
     clay:P.clay, shrink:P.shrink, paper:P.paper,
   };
@@ -2179,7 +2212,7 @@ function applyState(s){
   if(!found) return false;
   choose(s.shape);                            // deja la interfaz montada
   if(Array.isArray(s.pts) && s.pts.length>=2) pts=s.pts.map(p=>[+p[0],+p[1]]);
-  ['bands','sides','wall','joint','allow','clay','shrink','paper','tilts','deco','strokes'].forEach(k=>{
+  ['sub','sides','wall','joint','allow','clay','shrink','paper','tilts','deco','strokes'].forEach(k=>{
     if(s[k]!==undefined && s[k]!==null) P[k]=s[k];
   });
   syncSliders(); syncJoint();
@@ -2320,8 +2353,11 @@ function pSize(){
   if(window.innerWidth<=760){
     const pan=document.getElementById('profile');
     const hd=pan&&pan.querySelector('header'), ht=pan&&pan.querySelector('.phint');
-    const libre=(pan?pan.clientHeight:0)-(hd?hd.offsetHeight:0)-(ht?ht.offsetHeight:0)-46;
-    if(libre>150) h=Math.min(libre, 560);
+    const li=pan&&pan.querySelector('.ptlist');
+    const libre=(pan?pan.clientHeight:0)-(hd?hd.offsetHeight:0)-(ht?ht.offsetHeight:0)-(li?li.offsetHeight:0)-64;
+    // se usa el hueco que haya, con un mínimo utilizable: antes, si
+    // bajaba de 150 se quedaba en 300 fijos y el panel desbordaba
+    h = Math.max(120, Math.min(libre, 560));
   }
   pcv.style.height=h+'px';
   pcv.width=Math.round(w*dpr); pcv.height=Math.round(h*dpr);
@@ -2385,7 +2421,8 @@ function drawProfile(guide, bandPts, innerPts){
     pctx.strokeStyle='#4a2418'; pctx.lineWidth=1.5; pctx.stroke();
   });
 
-  $('pInfo').textContent=pts.length+' pts · '+P.bands+' bands';
+  $('pInfo').textContent=pts.length+' pts · '+P.bands+' folds';
+  syncPtList();
 }
 
 function nearest(e){
@@ -2766,6 +2803,61 @@ addEventListener('keydown', e=>{
     const h=document.getElementById('phint');
     if(h) h.textContent='Arrastra un punto · toca la curva para añadir · mantén pulsado para quitar';
   }
+})();
+
+/* ── la lista de puntos en centímetros ───────────────────────
+   Se reconstruye sólo cuando cambia el número de puntos; si no, se
+   actualizan los valores, para no robarle el foco a quien escribe. */
+function syncPtList(){
+  const box = document.getElementById('ptList');
+  if (!box) return;
+  const n = pts.length;
+  if (box.children.length !== n){
+    box.innerHTML = '';
+    for (let k=0; k<n; k++){
+      const row = document.createElement('div');
+      row.className = 'ptrow';
+      row.innerHTML = '<i>'+(k+1)+'</i>' +
+        '<label><span>⌀</span><input type="number" step="0.1" min="0" data-k="'+k+'" data-f="d"></label>' +
+        '<label><span>h</span><input type="number" step="0.1" min="0" data-k="'+k+'" data-f="y"></label>';
+      box.appendChild(row);
+    }
+  }
+  [...box.querySelectorAll('input')].forEach(i => {
+    if (i === document.activeElement) return;      // no pisar lo que se escribe
+    const k = +i.dataset.k;
+    if (!pts[k]) return;
+    i.value = (i.dataset.f === 'd' ? pts[k][0]*2 : pts[k][1]).toFixed(1);
+  });
+  [...box.children].forEach((r,k) => r.classList.toggle('sel', k === hover_i || k === drag_i));
+}
+
+(function(){
+  const box = document.getElementById('ptList');
+  if (!box) return;
+  let tocado = false;
+  box.addEventListener('focusin', e => {
+    if (e.target.matches('input')) { tocado = false; }
+  });
+  box.addEventListener('input', e => {
+    const i = e.target.closest('input[data-k]'); if (!i) return;
+    const k = +i.dataset.k, v = parseFloat(i.value);
+    if (!isFinite(v) || !pts[k]) return;
+    if (!tocado) { pSnap(); tocado = true; }       // toda la edición = un paso
+    if (i.dataset.f === 'd') {
+      pts[k][0] = Math.max(0, v/2);
+    } else {
+      /* el orden en altura se respeta, igual que al arrastrar: si no,
+         el perfil se cruza y los pliegues salen del revés */
+      let y = Math.max(0, v);
+      if (k === 0) y = 0;
+      if (k > 0) y = Math.max(y, pts[k-1][1] + 0.2);
+      if (k < pts.length-1) y = Math.min(y, pts[k+1][1] - 0.2);
+      pts[k][1] = y;
+    }
+    syncSliders(); rebuild();
+  });
+  box.addEventListener('change', () => { tocado = false; syncPtList(); });
 })();
 </script>
 </body>

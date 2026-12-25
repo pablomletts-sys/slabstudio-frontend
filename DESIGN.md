@@ -204,6 +204,28 @@ formas estorba más de lo que ayuda, y el trabajo es mirar la pieza. No
 hay barra superior: la marca y los enlaces de navegación no valen el
 alto que ocupan en una herramienta de pantalla completa.
 
+### Un modelo, no dos
+
+En una herramienta de planchas los puntos del perfil **son** las líneas
+de pliegue. SlabStudio tenía dos cosas sueltas: unos puntos de control
+que daban forma a una curva, y un número de bandas que volvía a cortar
+esa curva por longitud de arco, en sitios que no coincidían con ningún
+punto. El rótulo lo delataba: «8 pts · 3 bands». Si el usuario pone un
+punto, espera un pliegue ahí.
+
+La curva de Catmull-Rom pasa exacta por cada punto de control, así que
+subdividirla conserva todos los pliegues del usuario y sólo añade los
+intermedios. El contador de bandas se deduce del perfil; no se fija
+aparte. Cuando dos controles pueden contradecirse, uno de los dos sobra.
+
+### Arrastrar es para tantear; escribir, para medir
+
+Un editor gráfico necesita su lista numérica al lado: cada punto con sus
+centímetros, editables. Nadie acierta 14,0 cm arrastrando. Las mismas
+reglas valen para los dos caminos —el orden en altura se respeta igual
+escribiendo que arrastrando— y toda una edición escrita cuenta como un
+solo paso atrás.
+
 ### Lo que se edita a mano lleva atrás y adelante
 
 Un editor de puntos sin deshacer castiga el tanteo, que es justamente
