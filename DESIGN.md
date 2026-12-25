@@ -230,6 +230,31 @@ subdividirla conserva todos los pliegues del usuario y sólo añade los
 intermedios. El contador de bandas se deduce del perfil; no se fija
 aparte. Cuando dos controles pueden contradecirse, uno de los dos sobra.
 
+### Todo deslizador lleva su campo
+
+No sólo el editor gráfico: cada deslizador muestra su valor en un campo
+escribible, con los límites tomados del propio deslizador. Escribir mueve
+el deslizador y dispara su mismo manejador, así no hay dos caminos que
+mantener. Un valor que no es número (Round, 3 tilted) se enseña tal cual.
+
+### El algoritmo del pintor ordena por lado, no sólo por profundidad
+
+Con pocas caras y muy grandes —una pirámide de cuatro— la profundidad
+media engaña: una cara interior que abarca de la punta a la base puede
+quedar más cerca que una exterior pequeña, y se pinta encima dejando
+cuñas oscuras. Primero las caras que miran en contra del ojo, después
+las que miran al ojo, y dentro de cada grupo de lejos a cerca.
+
+### Hablar el formato que la otra herramienta ya entiende
+
+Antes de inventar un puente, hay que mirar si la otra herramienta ya
+sabe importar. TransForm aceptaba `diablo.piece` v1 en milímetros por el
+hash de la URL; SlabStudio mandaba otro formato por postMessage y el
+botón sólo abría una pantalla en blanco. Y se mandan SUPERFICIES —cada
+banda como el cono que es—, no plantillas ya desarrolladas: así la otra
+herramienta envuelve el patrón sobre la forma y saca su propio
+desarrollo.
+
 ### Arrastrar es para tantear; escribir, para medir
 
 Un editor gráfico necesita su lista numérica al lado: cada punto con sus

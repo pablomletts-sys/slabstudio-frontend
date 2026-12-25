@@ -483,23 +483,23 @@ body.rail-off .rail{ display:none }
     <div class="tabs" id="tabs" role="tablist" aria-label="Ajustes"></div>
     <div class="controls" id="controls">
       <label class="ctrl">
-        <span class="lab">Height <b id="vH">—</b></span>
+        <span class="lab">Height <input class="num" id="nvH" type="number" min="2" max="80" step="0.5" inputmode="decimal" data-sl="rH" data-u="cm"><b id="vH" hidden></b></span>
         <input type="range" id="rH" min="3" max="45" step="0.5">
       </label>
       <label class="ctrl">
-        <span class="lab">Diameter <b id="vD">—</b></span>
+        <span class="lab">Diameter <input class="num" id="nvD" type="number" min="2" max="60" step="0.5" inputmode="decimal" data-sl="rD" data-u="cm"><b id="vD" hidden></b></span>
         <input type="range" id="rD" min="4" max="50" step="0.5">
       </label>
       <label class="ctrl">
-        <span class="lab">Wall <b id="vW">—</b></span>
+        <span class="lab">Wall <input class="num" id="nvW" type="number" min="0.5" max="1.5" step="0.1" inputmode="decimal" data-sl="rW" data-u="cm"><b id="vW" hidden></b></span>
         <input type="range" id="rW" min="0.5" max="1.5" step="0.1">
       </label>
       <label class="ctrl">
-        <span class="lab">Folds <b id="vB">—</b></span>
+        <span class="lab">Folds <input class="num" id="nvB" type="number" min="1" max="6" step="1" inputmode="decimal" data-sl="rB" data-u=""><b id="vB" hidden></b></span>
         <input type="range" id="rB" min="1" max="6" step="1">
       </label>
       <label class="ctrl">
-        <span class="lab">Faces <b id="vS">—</b></span>
+        <span class="lab">Faces <input class="num" id="nvS" type="number" min="0" max="24" step="1" inputmode="decimal" data-sl="rS" data-u=""><b id="vS" hidden></b></span>
         <input type="range" id="rS" min="0" max="24" step="1">
       </label>
       <label class="ctrl">
@@ -514,7 +514,7 @@ body.rail-off .rail{ display:none }
         </select>
       </label>
       <label class="ctrl">
-        <span class="lab">Shrinkage <b id="vK">—</b></span>
+        <span class="lab">Shrinkage <input class="num" id="nvK" type="number" min="0" max="20" step="0.5" inputmode="decimal" data-sl="rK" data-u="%"><b id="vK" hidden></b></span>
         <input type="range" id="rK" min="0" max="20" step="0.5">
       </label>
       <div class="ctrl" style="grid-column:1/-1">
@@ -530,7 +530,7 @@ body.rail-off .rail{ display:none }
         </div>
       </div>
       <label class="ctrl" id="ctrlA">
-        <span class="lab">Allowance <b id="vA">—</b></span>
+        <span class="lab">Allowance <input class="num" id="nvA" type="number" min="0" max="30" step="1" inputmode="decimal" data-sl="rA" data-u="mm"><b id="vA" hidden></b></span>
         <input type="range" id="rA" min="0" max="20" step="1">
       </label>
     </div>
@@ -926,7 +926,15 @@ function draw(){
     const lit = nv[0]*LIGHT[0]+nv[1]*LIGHT[1]+nv[2]*LIGHT[2];
     return {pts, depth, cap:!!f.cap, outside,
             t: (outside?0.30:0.22) + (outside?0.62:0.44)*Math.max(0,lit)};
-  }).sort((A,B)=>A.depth-B.depth);
+  }).sort((A,B)=> (A.outside-B.outside) || (A.depth-B.depth));
+  /* Ordenar sólo por profundidad media falla cuando hay pocas caras y
+     muy grandes —una pirámide de cuatro—: una cara interior, que abarca
+     de la punta a la base, puede tener la media más cerca que una
+     exterior pequeña y se pintaba encima, dejando cuñas oscuras.
+     Primero van las caras que miran en contra del ojo (el fondo de la
+     pieza y la cara interior del muro cercano) y después las que
+     miran al ojo, cada grupo de lejos a cerca. Con una pieza convexa
+     eso es exacto: el muro cercano tapa por sí solo lo que va debajo. */
 
   /* Las costuras son lo que se corta, así que se ven. Con caras
      planas se marca el panel entero; con banda redonda (plancha
@@ -2097,8 +2105,6 @@ const TRANSFORM_URL = window.SS_TRANSFORM_URL ||
 /* Idioma de pantalla: el enlace lleva ?lang=xx (DESIGN.md §11). Los datos del puente van siempre en inglés. */
 function displayLang(){try{return localStorage.getItem('slabstudio_lang')||(navigator.language||'en').slice(0,2).toLowerCase();}catch(e){return 'en';}}
 function toolUrl(u){try{const x=new URL(u);x.searchParams.set('lang',displayLang());return x.toString();}catch(e){return u;}}
-const BRIDGE_SEND = 'diablo.piece/1';
-const BRIDGE_BACK = 'diablo.stencil/1';
 
 /* Invertir el desplegado: de un punto en cm sobre la pieza plana
    al (u,v) de la superficie. Es el camino de vuelta exacto de
@@ -2125,105 +2131,57 @@ function devInverse(mid, tilts, k, pt, lap){
   return [phi/(2*Math.PI), Math.max(0, Math.min(1, v))];
 }
 
-function bridgePayload(){
-  const list=buildTemplates();
-  const lap = P.joint==='lap' ? P.allow/10 : 0;
-  return {
-    protocol: BRIDGE_SEND,
-    from: 'slabstudio',
-    lang: displayLang(),               // pista opcional de idioma de pantalla
-    title: cur.name,
-    units: 'cm',                       // todo 1:1, sin escalar
-    shrinkage: P.shrink,
-    wall: P.wall,
-    joint: P.joint,
-    pieces: list.map((t,i)=>{
+/* ═══ puente con TransForm ═════════════════════════════════
+   TransForm ya sabe importar piezas: formato "diablo.piece" v1, en
+   MILÍMETROS, por el hash de la URL (#piece=…). El puente anterior
+   inventaba otro formato y lo mandaba por postMessage, que TransForm
+   no escucha: por eso el botón sólo abría la aplicación en blanco.
+
+   Lo que se manda son SUPERFICIES, no plantillas desarrolladas: cada
+   banda como el cono (o cilindro) que es, y la base como disco. Así
+   TransForm envuelve el patrón sobre la forma y saca él su propio
+   desarrollo para el stencil, que es de lo que se trata. Las piezas
+   facetadas no son conos, así que van como paneles planos. */
+function b64url(txt){
+  const u8 = new TextEncoder().encode(txt);
+  let s=''; for(let i=0;i<u8.length;i+=8192) s+=String.fromCharCode.apply(null, u8.subarray(i,i+8192));
+  return btoa(s).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'');
+}
+function transformPiece(){
+  const items=[];
+  const mid=lastMid||[];
+  if(P.sides){
+    // facetada: cada banda es un panel plano, con su desarrollo ya hecho
+    buildTemplates().forEach(t=>{
       const o=outline(t);
-      const band = /^Band (\d+)/.exec(t.label);
-      return {
-        id: t.label.replace(/\s+/g,'-').toLowerCase(),
-        label: t.label,
-        count: t.count,
-        kind: t.kind,
-        band: band ? (+band[1]-1) : null,   // null = base, no tiene superficie
-        outline: o.pts.map(q=>[+q[0].toFixed(3), +q[1].toFixed(3)]),
-        origin: [+( -Math.min(...o.pts.map(p=>p[0])) ).toFixed(3), 0],
-        existing: (o.deco||[]).map(s=>s.map(q=>[+q[0].toFixed(3), +q[1].toFixed(3)])),
-      };
-    }),
-  };
-}
-
-/* Los trazos vuelven en cm sobre la pieza; aquí se convierten. */
-function acceptStencils(msg){
-  if(!msg || msg.protocol!==BRIDGE_BACK || !Array.isArray(msg.strokes)) return 0;
-  const lap = P.joint==='lap' ? P.allow/10 : 0;
-  const byId={};
-  bridgePayload().pieces.forEach(p=>{ byId[p.id]=p; });
-  let n=0;
-  const add=[];
-  msg.strokes.forEach(st=>{
-    const piece=byId[st.piece];
-    if(!piece || piece.band===null) return;    // la base no lleva superficie
-    const pts=(st.pts||[]).map(q=>
-      st.space==='uv' ? [q[0],q[1]]
-                      : devInverse(lastMid, P.tilts, piece.band,
-                                   [q[0]-piece.origin[0], q[1]], lap));
-    if(pts.length>1){ add.push({k:piece.band, pts}); n++; }
-  });
-  if(n){
-    P.strokes=(P.strokes||[]).concat(add);
-    P.deco.on=true;
-    rebuild();
-    if(view==='templates') setView('templates');
+      items.push({ name:t.label, kind:'panel',
+                   outline:o.pts.map(q=>[+(q[0]*10).toFixed(2), +(q[1]*10).toFixed(2)]) });
+    });
+  }else{
+    for(let k=0;k<mid.length-1;k++){
+      const Db=+(mid[k][0]*20).toFixed(2), Dt=+(mid[k+1][0]*20).toFixed(2);
+      const h =+((mid[k+1][1]-mid[k][1])*10).toFixed(2);     // altura vertical, en mm
+      if(h<=0.01) continue;
+      items.push(Math.abs(Dt-Db)<0.5
+        ? { name:'Band '+(k+1), kind:'cyl',  D:(Dt+Db)/2, h }
+        : { name:'Band '+(k+1), kind:'cone', Dt, Db, h });
+    }
+    if(lastFlatBase && mid.length) items.push({ name:'Base', kind:'disk', D:+(mid[0][0]*20).toFixed(2) });
   }
-  return n;
+  return { kind:'diablo.piece', v:1, source:'slabstudio',
+           name:cur?cur.name:'Piece', shrink:P.shrink, items };
 }
-
-let bridgeWin=null, bridgeTimer=0;
-
 function openInTransForm(){
   if(!cur) return;
-  const payload=bridgePayload();
-  bridgeWin=window.open(toolUrl(TRANSFORM_URL), 'transform');
-  if(!bridgeWin){
-    $('sHint').textContent='Allow pop-ups for this site to open TransForm';
-    return;
-  }
-  $('sHint').textContent='Opening TransForm…';
-
-  // La otra ventana tarda en cargar y no sabemos cuánto, así que
-  // se le ofrece la carga cada poco hasta que conteste.
-  let tries=0;
-  clearInterval(bridgeTimer);
-  bridgeTimer=setInterval(()=>{
-    if(++tries>40){                    // ~12 s
-      clearInterval(bridgeTimer);
-      $('sHint').textContent =
-        'TransForm did not answer — use the SVG button and open it there by hand';
-      return;
-    }
-    try{ bridgeWin.postMessage(payload, '*'); }catch(e){}
-  }, 300);
+  const piece=transformPiece();
+  if(!piece.items.length){ $('sHint').textContent='Nothing to send yet'; return; }
+  const url=toolUrl(TRANSFORM_URL)+'#piece=j'+b64url(JSON.stringify(piece));
+  const w=window.open(url,'transform');
+  $('sHint').textContent = w
+    ? 'Sent '+piece.items.length+' surfaces to TransForm'
+    : 'Allow pop-ups for this site to open TransForm';
 }
 
-window.addEventListener('message', e=>{
-  const m=e.data;
-  if(!m || typeof m!=='object') return;
-  if(m.protocol==='diablo.ready/1'){        // TransForm dice que ya está
-    clearInterval(bridgeTimer);
-    try{ bridgeWin && bridgeWin.postMessage(bridgePayload(), '*'); }catch(err){}
-    $('sHint').textContent='Pieces sent to TransForm';
-    return;
-  }
-  if(m.protocol===BRIDGE_BACK){
-    clearInterval(bridgeTimer);
-    const n=acceptStencils(m);
-    $('sHint').textContent = n
-      ? n+' stencil'+(n>1?'s':'')+' brought back from TransForm'
-      : 'TransForm sent nothing this tool could place';
-  }
-});
 
 /* ═══ guardar, compartir y cuenta ══════════════════════════
    Tres capas distintas, y conviene no confundirlas:
@@ -2900,6 +2858,50 @@ function syncPtList(){
     syncSliders(); rebuild();
   });
   box.addEventListener('change', () => { tocado = false; syncPtList(); });
+})();
+
+/* ── los valores de la hoja se pueden escribir ───────────────
+   Cada <b> de resultado se volvió un <input>. El deslizador y el
+   campo son la misma cosa: lo que se escribe mueve el deslizador y
+   dispara su mismo manejador, así no hay dos caminos que mantener. */
+(function(){
+  const campos=[...document.querySelectorAll('.lab .num')];
+  if(!campos.length) return;
+  campos.forEach(i=>{
+    const sl=document.getElementById(i.dataset.sl);
+    if(!sl) return;
+    // los límites son los del deslizador, no unos escritos aparte
+    i.min=sl.min; i.max=sl.max; i.step=sl.step;
+    if(i.dataset.u){ const u=document.createElement('span');
+                     u.className='u'; u.textContent=i.dataset.u;
+                     i.after(u); }
+    const aplicar=()=>{
+      let v=parseFloat(i.value);
+      if(!isFinite(v)) { sincronizar(); return; }
+      v=Math.max(+i.min, Math.min(+i.max, v));
+      sl.value=v; sl.dispatchEvent(new Event('input',{bubbles:true}));
+    };
+    i.addEventListener('change', aplicar);
+    i.addEventListener('keydown', e=>{ if(e.key==='Enter'){ e.preventDefault(); aplicar(); i.blur(); } });
+  });
+  /* El texto lo siguen escribiendo los <b> ocultos, que es donde ya
+     lo pone el resto del código; de ahí se copia al campo. */
+  function sincronizar(){
+    campos.forEach(i=>{
+      if(i===document.activeElement) return;      // no pisar lo que se escribe
+      const b=document.getElementById(i.id.slice(1));
+      if(!b) return;
+      const txt=(b.textContent||'').trim();
+      const num=parseFloat(txt.replace(',','.'));
+      i.value = isFinite(num) ? num : '';
+      i.type  = isFinite(num) ? 'number' : 'text';
+      if(!isFinite(num)) i.value=txt;              // 'Round', '3 tilted'…
+    });
+  }
+  window.ssSyncNums = sincronizar;
+  new MutationObserver(sincronizar).observe(document.getElementById('controls'),
+    {childList:true, characterData:true, subtree:true});
+  sincronizar();
 })();
 </script>
 </body>
