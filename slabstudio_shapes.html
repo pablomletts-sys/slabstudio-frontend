@@ -518,23 +518,6 @@ body.rail-off .rail{ display:none }
         <input type="range" id="rK" min="0" max="20" step="0.5">
       </label>
       <div class="ctrl" style="grid-column:1/-1">
-        <span class="lab">Decoration <b id="vDe">off</b></span>
-        <div class="deco-row">
-          <div class="seg" id="segDe">
-            <button type="button" data-m="off" class="on">Off</button>
-            <button type="button" data-m="lines">Lines</button>
-            <button type="button" data-m="chevron">Chevron</button>
-            <button type="button" data-m="waves">Waves</button>
-            <button type="button" data-m="arcs">Arcs</button>
-            <button type="button" data-m="dots">Dots</button>
-            <button type="button" data-m="cross">Cross</button>
-          </div>
-          <label><span>repeat</span><input type="number" id="dRep" min="2" max="60" step="1" value="12"></label>
-          <label><span>rows</span><input type="number" id="dRow" min="1" max="6" step="1" value="1"></label>
-          <label><span>size</span><input type="number" id="dSc" min="10" max="95" step="5" value="50"></label>
-        </div>
-      </div>
-      <div class="ctrl" style="grid-column:1/-1">
         <span class="lab">Tilt per ring <b id="vT">—</b></span>
         <div class="tilts" id="tiltRow"></div>
       </div>
@@ -1004,7 +987,7 @@ let pts=[];                                  // puntos de control en cm
 // joint: butt | lap | mitre ; allow en mm, solo cuenta con lap
 const P={h:0, d:0, sides:0, bands:1, wall:0.8, joint:'butt', allow:8,
          clay:'Stoneware', shrink:12, paper:'A4', tilts:[],
-         deco:{on:false, motif:'chevron', repeats:12, rows:1, scale:0.5, bands:'all'},
+         deco:{on:false, /* retirada: la decoración se hace en TransForm */ motif:'chevron', repeats:12, rows:1, scale:0.5, bands:'all'},
          strokes:[]};
 const SHRINK={Stoneware:12, Earthenware:8, Porcelain:14, Terracotta:7, Raku:10};
 
@@ -1764,6 +1747,78 @@ function downloadSVG(mode){
     : 'SVG at 1:1 in millimetres';
 }
 
+/* ═══ reparto en páginas ═══════════════════════════════════
+   Antes se encajaba todo en una hoja gigante y luego se recortaba en
+   rejilla, a ciegas: salían páginas en blanco y una pieza que cabía
+   entera en una A4 acababa partida en dos. Ahora manda la página.
+
+   · Lo que cabe en una hoja se empaqueta por estantes, entero, sin
+     cruzar nunca un borde de página.
+   · Lo que no cabe —una banda grande— se tesela aparte, en su propio
+     juego de hojas, y se pegan por las guías.
+   · Una página sólo existe si algo se dibuja en ella.           */
+function planPages(list, uw, uh){
+  const GAP=10, LBL=11;
+  const cabe=[], parte=[];
+  list.forEach(it=>{
+    const w=it.o.w*10, h=it.o.h*10+LBL;
+    if(w<=uw && h<=uh){ cabe.push({it,w,h,rot:false}); return; }
+    /* Una pieza larga y baja —una banda de 195×39— se partía en dos
+       hojas por cinco milímetros. Girada noventa grados cabe de sobra. */
+    if(h-LBL<=uw && w+LBL<=uh){ cabe.push({it, w:h-LBL, h:w+LBL, rot:true}); return; }
+    parte.push({it,w,h,rot:false});
+  });
+  cabe.sort((a,b)=> b.h-a.h || b.w-a.w);     // estantes más parejos
+  const pags=[];
+  let pg=null, x=0, y=0, sh=0;
+  const abrir=()=>{ pg={place:[], ox:MARGIN, oy:MARGIN, cols:1, rows:1, c:0, r:0};
+                    pags.push(pg); x=0; y=0; sh=0; };
+  cabe.forEach(u=>{
+    if(!pg) abrir();
+    if(x && x+GAP+u.w > uw){ x=0; y+=sh+GAP; sh=0; }      // siguiente estante
+    if(y+u.h > uh){ abrir(); }                            // siguiente página
+    if(x) x+=GAP;
+    pg.place.push({it:u.it, x, base:y+u.h-LBL, rot:u.rot});
+    x+=u.w; sh=Math.max(sh,u.h);
+  });
+  parte.forEach(g=>{
+    const cols=Math.max(1, Math.ceil((g.w-OVERLAP)/(uw-OVERLAP)));
+    const rows=Math.max(1, Math.ceil((g.h-OVERLAP)/(uh-OVERLAP)));
+    for(let r=0;r<rows;r++) for(let cc=0;cc<cols;cc++)
+      pags.push({ place:[{it:g.it, x:0, base:g.h-LBL, rot:false}],
+                  ox: MARGIN - cc*(uw-OVERLAP), oy: MARGIN - r*(uh-OVERLAP),
+                  cols, rows, c:cc, r });
+  });
+  return pags;
+}
+
+/* ¿Toca esta pieza la página? Se usa para no emitir hojas vacías al
+   tesear una pieza grande: su caja envolvente llena la rejilla, pero
+   una banda es un sector curvo y dentro de esa caja hay esquinas sin
+   nada. */
+function tocaPagina(pts, W, H){
+  for(const q of pts) if(q[0]>=0 && q[0]<=W && q[1]>=0 && q[1]<=H) return true;
+  const xs=pts.map(q=>q[0]), ys=pts.map(q=>q[1]);
+  if(Math.max(...xs)<0 || Math.min(...xs)>W ||
+     Math.max(...ys)<0 || Math.min(...ys)>H) return false;
+  const cruza=(a,b,c2,d)=>{
+    const s=(p,q,r)=>Math.sign((q[0]-p[0])*(r[1]-p[1])-(q[1]-p[1])*(r[0]-p[0]));
+    return s(a,b,c2)!==s(a,b,d) && s(c2,d,a)!==s(c2,d,b);
+  };
+  const R=[[0,0],[W,0],[W,H],[0,H]];
+  for(let i=0;i<pts.length;i++){
+    const a=pts[i], b=pts[(i+1)%pts.length];
+    for(let j=0;j<4;j++) if(cruza(a,b,R[j],R[(j+1)%4])) return true;
+  }
+  // la página podría caer entera dentro de la pieza
+  let dentro=false, cx=W/2, cy=H/2;
+  for(let i=0,j=pts.length-1;i<pts.length;j=i++){
+    const [xi,yi]=pts[i], [xj,yj]=pts[j];
+    if((yi>cy)!==(yj>cy) && cx < (xj-xi)*(cy-yi)/((yj-yi)||1e-9)+xi) dentro=!dentro;
+  }
+  return dentro;
+}
+
 function exportPDF(){
   const J=(window.jspdf&&window.jspdf.jsPDF)||window.jsPDF;
   if(!J){ $('sHint').textContent='PDF library still loading — try again in a moment'; return; }
@@ -1773,26 +1828,28 @@ function exportPDF(){
   const list=buildTemplates().map(t=>({t, o:outline(t)}));
   if(!list.length) return;
 
-  const widest=Math.max(uw, ...list.map(x=>x.o.w*10));
-  const sheet=sheetLayout(list, widest);
-  const cols=Math.max(1, Math.ceil((sheet.w-OVERLAP)/(uw-OVERLAP)));
-  const rows=Math.max(1, Math.ceil((sheet.h-OVERLAP)/(uh-OVERLAP)));
+  const pags=planPages(list, uw, uh);
+  if(!pags.length) return;
 
   const doc=new J({unit:'mm', format:P.paper.toLowerCase(), orientation:'portrait'});
   doc.setFont('helvetica','normal');
 
-  for(let r=0;r<rows;r++) for(let c=0;c<cols;c++){
-    if(r||c) doc.addPage();
-    const ox=MARGIN - c*(uw-OVERLAP);
-    const oy=MARGIN - r*(uh-OVERLAP);
+  let hoja=0;
+  pags.forEach(pag=>{
+    const {ox, oy, cols, rows, c, r} = pag;
+    // sólo lo que de verdad cae en esta hoja
+    const visibles = pag.place.filter(q => {
+      const g = q.rot ? (z=>[q.it.o.h-z[1], z[0]]) : (z=>z);
+      return tocaPagina(q.it.o.pts.map(z=>{const w=g(z);
+        return [ox+q.x+w[0]*10, oy+q.base-w[1]*10];}), PW, PH);
+    });
+    if(!visibles.length) return;          // nada que imprimir: no hay hoja
+    if(hoja++) doc.addPage();
 
-    sheet.place.forEach(p=>{
-      const pts=p.it.o.pts.map(q=>[ox+p.x+q[0]*10, oy+p.base-q[1]*10]);
-      // el visor recorta lo que cae fuera, así que basta no dibujar
-      // lo que queda muy lejos de esta página
-      const xs=pts.map(q=>q[0]), ys=pts.map(q=>q[1]);
-      if(Math.max(...xs)<-5 || Math.min(...xs)>PW+5) return;
-      if(Math.max(...ys)<-5 || Math.min(...ys)>PH+5) return;
+    visibles.forEach(p=>{
+      // tocaPagina ya descartó lo que no entra en esta hoja
+      const G = p.rot ? (q=>[p.it.o.h-q[1], q[0]]) : (q=>q);   // giro de 90°
+      const pts=p.it.o.pts.map(q=>{const z=G(q); return [ox+p.x+z[0]*10, oy+p.base-z[1]*10];});
 
       doc.setDrawColor(150,60,30); doc.setLineWidth(0.5);
       for(let i=0;i<pts.length;i++){
@@ -1803,14 +1860,16 @@ function exportPDF(){
       // decoración
       (p.it.o.deco||[]).forEach(s=>{
         doc.setDrawColor(150,60,30); doc.setLineWidth(0.35);
-        for(let i=1;i<s.length;i++)
-          doc.line(ox+p.x+s[i-1][0]*10, oy+p.base-s[i-1][1]*10,
-                   ox+p.x+s[i][0]*10,   oy+p.base-s[i][1]*10);
+        for(let i=1;i<s.length;i++){
+          const a=G(s[i-1]), b=G(s[i]);
+          doc.line(ox+p.x+a[0]*10, oy+p.base-a[1]*10,
+                   ox+p.x+b[0]*10, oy+p.base-b[1]*10);
+        }
       });
 
       // marcas de registro, en la misma escala que la pieza
       (p.it.o.marks||[]).forEach(m=>{
-        const X=q=>ox+p.x+q[0]*10, Y=q=>oy+p.base-q[1]*10;
+        const X=q=>ox+p.x+G(q)[0]*10, Y=q=>oy+p.base-G(q)[1]*10;
         if(m.t==='line'){
           doc.setLineWidth(m.dash?0.25:0.35);
           doc.setDrawColor(m.dash?130:120, m.dash?110:70, m.dash?100:50);
@@ -1832,7 +1891,7 @@ function exportPDF(){
       if(bev){ doc.setTextColor(150,60,30); doc.text(bev, ox+p.x, oy+p.base+9.5); }
     });
 
-    // guías de solape: solo en los bordes que continúan
+    // guías de solape: sólo donde la pieza sigue en otra hoja
     doc.setDrawColor(170,150,140); doc.setLineWidth(0.25);
     doc.setLineDashPattern([2,2],0);
     if(c<cols-1) doc.line(PW-MARGIN-OVERLAP, 0, PW-MARGIN-OVERLAP, PH);
@@ -1850,7 +1909,7 @@ function exportPDF(){
     if(rows*cols>1)
       doc.text('row '+(r+1)+'/'+rows+' · col '+(c+1)+'/'+cols+
                '   tape along the dashed guides', PW-MARGIN, PH-4, {align:'right'});
-  }
+  });
   doc.save('slabstudio-'+cur.id+'-'+P.paper.toLowerCase()+'.pdf');
 }
 
@@ -1954,22 +2013,6 @@ function syncTilts(){
   const on=P.tilts.filter(v=>Math.abs(v)>0.01).length;
   $('vT').textContent = on ? on+' tilted' : 'all level';
 }
-$('segDe').addEventListener('click',e=>{
-  const b=e.target.closest('button[data-m]'); if(!b) return;
-  P.deco.on = b.dataset.m!=='off';
-  if(P.deco.on) P.deco.motif=b.dataset.m;
-  $('segDe').querySelectorAll('button').forEach(x=>x.classList.toggle('on',x===b));
-  $('vDe').textContent = P.deco.on ? P.deco.motif : 'off';
-  rebuild(); if(view==='templates') setView('templates');
-});
-[['dRep','repeats',1],['dRow','rows',1],['dSc','scale',100]].forEach(([el,key,div])=>{
-  $(el).addEventListener('input',e=>{
-    const v=parseFloat(e.target.value); if(!isFinite(v)) return;
-    P.deco[key]=v/div;
-    rebuild(); if(view==='templates') setView('templates');
-  });
-});
-
 function setTilt(k, v){
   v = Math.max(-15, Math.min(15, v));
   P.tilts[k] = v;
@@ -2668,7 +2711,6 @@ function redraw(){
     { id:'clay',  nom:'Clay',   busca:['clay','shrinkage'] },
     { id:'size',  nom:'Size',   busca:['height','diameter','wall','faces'] },
     { id:'rings', nom:'Rings',  busca:['bands','tilt'] },
-    { id:'deco',  nom:'Deco',   busca:['decoration'] },
     { id:'joint', nom:'Joint',  busca:['joint','allowance'] },
     { id:'templates', nom:'Templates', busca:[], vista:true },
   ];

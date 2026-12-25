@@ -204,6 +204,18 @@ formas estorba más de lo que ayuda, y el trabajo es mirar la pieza. No
 hay barra superior: la marca y los enlaces de navegación no valen el
 alto que ocupan en una herramienta de pantalla completa.
 
+### La página manda, no la hoja infinita
+
+Encajar todo en una hoja gigante y luego recortarla en rejilla es a
+ciegas: salen páginas en blanco donde la rejilla no alcanza, y una pieza
+que cabría entera en una A4 queda partida porque el corte cayó encima.
+
+Se reparte por página: lo que cabe se empaqueta entero, girándolo 90°
+cuando así entra, y sólo se tesela lo que de verdad excede la hoja. Una
+página se emite únicamente si algo se dibuja en ella — y para saberlo no
+basta la caja envolvente, porque una banda es un sector curvo con las
+esquinas vacías: hay que probar la silueta contra el rectángulo.
+
 ### Un modelo, no dos
 
 En una herramienta de planchas los puntos del perfil **son** las líneas
