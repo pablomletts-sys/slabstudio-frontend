@@ -5,42 +5,23 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>SlabStudio — Sign In</title>
 <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200%20120%20120%22%3E%0A%20%20%3Crect%20width%3D%22120%22%20height%3D%22120%22%20rx%3D%2222%22%20fill%3D%22%23EF9F27%22/%3E%0A%20%20%3Ccircle%20cx%3D%2260%22%20cy%3D%2262%22%20r%3D%2246%22%20fill%3D%22%23D85A30%22%20opacity%3D%22.18%22/%3E%0A%20%20%3Cline%20x1%3D%2214%22%20y1%3D%2248%22%20x2%3D%22106%22%20y2%3D%2248%22%20stroke%3D%22white%22%20stroke-width%3D%226%22%20stroke-linecap%3D%22round%22%20opacity%3D%22.75%22/%3E%0A%20%20%3Cline%20x1%3D%2214%22%20y1%3D%2264%22%20x2%3D%22106%22%20y2%3D%2264%22%20stroke%3D%22white%22%20stroke-width%3D%226%22%20stroke-linecap%3D%22round%22%20opacity%3D%22.75%22/%3E%0A%20%20%3Cline%20x1%3D%2214%22%20y1%3D%2280%22%20x2%3D%22106%22%20y2%3D%2280%22%20stroke%3D%22white%22%20stroke-width%3D%226%22%20stroke-linecap%3D%22round%22%20opacity%3D%22.75%22/%3E%0A%20%20%3Ccircle%20cx%3D%2242%22%20cy%3D%2238%22%20r%3D%229%22%20fill%3D%22white%22%20opacity%3D%22.9%22/%3E%0A%20%20%3Ccircle%20cx%3D%2278%22%20cy%3D%2238%22%20r%3D%229%22%20fill%3D%22white%22%20opacity%3D%22.9%22/%3E%0A%20%20%3Cpath%20d%3D%22M40%2090%20Q60%20104%2080%2090%22%20stroke%3D%22white%22%20stroke-width%3D%226%22%20fill%3D%22none%22%20stroke-linecap%3D%22round%22/%3E%0A%3C/svg%3E">
-<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,600;1,300;1,400;1,600&family=Jost:wght@300;400;500&family=DM+Mono:wght@300;400&display=swap" rel="stylesheet">
+
+<link rel="stylesheet" href="/ds-tokens.css">
 <style>
 
 /* ─── MATTE PALETTE ──────────────────────────────────────────────── */
-:root {
-  /* Terracotta — desaturated, chalky, no gloss */
-  --tc:          #9e5a3c;   /* matte terracotta core */
-  --tc-muted:    #b87358;   /* mid terracotta */
-  --tc-dust:     #c9957a;   /* dusty pale terracotta */
-  --tc-blush:    #dbb8a6;   /* near-neutral blush */
-
-  /* Neutrals — warm grey-beige family */
-  --chalk:       #f0e9e0;   /* main light background */
-  --plaster:     #e4dcd3;   /* mid light surface */
-  --linen:       #d8cfc5;   /* border / divider */
-  --clay-grey:   #b8aea4;   /* muted mid tone */
-  --ash:         #8c847c;   /* subdued text */
-  --flint:       #5c5450;   /* medium dark text */
-  --charcoal:    #3a3230;   /* near-dark */
-  --kiln:        #241a16;   /* deepest dark */
-
-  /* Left panel — dark matte earth */
-  --panel-bg:    #2c1e18;   /* deep matte soil */
-  --panel-mid:   #3d2a22;   /* warmer mid */
-  --panel-edge:  #4e3629;   /* lighter edge */
-
-  /* Accents */
-  --moss:        #7a8c72;   /* muted sage green */
-  --slate:       #6b7d8c;   /* cool slate blue */
+:root{
+  --panel-bg:#2c1e18;
+  --panel-mid:#3d2a22;
+  --panel-edge:#4e3629;
+  --slate:#6b7d8c;
 }
 
 /* ─── FORM ERROR ─────────────────────────────────────────────────── */
 .form-error {
-  background: #fdf0f0;
-  border: 1px solid #e8c0c0;
-  color: #b84040;
+  background: #fbe9e3;
+  border: 1px solid #f0cdbf;
+  color: #b3401f;
   font-size: 13px;
   padding: 10px 14px;
   border-radius: 4px;
@@ -52,7 +33,7 @@
 *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
 html, body { height: 100%; }
 body {
-  font-family: 'Jost', sans-serif;
+  font-family: 'Inter','DM Sans',system-ui,sans-serif;
   font-weight: 300;
   background: var(--chalk);
   color: var(--charcoal);
@@ -75,7 +56,7 @@ body {
 /* ── LEFT PANEL ── */
 .auth-left {
   background: white;
-  border-right: 1px solid #e8e2dc;
+  border-right: 1px solid #e6dccf;
   position: relative;
   display: flex;
   flex-direction: column;
@@ -88,10 +69,8 @@ body {
   content: '';
   position: absolute;
   inset: 0;
-  background-image:
-    linear-gradient(#e8e2dc 1px, transparent 1px),
-    linear-gradient(90deg, #e8e2dc 1px, transparent 1px);
-  background-size: 32px 32px;
+  background-image: radial-gradient(var(--dz-dot) 1.2px, transparent 1.4px);
+  background-size: 22px 22px;
   opacity: .4;
   pointer-events: none;
 }
@@ -121,17 +100,17 @@ body {
   display: flex;
   align-items: center;
   gap: 10px;
-  font-family: 'Cormorant Garamond', serif;
+  font-family: 'Newsreader',Georgia,serif;
   font-size: 20px;
   font-weight: 600;
-  color: #241a16;
+  color: #4a2418;
   letter-spacing: -.01em;
   text-decoration: none;
   flex-shrink: 0;
 }
 .logo-mark {
   width: 32px; height: 32px;
-  background: #9e5a3c;
+  background: #b8552f;
   border-radius: 50% 50% 50% 5px;
   display: flex;
   align-items: center;
@@ -148,31 +127,31 @@ body {
   padding-bottom: 32px;
 }
 .left-tag {
-  font-family: 'DM Mono', monospace;
+  font-family: 'IBM Plex Mono',ui-monospace,monospace;
   font-size: 9px;
   letter-spacing: .2em;
   text-transform: uppercase;
-  color: #9e5a3c;
+  color: #b8552f;
   margin-bottom: 16px;
   display: flex;
   align-items: center;
   gap: 10px;
 }
-.left-tag::before { content: ''; width: 18px; height: 1px; background: #9e5a3c; }
+.left-tag::before { content: ''; width: 18px; height: 1px; background: #b8552f; }
 .left-headline h2 {
-  font-family: 'Cormorant Garamond', serif;
+  font-family: 'Newsreader',Georgia,serif;
   font-size: clamp(36px, 4vw, 52px);
   font-weight: 300;
   line-height: 1.08;
-  color: #241a16;
+  color: #4a2418;
   letter-spacing: -.02em;
   margin-bottom: 20px;
 }
-.left-headline h2 em { font-style: italic; color: #9e5a3c; }
+.left-headline h2 em { font-style: italic; color: #b8552f; }
 .left-headline p {
   font-size: 14px;
   line-height: 1.72;
-  color: #8c847c;
+  color: #8a7b72;
   font-weight: 300;
   max-width: 300px;
 }
@@ -192,13 +171,13 @@ body {
 .perk-dot {
   width: 6px; height: 6px;
   border-radius: 50%;
-  background: #9e5a3c;
+  background: #b8552f;
   margin-top: 7px;
   flex-shrink: 0;
 }
 .perk-text {
   font-size: 13px;
-  color: #8c847c;
+  color: #8a7b72;
   font-weight: 300;
   line-height: 1.55;
 }
@@ -206,7 +185,7 @@ body {
   display: block;
   font-size: 13px;
   font-weight: 500;
-  color: #3a3230;
+  color: #3a2a24;
   margin-bottom: 2px;
 }
 
@@ -214,7 +193,7 @@ body {
 .left-foot {
   margin-top: auto;
   padding-top: 28px;
-  font-family: 'DM Mono', monospace;
+  font-family: 'IBM Plex Mono',ui-monospace,monospace;
   font-size: 10px;
   color: #b8aea4;
   letter-spacing: .06em;
@@ -236,7 +215,7 @@ body {
   align-items: center;
   justify-content: center;
   padding: 60px 72px;
-  background: #f0e9e0;
+  background: #f2ebe2;
   position: relative;
   overflow-y: auto;
 }
@@ -281,7 +260,7 @@ body {
 
 /* Form heading */
 .form-eyebrow {
-  font-family: 'DM Mono', monospace;
+  font-family: 'IBM Plex Mono',ui-monospace,monospace;
   font-size: 9px;
   letter-spacing: .2em;
   text-transform: uppercase;
@@ -289,7 +268,7 @@ body {
   margin-bottom: 10px;
 }
 .form-title {
-  font-family: 'Cormorant Garamond', serif;
+  font-family: 'Newsreader',Georgia,serif;
   font-size: 38px;
   font-weight: 300;
   color: var(--kiln);
@@ -334,14 +313,14 @@ body {
   display: inline-block;
   background: var(--tc);
   color: var(--chalk);
-  font-family: 'DM Mono', monospace;
+  font-family: 'IBM Plex Mono',ui-monospace,monospace;
   font-size: 9px;
   letter-spacing: .1em;
   padding: 3px 9px;
   border-radius: 100px;
 }
 .plan-badge-right {
-  font-family: 'Cormorant Garamond', serif;
+  font-family: 'Newsreader',Georgia,serif;
   font-size: 28px;
   font-weight: 600;
   color: var(--tc);
@@ -352,7 +331,7 @@ body {
 .fg { margin-bottom: 16px; }
 .fg label {
   display: block;
-  font-family: 'DM Mono', monospace;
+  font-family: 'IBM Plex Mono',ui-monospace,monospace;
   font-size: 9px;
   letter-spacing: .15em;
   text-transform: uppercase;
@@ -365,7 +344,7 @@ body {
   background: var(--plaster);
   border: 1.5px solid var(--linen);
   color: var(--charcoal);
-  font-family: 'Jost', sans-serif;
+  font-family: 'Inter','DM Sans',system-ui,sans-serif;
   font-weight: 300;
   font-size: 14px;
   padding: 11px 14px;
@@ -396,7 +375,7 @@ body {
   margin-bottom: 7px;
 }
 .pw-row label {
-  font-family: 'DM Mono', monospace;
+  font-family: 'IBM Plex Mono',ui-monospace,monospace;
   font-size: 9px;
   letter-spacing: .15em;
   text-transform: uppercase;
@@ -418,7 +397,7 @@ body {
   align-items: center;
   gap: 14px;
   margin: 18px 0;
-  font-family: 'DM Mono', monospace;
+  font-family: 'IBM Plex Mono',ui-monospace,monospace;
   font-size: 10px;
   color: var(--clay-grey);
   letter-spacing: .1em;
@@ -437,7 +416,7 @@ body {
   justify-content: center;
   gap: 8px;
   width: 100%;
-  font-family: 'Jost', sans-serif;
+  font-family: 'Inter','DM Sans',system-ui,sans-serif;
   font-size: 14px;
   font-weight: 400;
   letter-spacing: .04em;
@@ -470,11 +449,11 @@ body {
 /* Social / outline */
 .btn-social {
   background: white;
-  color: #5c5450;
-  border: 1.5px solid #e0d9d2;
+  color: #5a4a42;
+  border: 1.5px solid #e6dccf;
   font-size: 13px;
 }
-.btn-social:hover { background: #f0e9e0; border-color: #b8aea4; }
+.btn-social:hover { background: #f2ebe2; border-color: #b8aea4; }
 
 /* Google icon (inline SVG) */
 .g-icon {
@@ -522,14 +501,14 @@ body {
   z-index: 999;
   display: flex;
   background: white;
-  border: 1px solid #e0d9d2;
+  border: 1px solid #e6dccf;
   border-radius: 100px;
   padding: 4px;
   gap: 2px;
   box-shadow: 0 2px 16px rgba(58,50,48,.08);
 }
 .demo-tab {
-  font-family: 'DM Mono', monospace;
+  font-family: 'IBM Plex Mono',ui-monospace,monospace;
   font-size: 10px;
   letter-spacing: .12em;
   text-transform: uppercase;
@@ -538,7 +517,7 @@ body {
   border: none;
   cursor: pointer;
   background: transparent;
-  color: #8c847c;
+  color: #8a7b72;
   transition: all .2s;
 }
 .demo-tab.active {
@@ -546,6 +525,13 @@ body {
   color: white;
 }
 
+
+/* Diablo kit — papel cálido con trama de puntos */
+body{background:var(--dz-bg)}
+body::before{content:'';position:fixed;inset:0;z-index:0;pointer-events:none;
+  background-image:radial-gradient(var(--dz-dot) 1.2px,transparent 1.4px);
+  background-size:22px 22px}
+body>*{position:relative;z-index:1}
 </style>
   <!-- Google Identity Services -->
   <meta name="google-signin-client_id" content="508634112541-jpebsbr1gs46s69hnqftn8ohj5l5s1hp.apps.googleusercontent.com">
@@ -570,15 +556,15 @@ body {
   <aside class="auth-left">
     <div class="auth-left-inner">
 
-      <a href="https://slabstudio.diabloatelier.com/slabstudio_landing" class="logo">
+      <a href="/slabstudio_landing" class="logo">
         <div class="logo-mark"><svg width="100%" height="100%" viewBox="0 0 120 120" fill="none" xmlns="http://www.w3.org/2000/svg">
-  <rect x="0" y="0" width="120" height="120" rx="20" fill="#C4522A"/>
+  <rect x="0" y="0" width="120" height="120" rx="20" fill="#b8552f"/>
   <path d="M48 22 L72 22 L76 34 L44 34 Z" fill="white" opacity=".95"/>
   <path d="M44 34 C38 44 26 54 24 70 C22 86 34 98 60 98 C86 98 98 86 96 70 C94 54 82 44 76 34 Z" fill="white" opacity=".95"/>
   <rect x="44" y="20" width="32" height="6" rx="3" fill="white"/>
-  <path d="M32 58 Q60 52 88 58" stroke="#C4522A" stroke-width="2.5" fill="none" stroke-linecap="round" opacity=".6"/>
-  <path d="M27 72 Q60 64 93 72" stroke="#C4522A" stroke-width="2.5" fill="none" stroke-linecap="round" opacity=".6"/>
-  <line x1="60" y1="22" x2="60" y2="97" stroke="#C4522A" stroke-width="1.5" stroke-dasharray="4 3" opacity=".35"/>
+  <path d="M32 58 Q60 52 88 58" stroke="#b8552f" stroke-width="2.5" fill="none" stroke-linecap="round" opacity=".6"/>
+  <path d="M27 72 Q60 64 93 72" stroke="#b8552f" stroke-width="2.5" fill="none" stroke-linecap="round" opacity=".6"/>
+  <line x1="60" y1="22" x2="60" y2="97" stroke="#b8552f" stroke-width="1.5" stroke-dasharray="4 3" opacity=".35"/>
 </svg></div>
         SlabStudio
       </a>
@@ -590,12 +576,12 @@ body {
         <div style="margin-top:24px;opacity:.35">
           <svg width="72" height="80" viewBox="0 0 120 140" fill="none" xmlns="http://www.w3.org/2000/svg">
             <circle cx="60" cy="68" r="50" fill="white"/>
-            <line x1="10" y1="54" x2="110" y2="54" stroke="#9e5a3c" stroke-width="4.5" stroke-linecap="round" opacity=".6"/>
-            <line x1="10" y1="68" x2="110" y2="68" stroke="#9e5a3c" stroke-width="4.5" stroke-linecap="round" opacity=".6"/>
-            <line x1="10" y1="82" x2="110" y2="82" stroke="#9e5a3c" stroke-width="4.5" stroke-linecap="round" opacity=".6"/>
-            <circle cx="44" cy="54" r="7" fill="#241a16"/>
-            <circle cx="76" cy="54" r="7" fill="#241a16"/>
-            <path d="M44 80 Q60 92 76 80" stroke="#241a16" stroke-width="4.5" fill="none" stroke-linecap="round"/>
+            <line x1="10" y1="54" x2="110" y2="54" stroke="#b8552f" stroke-width="4.5" stroke-linecap="round" opacity=".6"/>
+            <line x1="10" y1="68" x2="110" y2="68" stroke="#b8552f" stroke-width="4.5" stroke-linecap="round" opacity=".6"/>
+            <line x1="10" y1="82" x2="110" y2="82" stroke="#b8552f" stroke-width="4.5" stroke-linecap="round" opacity=".6"/>
+            <circle cx="44" cy="54" r="7" fill="#4a2418"/>
+            <circle cx="76" cy="54" r="7" fill="#4a2418"/>
+            <path d="M44 80 Q60 92 76 80" stroke="#4a2418" stroke-width="4.5" fill="none" stroke-linecap="round"/>
           </svg>
         </div>
 
@@ -676,7 +662,7 @@ body {
       </button>
 
       <p class="form-note">
-        By creating an account you agree to our <a href="https://slabstudio.diabloatelier.com/slabstudio_terms" target="_blank" style="color:var(--tc)">Terms of Service</a> and <a href="https://slabstudio.diabloatelier.com/slabstudio_privacy" target="_blank" style="color:var(--tc)">Privacy Policy</a>. We use only essential cookies — no tracking.</p>
+        By creating an account you agree to our <a href="/slabstudio_terms" target="_blank" style="color:var(--tc)">Terms of Service</a> and <a href="/slabstudio_privacy" target="_blank" style="color:var(--tc)">Privacy Policy</a>. We use only essential cookies — no tracking.</p>
 
     </div>
   </main>
@@ -695,15 +681,15 @@ body {
   <aside class="auth-left">
     <div class="auth-left-inner">
 
-      <a href="https://slabstudio.diabloatelier.com/slabstudio_landing" class="logo">
+      <a href="/slabstudio_landing" class="logo">
         <div class="logo-mark"><svg width="100%" height="100%" viewBox="0 0 120 120" fill="none" xmlns="http://www.w3.org/2000/svg">
-  <rect x="0" y="0" width="120" height="120" rx="20" fill="#C4522A"/>
+  <rect x="0" y="0" width="120" height="120" rx="20" fill="#b8552f"/>
   <path d="M48 22 L72 22 L76 34 L44 34 Z" fill="white" opacity=".95"/>
   <path d="M44 34 C38 44 26 54 24 70 C22 86 34 98 60 98 C86 98 98 86 96 70 C94 54 82 44 76 34 Z" fill="white" opacity=".95"/>
   <rect x="44" y="20" width="32" height="6" rx="3" fill="white"/>
-  <path d="M32 58 Q60 52 88 58" stroke="#C4522A" stroke-width="2.5" fill="none" stroke-linecap="round" opacity=".6"/>
-  <path d="M27 72 Q60 64 93 72" stroke="#C4522A" stroke-width="2.5" fill="none" stroke-linecap="round" opacity=".6"/>
-  <line x1="60" y1="22" x2="60" y2="97" stroke="#C4522A" stroke-width="1.5" stroke-dasharray="4 3" opacity=".35"/>
+  <path d="M32 58 Q60 52 88 58" stroke="#b8552f" stroke-width="2.5" fill="none" stroke-linecap="round" opacity=".6"/>
+  <path d="M27 72 Q60 64 93 72" stroke="#b8552f" stroke-width="2.5" fill="none" stroke-linecap="round" opacity=".6"/>
+  <line x1="60" y1="22" x2="60" y2="97" stroke="#b8552f" stroke-width="1.5" stroke-dasharray="4 3" opacity=".35"/>
 </svg></div>
         SlabStudio
       </a>
@@ -808,7 +794,7 @@ body {
 
       <p class="form-note">
         By creating an account you agree to our
-        <a href="https://slabstudio.diabloatelier.com/slabstudio_terms">Terms</a> and <a href="https://slabstudio.diabloatelier.com/slabstudio_privacy">Privacy</a>.
+        <a href="/slabstudio_terms">Terms</a> and <a href="/slabstudio_privacy">Privacy</a>.
         No credit card required.
       </p>
 
@@ -831,7 +817,7 @@ body {
     </div>
 
     <div id="forgot-error" class="form-error" style="display:none"></div>
-    <div id="forgot-success" style="display:none;background:#eef5f0;border:1px solid #a8d4b3;border-radius:4px;padding:12px 14px;font-size:13px;color:#3a7d52;margin-bottom:16px"></div>
+    <div id="forgot-success" style="display:none;background:#dcf3e9;border:1px solid #dcf3e9;border-radius:4px;padding:12px 14px;font-size:13px;color:#1c7a55;margin-bottom:16px"></div>
 
     <button class="btn btn-primary" id="forgot-btn" onclick="handleForgot()">
       Send reset link
@@ -875,7 +861,7 @@ body {
 // ─── API config ───────────────────────────────────────────────────
 // In production this would be '' (same origin). Set to your server
 // address during local development e.g. 'http://localhost:3000'
-const API_BASE = window.SS_API_BASE || 'https://web-production-c0039.up.railway.app';
+const API_BASE = window.SS_API_BASE || '';
 
 // ─── Token store ─────────────────────────────────────────────────
 const Auth = {
@@ -1151,7 +1137,7 @@ function onAuthSuccess(data) {
   localStorage.setItem('ss_refresh', data.refreshToken);
   localStorage.setItem('ss_user',    JSON.stringify(data.user));
   const redirect = new URLSearchParams(window.location.search).get('redirect')
-    || 'https://slabstudio.diabloatelier.com/slabstudio_dashboard';
+    || '/slabstudio_dashboard';
   window.location.href = redirect;
 }
 
@@ -1159,19 +1145,19 @@ function onAuthSuccess(data) {
 
 
 <!-- Legal footer -->
-<div style="text-align:center;padding:20px;font-family:'DM Mono',monospace;font-size:10px;
+<div style="text-align:center;padding:20px;font-family:'IBM Plex Mono',ui-monospace,monospace;font-size:10px;
 color:var(--ash,#a09080);letter-spacing:.04em;border-top:1px solid var(--linen,#e8e0d4);margin-top:auto">
   © 2026 Diablo Atelier SRL &nbsp;·&nbsp;
-  <a href="https://slabstudio.diabloatelier.com/slabstudio_terms" target="_blank" style="color:inherit">Terms</a> &nbsp;·&nbsp;
-  <a href="https://slabstudio.diabloatelier.com/slabstudio_privacy" target="_blank" style="color:inherit">Privacy</a> &nbsp;·&nbsp;
-  <a href="https://slabstudio.diabloatelier.com/slabstudio_cookies" target="_blank" style="color:inherit">Cookies</a> &nbsp;·&nbsp;
-  <a href="https://slabstudio.diabloatelier.com/slabstudio_refunds" target="_blank" style="color:inherit">Refunds</a> &nbsp;·&nbsp;
+  <a href="/slabstudio_terms" target="_blank" style="color:inherit">Terms</a> &nbsp;·&nbsp;
+  <a href="/slabstudio_privacy" target="_blank" style="color:inherit">Privacy</a> &nbsp;·&nbsp;
+  <a href="/slabstudio_cookies" target="_blank" style="color:inherit">Cookies</a> &nbsp;·&nbsp;
+  <a href="/slabstudio_refunds" target="_blank" style="color:inherit">Refunds</a> &nbsp;·&nbsp;
   <a href="mailto:hello@diabloatelier.com" style="color:inherit">hello@diabloatelier.com</a>
 </div>
 
 <!-- Google not-configured toast -->
 <div id="_google_toast" style="position:fixed;bottom:24px;left:50%;transform:translateX(-50%);
-  background:var(--kiln);color:white;font-family:'Jost',sans-serif;font-size:13px;
+  background:var(--kiln);color:white;font-family:'Inter','DM Sans',system-ui,sans-serif;font-size:13px;
   padding:10px 20px;border-radius:6px;z-index:999;opacity:0;transition:opacity .3s;
   pointer-events:none;white-space:nowrap;box-shadow:0 4px 16px rgba(0,0,0,.2)">
   Google sign-in coming soon — please use email for now

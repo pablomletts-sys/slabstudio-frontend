@@ -8,8 +8,11 @@
     X-Content-Type-Options = "nosniff"
     Referrer-Policy = "strict-origin-when-cross-origin"
 
+# Antes esta regla sólo cubría "*.html". Las rutas limpias (/tool,
+# /dashboard) no terminan en .html, así que el navegador se quedaba con
+# la versión vieja y los cambios no aparecían hasta vaciar la caché.
 [[headers]]
-  for = "*.html"
+  for = "/*"
   [headers.values]
     Cache-Control = "public, max-age=0, must-revalidate"
 

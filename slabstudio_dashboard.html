@@ -5,36 +5,22 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>SlabStudio — Dashboard</title>
 <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200%20120%20120%22%3E%0A%20%20%3Crect%20width%3D%22120%22%20height%3D%22120%22%20rx%3D%2222%22%20fill%3D%22%23EF9F27%22/%3E%0A%20%20%3Ccircle%20cx%3D%2260%22%20cy%3D%2262%22%20r%3D%2246%22%20fill%3D%22%23D85A30%22%20opacity%3D%22.18%22/%3E%0A%20%20%3Cline%20x1%3D%2214%22%20y1%3D%2248%22%20x2%3D%22106%22%20y2%3D%2248%22%20stroke%3D%22white%22%20stroke-width%3D%226%22%20stroke-linecap%3D%22round%22%20opacity%3D%22.75%22/%3E%0A%20%20%3Cline%20x1%3D%2214%22%20y1%3D%2264%22%20x2%3D%22106%22%20y2%3D%2264%22%20stroke%3D%22white%22%20stroke-width%3D%226%22%20stroke-linecap%3D%22round%22%20opacity%3D%22.75%22/%3E%0A%20%20%3Cline%20x1%3D%2214%22%20y1%3D%2280%22%20x2%3D%22106%22%20y2%3D%2280%22%20stroke%3D%22white%22%20stroke-width%3D%226%22%20stroke-linecap%3D%22round%22%20opacity%3D%22.75%22/%3E%0A%20%20%3Ccircle%20cx%3D%2242%22%20cy%3D%2238%22%20r%3D%229%22%20fill%3D%22white%22%20opacity%3D%22.9%22/%3E%0A%20%20%3Ccircle%20cx%3D%2278%22%20cy%3D%2238%22%20r%3D%229%22%20fill%3D%22white%22%20opacity%3D%22.9%22/%3E%0A%20%20%3Cpath%20d%3D%22M40%2090%20Q60%20104%2080%2090%22%20stroke%3D%22white%22%20stroke-width%3D%226%22%20fill%3D%22none%22%20stroke-linecap%3D%22round%22/%3E%0A%3C/svg%3E">
-<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,600;1,300;1,400;1,600&family=Jost:wght@300;400;500&family=DM+Mono:wght@300;400&display=swap" rel="stylesheet">
+
+<link rel="stylesheet" href="/ds-tokens.css">
 <style>
 
 /* ─── MATTE PALETTE ─────────────────────────────── */
-:root {
-  --tc:          #9e5a3c;
-  --tc-muted:    #b87358;
-  --tc-dust:     #c9957a;
-  --tc-blush:    #dbb8a6;
-  --chalk:       #f0e9e0;
-  --plaster:     #e4dcd3;
-  --linen:       #d4cbc1;
-  --clay-grey:   #b8aea4;
-  --ash:         #8c847c;
-  --flint:       #5c5450;
-  --charcoal:    #3a3230;
-  --kiln:        #241a16;
-  --panel-bg:    #2c1e18;
-  --panel-mid:   #3d2a22;
-  --moss:        #6a7d62;
-  --moss-lt:     #8ea585;
-  --slate:       #6b7d8c;
-  --warn:        #c07040;
+:root{
+  --panel-bg:#2c1e18;
+  --panel-mid:#3d2a22;
+  --slate:#6b7d8c;
 }
 
 /* ─── RESET ─────────────────────────────────────── */
 *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
 html, body { height: 100%; }
 body {
-  font-family: 'Jost', sans-serif;
+  font-family: 'Figtree','DM Sans',system-ui,sans-serif;
   font-weight: 300;
   background: var(--chalk);
   color: var(--charcoal);
@@ -70,7 +56,7 @@ body {
   align-items: center;
   gap: 9px;
   padding: 0 22px;
-  font-family: 'Cormorant Garamond', serif;
+  font-family: 'Fraunces',Georgia,serif;
   font-size: 19px;
   font-weight: 600;
   color: var(--kiln);
@@ -110,7 +96,7 @@ body {
   background: var(--chalk);
   border: 1px solid var(--linen);
   color: var(--charcoal);
-  font-family: 'Jost', sans-serif;
+  font-family: 'Figtree','DM Sans',system-ui,sans-serif;
   font-size: 13px;
   font-weight: 300;
   padding: 8px 14px 8px 34px;
@@ -156,7 +142,7 @@ body {
   50% { opacity: .4; }
 }
 .trial-text {
-  font-family: 'DM Mono', monospace;
+  font-family: 'Spline Sans Mono',ui-monospace,monospace;
   font-size: 10px;
   letter-spacing: .08em;
   color: var(--ash);
@@ -182,11 +168,11 @@ body {
   font-size: 11px;
   font-weight: 500;
   color: var(--chalk);
-  font-family: 'Jost', sans-serif;
+  font-family: 'Figtree','DM Sans',system-ui,sans-serif;
   flex-shrink: 0;
 }
 .user-name {
-  font-family: 'DM Mono', monospace;
+  font-family: 'Spline Sans Mono',ui-monospace,monospace;
   font-size: 11px;
   color: var(--ash);
   letter-spacing: .04em;
@@ -210,7 +196,7 @@ body {
 
 .nav-section { margin-bottom: 28px; }
 .nav-label {
-  font-family: 'DM Mono', monospace;
+  font-family: 'Spline Sans Mono',ui-monospace,monospace;
   font-size: 9px;
   letter-spacing: .2em;
   text-transform: uppercase;
@@ -254,7 +240,7 @@ body {
   margin-left: auto;
   background: var(--tc);
   color: white;
-  font-family: 'DM Mono', monospace;
+  font-family: 'Spline Sans Mono',ui-monospace,monospace;
   font-size: 9px;
   padding: 2px 7px;
   border-radius: 100px;
@@ -276,7 +262,7 @@ body {
   padding: 18px;
 }
 .su-label {
-  font-family: 'DM Mono', monospace;
+  font-family: 'Spline Sans Mono',ui-monospace,monospace;
   font-size: 9px;
   letter-spacing: .18em;
   text-transform: uppercase;
@@ -284,7 +270,7 @@ body {
   margin-bottom: 8px;
 }
 .su-title {
-  font-family: 'Cormorant Garamond', serif;
+  font-family: 'Fraunces',Georgia,serif;
   font-size: 17px;
   font-weight: 600;
   color: var(--kiln);
@@ -305,7 +291,7 @@ body {
   margin-bottom: 14px;
 }
 .su-days-num {
-  font-family: 'Cormorant Garamond', serif;
+  font-family: 'Fraunces',Georgia,serif;
   font-size: 32px;
   font-weight: 300;
   color: var(--tc);
@@ -334,7 +320,7 @@ body {
   color: var(--chalk);
   border: none;
   padding: 9px 16px;
-  font-family: 'Jost', sans-serif;
+  font-family: 'Figtree','DM Sans',system-ui,sans-serif;
   font-size: 12px;
   font-weight: 400;
   letter-spacing: .05em;
@@ -342,7 +328,7 @@ body {
   cursor: pointer;
   transition: all .2s;
 }
-.btn-upgrade:hover { background: #884d33; transform: translateY(-1px); }
+.btn-upgrade:hover { background: #9a4526; transform: translateY(-1px); }
 
 /* ─── MAIN CONTENT ───────────────────────────────── */
 .main {
@@ -362,7 +348,7 @@ body {
   margin-bottom: 36px;
 }
 .page-header-left .greeting-tag {
-  font-family: 'DM Mono', monospace;
+  font-family: 'Spline Sans Mono',ui-monospace,monospace;
   font-size: 10px;
   letter-spacing: .16em;
   text-transform: uppercase;
@@ -370,7 +356,7 @@ body {
   margin-bottom: 8px;
 }
 .page-header-left h1 {
-  font-family: 'Cormorant Garamond', serif;
+  font-family: 'Fraunces',Georgia,serif;
   font-size: clamp(32px, 3.5vw, 46px);
   font-weight: 300;
   color: var(--kiln);
@@ -389,7 +375,7 @@ body {
   color: var(--chalk);
   border: none;
   padding: 11px 22px;
-  font-family: 'Jost', sans-serif;
+  font-family: 'Figtree','DM Sans',system-ui,sans-serif;
   font-size: 13px;
   font-weight: 400;
   letter-spacing: .04em;
@@ -398,7 +384,7 @@ body {
   transition: all .2s;
   white-space: nowrap;
 }
-.btn-new:hover { background: #884d33; transform: translateY(-1px); box-shadow: 0 6px 18px rgba(158,90,60,.22); }
+.btn-new:hover { background: #9a4526; transform: translateY(-1px); box-shadow: 0 6px 18px rgba(158,90,60,.22); }
 .btn-new .plus { font-size: 16px; line-height: 1; }
 
 /* ─── STAT CARDS ─────────────────────────────────── */
@@ -436,7 +422,7 @@ body {
   opacity: .65;
 }
 .stat-num {
-  font-family: 'Cormorant Garamond', serif;
+  font-family: 'Fraunces',Georgia,serif;
   font-size: 42px;
   font-weight: 300;
   color: var(--kiln);
@@ -453,7 +439,7 @@ body {
   position: absolute;
   top: 20px;
   right: 20px;
-  font-family: 'DM Mono', monospace;
+  font-family: 'Spline Sans Mono',ui-monospace,monospace;
   font-size: 10px;
   letter-spacing: .06em;
   color: var(--moss);
@@ -471,7 +457,7 @@ body {
   gap: 24px;
 }
 .usage-label {
-  font-family: 'DM Mono', monospace;
+  font-family: 'Spline Sans Mono',ui-monospace,monospace;
   font-size: 10px;
   letter-spacing: .14em;
   text-transform: uppercase;
@@ -493,7 +479,7 @@ body {
   transition: width .8s ease;
 }
 .usage-count {
-  font-family: 'DM Mono', monospace;
+  font-family: 'Spline Sans Mono',ui-monospace,monospace;
   font-size: 11px;
   color: var(--ash);
   white-space: nowrap;
@@ -502,7 +488,7 @@ body {
 .usage-plan {
   font-size: 11px;
   color: var(--moss);
-  font-family: 'DM Mono', monospace;
+  font-family: 'Spline Sans Mono',ui-monospace,monospace;
   letter-spacing: .06em;
   flex-shrink: 0;
 }
@@ -515,7 +501,7 @@ body {
   margin-bottom: 20px;
 }
 .section-title h2 {
-  font-family: 'Cormorant Garamond', serif;
+  font-family: 'Fraunces',Georgia,serif;
   font-size: 24px;
   font-weight: 300;
   color: var(--kiln);
@@ -528,7 +514,7 @@ body {
   background: var(--linen);
 }
 .section-link {
-  font-family: 'DM Mono', monospace;
+  font-family: 'Spline Sans Mono',ui-monospace,monospace;
   font-size: 10px;
   letter-spacing: .1em;
   text-transform: uppercase;
@@ -595,7 +581,7 @@ body {
   color: var(--chalk);
   border: none;
   padding: 6px 16px;
-  font-family: 'DM Mono', monospace;
+  font-family: 'Spline Sans Mono',ui-monospace,monospace;
   font-size: 9px;
   letter-spacing: .12em;
   text-transform: uppercase;
@@ -621,7 +607,7 @@ body {
   text-overflow: ellipsis;
 }
 .design-meta {
-  font-family: 'DM Mono', monospace;
+  font-family: 'Spline Sans Mono',ui-monospace,monospace;
   font-size: 10px;
   color: var(--clay-grey);
   letter-spacing: .04em;
@@ -633,7 +619,7 @@ body {
   flex-wrap: wrap;
 }
 .tag {
-  font-family: 'DM Mono', monospace;
+  font-family: 'Spline Sans Mono',ui-monospace,monospace;
   font-size: 9px;
   letter-spacing: .06em;
   padding: 2px 8px;
@@ -677,7 +663,7 @@ body {
   color: var(--tc);
 }
 .new-label {
-  font-family: 'DM Mono', monospace;
+  font-family: 'Spline Sans Mono',ui-monospace,monospace;
   font-size: 10px;
   letter-spacing: .12em;
   text-transform: uppercase;
@@ -718,20 +704,20 @@ body {
   text-overflow: ellipsis;
 }
 .act-desc {
-  font-family: 'DM Mono', monospace;
+  font-family: 'Spline Sans Mono',ui-monospace,monospace;
   font-size: 10px;
   color: var(--clay-grey);
   letter-spacing: .04em;
 }
 .act-time {
-  font-family: 'DM Mono', monospace;
+  font-family: 'Spline Sans Mono',ui-monospace,monospace;
   font-size: 10px;
   color: var(--clay-grey);
   flex-shrink: 0;
   letter-spacing: .04em;
 }
 .act-tag {
-  font-family: 'DM Mono', monospace;
+  font-family: 'Spline Sans Mono',ui-monospace,monospace;
   font-size: 9px;
   letter-spacing: .06em;
   padding: 3px 9px;
@@ -775,6 +761,17 @@ body {
   transition: background .2s;
 }
 .preset-card:hover .preset-preview { background: rgba(158,90,60,.06); }
+/* la capacidad, sobre la miniatura: es el dato que se busca de un vistazo */
+.preset-shot { position: relative; }
+.preset-vol {
+  position: absolute; top: 8px; right: 8px;
+  font-family: 'Spline Sans Mono',ui-monospace,monospace;
+  font-size: 10.5px; font-weight: 500; letter-spacing: .02em;
+  color: var(--tc); background: rgba(255,255,255,.92);
+  border: 1px solid var(--linen); border-radius: 999px;
+  padding: 3px 9px; line-height: 1.3; white-space: nowrap;
+  box-shadow: 0 1px 2px rgba(74,36,24,.07);
+}
 .preset-label {
   padding: 10px 14px;
   font-size: 12px;
@@ -783,7 +780,7 @@ body {
 }
 .preset-sub {
   padding: 0 14px 11px;
-  font-family: 'DM Mono', monospace;
+  font-family: 'Spline Sans Mono',ui-monospace,monospace;
   font-size: 10px;
   color: var(--clay-grey);
   letter-spacing: .04em;
@@ -816,12 +813,12 @@ body {
 .dc-action-btn:hover{background:white;color:var(--kiln);}
 .dc-action-btn.starred{color:#c07040;}
 .dc-btn {
-  font-family:'DM Mono',monospace;font-size:11px;
+  font-family:'Spline Sans Mono',ui-monospace,monospace;font-size:11px;
   padding:5px 12px;border:1px solid var(--linen);border-radius:3px;
   background:white;color:var(--flint);cursor:pointer;transition:all .15s;
 }
 .dc-btn:hover{border-color:var(--tc);color:var(--tc);}
-.dc-btn.danger:hover{border-color:#c04040;color:#c04040;}
+.dc-btn.danger:hover{border-color:#b3401f;color:#b3401f;}
 
 /* ─── RESPONSIVE ─────────────────────────────────── */
 @media (max-width: 1100px) {
@@ -842,7 +839,7 @@ body {
 
 /* ── Onboarding banner ────────────────────────────────── */
 .onboarding-banner {
-  background: linear-gradient(135deg, #241510 0%, #3d2510 100%);
+  background: linear-gradient(135deg, #4a2418 0%, #3a2a24 100%);
   border-radius: 10px;
   padding: 28px 32px;
   margin-bottom: 28px;
@@ -863,15 +860,15 @@ body {
 }
 .ob-text { flex: 1; }
 .ob-tag {
-  font-family: 'DM Mono', monospace;
+  font-family: 'Spline Sans Mono',ui-monospace,monospace;
   font-size: 10px;
   letter-spacing: .18em;
   text-transform: uppercase;
-  color: #b85c38;
+  color: #b8552f;
   margin-bottom: 8px;
 }
 .ob-title {
-  font-family: 'Cormorant Garamond', serif;
+  font-family: 'Fraunces',Georgia,serif;
   font-size: 22px;
   font-weight: 300;
   color: white;
@@ -882,25 +879,25 @@ body {
 .ob-actions { display: flex; gap: 10px; flex-shrink: 0; flex-wrap: wrap; }
 .ob-btn-primary {
   padding: 10px 22px;
-  background: #b85c38;
+  background: #b8552f;
   color: white;
   border: none;
   border-radius: 4px;
-  font-family: 'Jost', sans-serif;
+  font-family: 'Figtree','DM Sans',system-ui,sans-serif;
   font-size: 13px;
   font-weight: 400;
   cursor: pointer;
   white-space: nowrap;
   transition: background .2s;
 }
-.ob-btn-primary:hover { background: #884d33; }
+.ob-btn-primary:hover { background: #9a4526; }
 .ob-btn-ghost {
   padding: 10px 22px;
   background: transparent;
   color: rgba(255,255,255,.6);
   border: 1px solid rgba(255,255,255,.2);
   border-radius: 4px;
-  font-family: 'Jost', sans-serif;
+  font-family: 'Figtree','DM Sans',system-ui,sans-serif;
   font-size: 13px;
   cursor: pointer;
   white-space: nowrap;
@@ -918,7 +915,7 @@ body {
 /* ── Trial progress bar ───────────────────────────────── */
 .trial-bar-wrap {
   background: white;
-  border: 1px solid #e8e2dc;
+  border: 1px solid #e6dccf;
   border-radius: 8px;
   padding: 16px 20px;
   margin-bottom: 24px;
@@ -928,24 +925,34 @@ body {
 }
 .trial-bar-wrap.hidden { display: none; }
 .trial-bar-info { flex: 1; }
-.trial-bar-label { font-size: 12px; color: #8c847c; margin-bottom: 6px; font-family: 'DM Mono', monospace; letter-spacing: .05em; }
-.trial-bar-track { height: 4px; background: #e8e2dc; border-radius: 2px; overflow: hidden; }
-.trial-bar-fill { height: 100%; background: #b85c38; border-radius: 2px; transition: width .6s ease; }
-.trial-bar-days { font-size: 13px; color: #3d2510; font-weight: 500; white-space: nowrap; }
+.trial-bar-label { font-size: 12px; color: #8a7b72; margin-bottom: 6px; font-family: 'Spline Sans Mono',ui-monospace,monospace; letter-spacing: .05em; }
+.trial-bar-track { height: 4px; background: #e6dccf; border-radius: 2px; overflow: hidden; }
+.trial-bar-fill { height: 100%; background: #b8552f; border-radius: 2px; transition: width .6s ease; }
+.trial-bar-days { font-size: 13px; color: #3a2a24; font-weight: 500; white-space: nowrap; }
 .trial-upgrade-btn {
   padding: 8px 18px;
-  background: #b85c38;
+  background: #b8552f;
   color: white;
   border: none;
   border-radius: 3px;
-  font-family: 'Jost', sans-serif;
+  font-family: 'Figtree','DM Sans',system-ui,sans-serif;
   font-size: 12px;
   cursor: pointer;
   white-space: nowrap;
 }
-.trial-upgrade-btn:hover { background: #884d33; }
+.trial-upgrade-btn:hover { background: #9a4526; }
 
+
+/* Diablo kit — papel cálido con trama de puntos */
+body{background:var(--dz-bg)}
+body::before{content:'';position:fixed;inset:0;z-index:0;pointer-events:none;
+  background-image:radial-gradient(var(--dz-dot) 1.2px,transparent 1.4px);
+  background-size:22px 22px}
+body>*{position:relative;z-index:1}
 </style>
+
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,600;9..144,700&family=Figtree:wght@400;500;600;700&family=Spline+Sans+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/ds-chrome.css">
 </head>
 <body>
 
@@ -953,15 +960,15 @@ body {
 
   <!-- ══════════ TOPBAR ══════════ -->
   <header class="topbar">
-    <a href="https://slabstudio.diabloatelier.com/slabstudio_landing" class="topbar-logo">
+    <a href="/slabstudio_landing" class="topbar-logo">
       <div class="logo-mark"><svg width="100%" height="100%" viewBox="0 0 120 120" fill="none" xmlns="http://www.w3.org/2000/svg">
-  <rect x="0" y="0" width="120" height="120" rx="20" fill="#C4522A"/>
+  <rect x="0" y="0" width="120" height="120" rx="20" fill="#b8552f"/>
   <path d="M48 22 L72 22 L76 34 L44 34 Z" fill="white" opacity=".95"/>
   <path d="M44 34 C38 44 26 54 24 70 C22 86 34 98 60 98 C86 98 98 86 96 70 C94 54 82 44 76 34 Z" fill="white" opacity=".95"/>
   <rect x="44" y="20" width="32" height="6" rx="3" fill="white"/>
-  <path d="M32 58 Q60 52 88 58" stroke="#C4522A" stroke-width="2.5" fill="none" stroke-linecap="round" opacity=".6"/>
-  <path d="M27 72 Q60 64 93 72" stroke="#C4522A" stroke-width="2.5" fill="none" stroke-linecap="round" opacity=".6"/>
-  <line x1="60" y1="22" x2="60" y2="97" stroke="#C4522A" stroke-width="1.5" stroke-dasharray="4 3" opacity=".35"/>
+  <path d="M32 58 Q60 52 88 58" stroke="#b8552f" stroke-width="2.5" fill="none" stroke-linecap="round" opacity=".6"/>
+  <path d="M27 72 Q60 64 93 72" stroke="#b8552f" stroke-width="2.5" fill="none" stroke-linecap="round" opacity=".6"/>
+  <line x1="60" y1="22" x2="60" y2="97" stroke="#b8552f" stroke-width="1.5" stroke-dasharray="4 3" opacity=".35"/>
 </svg></div>
       SlabStudio
     </a>
@@ -993,7 +1000,7 @@ body {
         <span class="ni-icon"><svg width="14" height="14" viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"><rect x="1" y="1" width="5" height="5" rx="1"/><rect x="8" y="1" width="5" height="5" rx="1"/><rect x="1" y="8" width="5" height="5" rx="1"/><rect x="8" y="8" width="5" height="5" rx="1"/></svg></span>
         Dashboard
       </a>
-      <a class="nav-item" href="https://slabstudio.diabloatelier.com/slabstudio_tool">
+      <a class="nav-item" href="/slabstudio_tool">
         <span class="ni-icon"><svg width="14" height="14" viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"><line x1="7" y1="1" x2="7" y2="13"/><line x1="1" y1="7" x2="13" y2="7"/></svg></span>
         New template
       </a>
@@ -1054,21 +1061,21 @@ body {
       <div class="page-header-left" style="display:flex;align-items:center;gap:16px">
         <svg width="52" height="52" viewBox="0 0 120 120" fill="none" xmlns="http://www.w3.org/2000/svg" style="flex-shrink:0">
           <circle cx="60" cy="62" r="50" fill="#EF9F27"/>
-          <line x1="10" y1="48" x2="110" y2="48" stroke="#D85A30" stroke-width="5" stroke-linecap="round" opacity=".55"/>
-          <line x1="10" y1="64" x2="110" y2="64" stroke="#D85A30" stroke-width="5" stroke-linecap="round" opacity=".55"/>
-          <line x1="10" y1="80" x2="110" y2="80" stroke="#D85A30" stroke-width="5" stroke-linecap="round" opacity=".55"/>
-          <circle cx="44" cy="44" r="7" fill="#412402"/>
-          <circle cx="76" cy="44" r="7" fill="#412402"/>
+          <line x1="10" y1="48" x2="110" y2="48" stroke="#b8552f" stroke-width="5" stroke-linecap="round" opacity=".55"/>
+          <line x1="10" y1="64" x2="110" y2="64" stroke="#b8552f" stroke-width="5" stroke-linecap="round" opacity=".55"/>
+          <line x1="10" y1="80" x2="110" y2="80" stroke="#b8552f" stroke-width="5" stroke-linecap="round" opacity=".55"/>
+          <circle cx="44" cy="44" r="7" fill="#4a2418"/>
+          <circle cx="76" cy="44" r="7" fill="#4a2418"/>
           <circle cx="47" cy="41" r="2.5" fill="white" opacity=".45"/>
           <circle cx="79" cy="41" r="2.5" fill="white" opacity=".45"/>
-          <path d="M44 80 Q60 92 76 80" stroke="#412402" stroke-width="4.5" fill="none" stroke-linecap="round"/>
+          <path d="M44 80 Q60 92 76 80" stroke="#4a2418" stroke-width="4.5" fill="none" stroke-linecap="round"/>
         </svg>
         <div>
           <div class="greeting-tag" id="greeting-date"></div>
           <h1 id="greeting-text">Good morning,<br><em>there.</em></h1>
         </div>
       </div>
-      <button class="btn-new" onclick="window.location.href = 'https://slabstudio.diabloatelier.com/slabstudio_tool'">
+      <button class="btn-new" onclick="window.location.href = '/slabstudio_tool'">
         <span class="plus">＋</span>
         New template
       </button>
@@ -1084,7 +1091,7 @@ body {
         <div class="ob-sub">Draw a vessel profile, pick your clay, generate print-ready templates in seconds.</div>
       </div>
       <div class="ob-actions">
-        <button class="ob-btn-primary" onclick="window.location.href='https://slabstudio.diabloatelier.com/slabstudio_tool'">Open the tool →</button>
+        <button class="ob-btn-primary" onclick="window.location.href='/slabstudio_tool'">Open the tool →</button>
         <button class="ob-btn-ghost" onclick="dismissOnboarding()">Explore dashboard</button>
       </div>
     </div>
@@ -1161,7 +1168,7 @@ body {
       <div class="section-title">
         <h2>My designs</h2>
         <div style="display:flex;gap:8px;align-items:center">
-          <select id="designs-sort" onchange="loadAllDesigns()" style="font-size:12px;font-family:'DM Mono',monospace;border:1px solid var(--linen);background:white;padding:4px 8px;border-radius:4px;color:var(--flint)">
+          <select id="designs-sort" onchange="loadAllDesigns()" style="font-size:12px;font-family:'Spline Sans Mono',ui-monospace,monospace;border:1px solid var(--linen);background:white;padding:4px 8px;border-radius:4px;color:var(--flint)">
             <option value="updated_at desc">Newest first</option>
             <option value="updated_at asc">Oldest first</option>
             <option value="name asc">A → Z</option>
@@ -1170,7 +1177,7 @@ body {
       </div>
       <div class="designs-grid" id="all-designs-grid"></div>
       <div id="designs-load-more" style="display:none;text-align:center;padding:20px 0">
-        <button onclick="loadMoreDesigns()" style="font-family:'DM Mono',monospace;font-size:12px;color:var(--tc);background:none;border:1px solid var(--tc);padding:8px 20px;border-radius:4px;cursor:pointer">Load more designs</button>
+        <button onclick="loadMoreDesigns()" style="font-family:'Spline Sans Mono',ui-monospace,monospace;font-size:12px;color:var(--tc);background:none;border:1px solid var(--tc);padding:8px 20px;border-radius:4px;cursor:pointer">Load more designs</button>
       </div>
       <div id="designs-loading" style="text-align:center;padding:40px;color:var(--ash);font-size:13px">Loading…</div>
     </div>
@@ -1179,7 +1186,7 @@ body {
     <div id="section-library" style="display:none">
       <div class="section-title">
         <h2>My shapes library</h2>
-        <div style="font-family:'DM Mono',monospace;font-size:11px;color:var(--ash)">Saved vessel profiles — click to open in the tool</div>
+        <div style="font-family:'Spline Sans Mono',ui-monospace,monospace;font-size:11px;color:var(--ash)">Saved vessel profiles — click to open in the tool</div>
       </div>
       <div class="designs-grid" id="library-grid"></div>
       <div id="library-loading" style="text-align:center;padding:40px;color:var(--ash);font-size:13px">Loading…</div>
@@ -1210,11 +1217,11 @@ function doLogout() {
     body: JSON.stringify({ refreshToken: rt })
   }).catch(() => {});
   Auth.clear();
-  window.location.href = 'https://slabstudio.diabloatelier.com/slabstudio_landing';
+  window.location.href = '/slabstudio_landing';
 }
 
 /* ── API + AUTH ──────────────────────────────────── */
-const API_BASE = window.SS_API_BASE || 'https://web-production-c0039.up.railway.app';
+const API_BASE = window.SS_API_BASE || '';
 
 const Auth = {
   get accessToken()  { return localStorage.getItem('ss_access'); },
@@ -1281,7 +1288,11 @@ function setGreeting(user) {
   const now  = new Date();
   const hour = now.getHours();
   const tod  = hour < 12 ? 'morning' : hour < 17 ? 'afternoon' : 'evening';
-  const firstName = user ? user.name.split(' ')[0] : 'there';
+  /* Quien se da de alta por email no tiene nombre, y user.name.split
+     reventaba el script entero: el panel se quedaba sin presets. */
+  const firstName = (user && user.name && user.name.split(' ')[0])
+                 || (user && user.email && user.email.split('@')[0])
+                 || 'there';
   const days = ['Sunday','Monday','Tuesday','Wednesday','Thursday','Friday','Saturday'];
   const months = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
   document.getElementById('greeting-date').textContent =
@@ -1344,16 +1355,16 @@ function renderDesigns(designs) {
         <svg width="64" height="64" viewBox="0 0 120 120" fill="none">
           <circle cx="60" cy="62" r="50" fill="#EF9F27" opacity=".15"/>
           <circle cx="60" cy="62" r="38" fill="#EF9F27" opacity=".25"/>
-          <line x1="22" y1="50" x2="98" y2="50" stroke="#D85A30" stroke-width="4" stroke-linecap="round" opacity=".45"/>
-          <line x1="22" y1="64" x2="98" y2="64" stroke="#D85A30" stroke-width="4" stroke-linecap="round" opacity=".45"/>
-          <line x1="22" y1="78" x2="98" y2="78" stroke="#D85A30" stroke-width="4" stroke-linecap="round" opacity=".45"/>
-          <circle cx="46" cy="48" r="6" fill="#412402" opacity=".5"/>
-          <circle cx="74" cy="48" r="6" fill="#412402" opacity=".5"/>
-          <path d="M46 80 Q60 90 74 80" stroke="#412402" stroke-width="4" fill="none" stroke-linecap="round" opacity=".5"/>
+          <line x1="22" y1="50" x2="98" y2="50" stroke="#b8552f" stroke-width="4" stroke-linecap="round" opacity=".45"/>
+          <line x1="22" y1="64" x2="98" y2="64" stroke="#b8552f" stroke-width="4" stroke-linecap="round" opacity=".45"/>
+          <line x1="22" y1="78" x2="98" y2="78" stroke="#b8552f" stroke-width="4" stroke-linecap="round" opacity=".45"/>
+          <circle cx="46" cy="48" r="6" fill="#4a2418" opacity=".5"/>
+          <circle cx="74" cy="48" r="6" fill="#4a2418" opacity=".5"/>
+          <path d="M46 80 Q60 90 74 80" stroke="#4a2418" stroke-width="4" fill="none" stroke-linecap="round" opacity=".5"/>
         </svg>
-        <div style="font-family:'Cormorant Garamond',serif;font-size:18px;color:var(--kiln)">Nothing here yet, says Slabby.</div>
+        <div style="font-family:"Fraunces",Georgia,serif;font-size:18px;color:var(--kiln)">Nothing here yet, says Slabby.</div>
         <div style="font-size:13px;color:var(--stone)">Give me a profile and a height and I'll get to work.</div>
-        <a href="https://slabstudio.diabloatelier.com/slabstudio_tool" style="margin-top:4px;color:var(--tc);font-family:'Jost',sans-serif;font-size:13px;font-weight:500">Create your first template →</a>
+        <a href="/slabstudio_tool" style="margin-top:4px;color:var(--tc);font-family:"Figtree","DM Sans",system-ui,sans-serif;font-size:13px;font-weight:500">Create your first template →</a>
       </div></div>`;
   } else {
     designs.forEach(d => {
@@ -1394,7 +1405,7 @@ function renderDesigns(designs) {
   const newCard = document.createElement('div');
   newCard.className = 'design-card design-card-new';
   newCard.innerHTML = `<div class="new-icon">＋</div><div class="new-label">New design</div>`;
-  newCard.onclick = () => { window.location.href = 'https://slabstudio.diabloatelier.com/slabstudio_tool'; };
+  newCard.onclick = () => { window.location.href = '/slabstudio_tool'; };
   grid.appendChild(newCard);
 }
 
@@ -1423,14 +1434,53 @@ function renderActivity(templates) {
 }
 
 /* ── PRESETS ─────────────────────────────────────── */
+/* Cada preset lleva su tamaño real (alto × diámetro máximo, en cm) y el
+   grosor de plancha por defecto: sin medidas no hay volumen que mostrar. */
+const PRESET_WALL = 0.8;
 const PRESETS = [
-  { name: 'Classic Vase',  sub: 'Round · 9 pts',  profile: [[0.3,0],[0.7,0.15],[1,0.35],[1,0.65],[0.7,0.85],[0.5,1]], faces:0 },
-  { name: 'Wide Bowl',     sub: 'Round · 7 pts',  profile: [[0.2,0],[0.9,0.2],[1,0.5],[0.85,0.8],[0.6,1]],            faces:0 },
-  { name: 'Tall Bottle',   sub: 'Round · 9 pts',  profile: [[0.2,0],[0.5,0.05],[0.5,0.3],[0.9,0.6],[0.9,0.85],[0.5,1]], faces:0 },
-  { name: 'Straight Mug',  sub: 'Round · 6 pts',  profile: [[0.5,0],[0.5,0.05],[0.55,0.5],[0.55,0.95],[0.5,1]],       faces:0 },
-  { name: 'Cone',          sub: 'Round · 6 pts',  profile: [[0.1,0],[0.5,0.4],[0.9,0.8],[0.95,1]],                    faces:0 },
-  { name: 'Teapot Body',   sub: 'Round · 8 pts',  profile: [[0.4,0],[0.9,0.1],[1,0.4],[0.95,0.7],[0.8,0.9],[0.6,1]], faces:0 },
+  { name: 'Classic Vase',  sub: 'Round · 9 pts',  h:20, d:14, profile: [[0.3,0],[0.7,0.15],[1,0.35],[1,0.65],[0.7,0.85],[0.5,1]], faces:0 },
+  { name: 'Wide Bowl',     sub: 'Round · 7 pts',  h:10, d:24, profile: [[0.2,0],[0.9,0.2],[1,0.5],[0.85,0.8],[0.6,1]],            faces:0 },
+  { name: 'Tall Bottle',   sub: 'Round · 9 pts',  h:24, d:13, profile: [[0.2,0],[0.5,0.05],[0.5,0.3],[0.9,0.6],[0.9,0.85],[0.5,1]], faces:0 },
+  { name: 'Straight Mug',  sub: 'Round · 6 pts',  h:10, d:9,  profile: [[0.5,0],[0.5,0.05],[0.55,0.5],[0.55,0.95],[0.5,1]],       faces:0 },
+  { name: 'Cone',          sub: 'Round · 6 pts',  h:14, d:16, profile: [[0.1,0],[0.5,0.4],[0.9,0.8],[0.95,1]],                    faces:0 },
+  { name: 'Teapot Body',   sub: 'Round · 8 pts',  h:13, d:16, profile: [[0.4,0],[0.9,0.1],[1,0.4],[0.95,0.7],[0.8,0.9],[0.6,1]], faces:0 },
 ];
+
+/* Capacidad interior en ml (= cm³): sólido de revolución del perfil
+   INTERIOR, que es el exterior menos el grosor de pared, medido desde
+   el suelo interior (apoyado encima de la plancha de la base) hasta el
+   borde. Es lo que de verdad le entra a la pieza, no su bulto exterior. */
+function capacityML(profile, hCm, dCm, wall, faces){
+  const rmax = Math.max.apply(null, profile.map(function(p){ return p[0]; }));
+  if (!(rmax > 0) || !(hCm > 0) || !(dCm > 0)) return 0;
+  const sx = (dCm/2)/rmax, sy = hCm;
+  // área de la sección: círculo, o polígono regular de N lados
+  const area = function(r){
+    return faces > 2 ? 0.5*faces*r*r*Math.sin(2*Math.PI/faces) : Math.PI*r*r;
+  };
+  const N = 1200; let v = 0;
+  for (let i = 0; i < N; i++){
+    const y0 = (i/N)*sy, y1 = ((i+1)/N)*sy, ym = (y0+y1)/2;
+    if (ym < wall) continue;                       // por debajo del suelo interior
+    let r = 0;
+    for (let k = 0; k < profile.length-1; k++){
+      const a = profile[k], b = profile[k+1], ya = a[1]*sy, yb = b[1]*sy;
+      if (ym >= ya && ym <= yb){
+        const t = (yb-ya) ? (ym-ya)/(yb-ya) : 0;
+        r = (a[0] + (b[0]-a[0])*t) * sx;
+        break;
+      }
+    }
+    v += area(Math.max(0, r - wall)) * (y1-y0);
+  }
+  return v;
+}
+
+function fmtVolume(ml){
+  if (!(ml > 0)) return '—';
+  if (ml >= 1000) return (ml/1000).toFixed(ml >= 10000 ? 1 : 2).replace('.', ',') + ' L';
+  return Math.round(ml/5)*5 + ' ml';
+}
 
 function renderPresets() {
   const grid = document.getElementById('presets-grid');
@@ -1439,19 +1489,28 @@ function renderPresets() {
   PRESETS.forEach(p => {
     const card = document.createElement('div');
     card.className = 'preset-card';
+    const shot = document.createElement('div');
+    shot.className = 'preset-shot';
     const cv = document.createElement('canvas');
     cv.width = 200; cv.height = 200;
     cv.style.cssText = 'width:100%;display:block;border-radius:8px 8px 0 0;background:var(--chalk)';
+    const vol = document.createElement('span');
+    vol.className = 'preset-vol';
+    vol.textContent = fmtVolume(capacityML(p.profile, p.h, p.d, PRESET_WALL, p.faces || 0));
+    vol.title = `Capacidad interior con pared de ${PRESET_WALL} cm`;
+    shot.appendChild(cv); shot.appendChild(vol);
     const info = document.createElement('div');
     info.style.cssText = 'padding:10px 12px';
-    info.innerHTML = `<div class="preset-label">${p.name}</div><div class="preset-sub">${p.sub}</div>`;
-    card.appendChild(cv);
+    info.innerHTML = `<div class="preset-label">${p.name}</div>` +
+      `<div class="preset-sub">${p.h} × ${p.d} cm</div>`;
+    card.appendChild(shot);
     card.appendChild(info);
     requestAnimationFrame(() => drawProfileThumb(cv, p.profile, p.faces || 0));
     card.onclick = () => {
       localStorage.setItem('ss_preset', p.name);
       localStorage.setItem('ss_preset_profile', JSON.stringify(p.profile));
-      window.location.href = 'https://slabstudio.diabloatelier.com/slabstudio_tool';
+      localStorage.setItem('ss_preset_size', JSON.stringify({ h: p.h, d: p.d, wall: PRESET_WALL }));
+      window.location.href = '/slabstudio_tool';
     };
     grid.appendChild(card);
   });
@@ -1494,13 +1553,13 @@ function drawProfileThumb(canvas, profile, faces = 0) {
   ctx.fill();
   ctx.beginPath();
   profile.forEach(([r, y], i) => { const [px, py] = toPx(r, y); i ? ctx.lineTo(px, py) : ctx.moveTo(px, py); });
-  ctx.strokeStyle = '#9e5a3c'; ctx.lineWidth = 1.8; ctx.stroke();
+  ctx.strokeStyle = '#b8552f'; ctx.lineWidth = 1.8; ctx.stroke();
   ctx.beginPath();
   profile.forEach(([r, y], i) => { const [px, py] = toPx(-r, y); i ? ctx.lineTo(px, py) : ctx.moveTo(px, py); });
   ctx.strokeStyle = 'rgba(158,90,60,.28)'; ctx.lineWidth = 1.2; ctx.stroke();
   ctx.beginPath(); ctx.moveTo(midX, pad); ctx.lineTo(midX, H - pad);
   ctx.strokeStyle = 'rgba(158,90,60,.15)'; ctx.lineWidth = 1; ctx.setLineDash([3, 4]); ctx.stroke(); ctx.setLineDash([]);
-  profile.forEach(([r, y]) => { const [px, py] = toPx(r, y); ctx.beginPath(); ctx.arc(px, py, 3, 0, Math.PI * 2); ctx.fillStyle = '#9e5a3c'; ctx.fill(); });
+  profile.forEach(([r, y]) => { const [px, py] = toPx(r, y); ctx.beginPath(); ctx.arc(px, py, 3, 0, Math.PI * 2); ctx.fillStyle = '#b8552f'; ctx.fill(); });
   if (faces >= 3) {
     const fx = W - 22, fy = 22, fr = 14;
     ctx.beginPath();
@@ -1654,8 +1713,8 @@ function renderDesignsGrid(gridId, designs, replace) {
 
   if (!designs.length && replace) {
     grid.innerHTML = `<div style="grid-column:1/-1;text-align:center;padding:48px;color:var(--ash);font-size:13px">
-      <div style="font-family:'Cormorant Garamond',serif;font-size:20px;color:var(--kiln);margin-bottom:8px">No designs here yet</div>
-      <a href="https://slabstudio.diabloatelier.com/slabstudio_tool" style="color:var(--tc)">Create your first template →</a>
+      <div style="font-family:"Fraunces",Georgia,serif;font-size:20px;color:var(--kiln);margin-bottom:8px">No designs here yet</div>
+      <a href="/slabstudio_tool" style="color:var(--tc)">Create your first template →</a>
     </div>`;
     return;
   }
@@ -1696,13 +1755,13 @@ function renderDesignsGrid(gridId, designs, replace) {
 
 function openDesign(id) {
   localStorage.setItem('ss_open_design', id);
-  window.location.href = 'https://slabstudio.diabloatelier.com/slabstudio_tool';
+  window.location.href = '/slabstudio_tool';
 }
 
 function regenerateDesign(id) {
   localStorage.setItem('ss_open_design', id);
   localStorage.setItem('ss_action', 'regenerate');
-  window.location.href = 'https://slabstudio.diabloatelier.com/slabstudio_tool';
+  window.location.href = '/slabstudio_tool';
 }
 
 async function toggleStar(e, id, btn) {
@@ -1743,9 +1802,9 @@ async function loadLibrary() {
     grid.innerHTML = '';
     if (!shapes.length) {
       grid.innerHTML = `<div style="grid-column:1/-1;text-align:center;padding:48px;color:var(--ash);font-size:13px">
-        <div style="font-family:'Cormorant Garamond',serif;font-size:20px;color:var(--kiln);margin-bottom:8px">Library is empty</div>
+        <div style="font-family:"Fraunces",Georgia,serif;font-size:20px;color:var(--kiln);margin-bottom:8px">Library is empty</div>
         <div style="margin-bottom:12px">Save vessel profiles from the tool to reuse them here.</div>
-        <a href="https://slabstudio.diabloatelier.com/slabstudio_tool" style="color:var(--tc)">Open the tool →</a>
+        <a href="/slabstudio_tool" style="color:var(--tc)">Open the tool →</a>
       </div>`;
       return;
     }
@@ -1780,7 +1839,7 @@ async function loadLibrary() {
 
 function loadShape(id) {
   localStorage.setItem('ss_load_shape', id);
-  window.location.href = 'https://slabstudio.diabloatelier.com/slabstudio_tool';
+  window.location.href = '/slabstudio_tool';
 }
 
 async function deleteShape(id, btn) {
@@ -1814,7 +1873,7 @@ function showToast(msg, dur=2800) {
   if (!t) {
     t = document.createElement('div');
     t.id = '_dash_toast';
-    t.style.cssText = 'position:fixed;bottom:24px;left:50%;transform:translateX(-50%);background:var(--kiln);color:white;font-family:Jost,sans-serif;font-size:13px;padding:9px 18px;border-radius:6px;z-index:9999;opacity:0;transition:opacity .2s;pointer-events:none;white-space:nowrap';
+    t.style.cssText = 'position:fixed;bottom:24px;left:50%;transform:translateX(-50%);background:var(--kiln);color:white;font-family:"Figtree","DM Sans",system-ui,sans-serif;font-size:13px;padding:9px 18px;border-radius:6px;z-index:9999;opacity:0;transition:opacity .2s;pointer-events:none;white-space:nowrap';
     document.body.appendChild(t);
   }
   t.textContent = msg; t.style.opacity = '1';

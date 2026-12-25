@@ -5,13 +5,13 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Community Gallery — SlabStudio</title>
 <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200%20120%20120%22%3E%3Crect%20width%3D%22120%22%20height%3D%22120%22%20rx%3D%2220%22%20fill%3D%22%23C4522A%22/%3E%3Cpath%20d%3D%22M48%2022L72%2022L76%2034L44%2034Z%22%20fill%3D%22white%22/%3E%3Cpath%20d%3D%22M44%2034C38%2044%2026%2054%2024%2070C22%2086%2034%2098%2060%2098C86%2098%2098%2086%2096%2070C94%2054%2082%2044%2076%2034Z%22%20fill%3D%22white%22/%3E%3Crect%20x%3D%2244%22%20y%3D%2220%22%20width%3D%2232%22%20height%3D%226%22%20rx%3D%223%22%20fill%3D%22white%22/%3E%3C/svg%3E">
-<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,600;1,400&family=Jost:wght@300;400;500&family=DM+Mono:wght@300;400&display=swap" rel="stylesheet">
+
+<link rel="stylesheet" href="/ds-tokens.css">
 <style>
-:root{--tc:#C4522A;--tc-light:#d4784f;--kiln:#241510;--soil:#3d2510;--cream:#faf4ec;
-  --bark:#6b4c35;--stone:#a08878;--slip:#f5ede0;--sand:#e8d5b7;--linen:#ede5d8;--moss:#6a7d5e;}
+:root{}
 *,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
 html{scroll-behavior:smooth}
-body{font-family:'Jost',sans-serif;font-weight:300;background:var(--cream);color:var(--soil)}
+body{font-family:'Inter','DM Sans',system-ui,sans-serif;font-weight:300;background:var(--cream);color:var(--soil)}
 a{color:var(--tc);text-decoration:none}
 
 /* NAV */
@@ -21,8 +21,8 @@ nav{position:fixed;top:0;left:0;right:0;z-index:100;height:60px;display:flex;ali
 .nav-left{display:flex;align-items:center;gap:24px}
 .nav-logo{display:flex;align-items:center;gap:10px;text-decoration:none;color:var(--kiln)}
 .logo-pot{width:32px;height:32px;border-radius:8px;overflow:hidden;flex-shrink:0}
-.nav-brand{font-family:'Cormorant Garamond',serif;font-size:19px}
-.nav-tag{font-family:'DM Mono',monospace;font-size:10px;letter-spacing:.1em;text-transform:uppercase;
+.nav-brand{font-family:'Newsreader',Georgia,serif;font-size:19px}
+.nav-tag{font-family:'IBM Plex Mono',ui-monospace,monospace;font-size:10px;letter-spacing:.1em;text-transform:uppercase;
   color:var(--stone);background:var(--slip);padding:3px 8px;border-radius:3px}
 .nav-right{display:flex;gap:8px;align-items:center}
 .btn-sm{font-size:12px;padding:7px 14px;border-radius:4px;font-weight:400;cursor:pointer;
@@ -37,19 +37,19 @@ nav{position:fixed;top:0;left:0;right:0;z-index:100;height:60px;display:flex;ali
 /* HEADER */
 .community-header{display:flex;justify-content:space-between;align-items:flex-end;
   padding:32px 0 28px;flex-wrap:wrap;gap:16px}
-.header-left h1{font-family:'Cormorant Garamond',serif;font-size:40px;font-weight:400;
+.header-left h1{font-family:'Newsreader',Georgia,serif;font-size:40px;font-weight:400;
   color:var(--kiln);line-height:1.1;margin-bottom:8px}
 .header-left p{font-size:14px;color:var(--stone);max-width:440px;line-height:1.5}
 .header-right{display:flex;gap:10px;flex-shrink:0}
 
 /* FILTERS */
 .filter-bar{display:flex;gap:8px;margin-bottom:28px;flex-wrap:wrap;align-items:center}
-.filter-label{font-family:'DM Mono',monospace;font-size:10px;letter-spacing:.1em;
+.filter-label{font-family:'IBM Plex Mono',ui-monospace,monospace;font-size:10px;letter-spacing:.1em;
   text-transform:uppercase;color:var(--stone);margin-right:4px}
-.filter-btn{font-family:'DM Mono',monospace;font-size:11px;padding:5px 12px;border-radius:99px;
+.filter-btn{font-family:'IBM Plex Mono',ui-monospace,monospace;font-size:11px;padding:5px 12px;border-radius:99px;
   border:1.5px solid var(--sand);color:var(--stone);background:none;cursor:pointer;transition:all .15s}
 .filter-btn:hover,.filter-btn.active{border-color:var(--tc);color:var(--tc);background:rgba(196,82,42,.06)}
-.sort-select{font-family:'DM Mono',monospace;font-size:11px;padding:5px 10px;border:1.5px solid var(--sand);
+.sort-select{font-family:'IBM Plex Mono',ui-monospace,monospace;font-size:11px;padding:5px 10px;border:1.5px solid var(--sand);
   border-radius:4px;color:var(--stone);background:var(--cream);cursor:pointer;margin-left:auto}
 
 /* GALLERY GRID */
@@ -60,7 +60,7 @@ nav{position:fixed;top:0;left:0;right:0;z-index:100;height:60px;display:flex;ali
 .card-thumb{position:relative;background:var(--slip);height:200px;
   display:flex;align-items:center;justify-content:center}
 .card-thumb canvas{display:block}
-.card-badge{position:absolute;top:10px;left:10px;font-family:'DM Mono',monospace;font-size:9px;
+.card-badge{position:absolute;top:10px;left:10px;font-family:'IBM Plex Mono',ui-monospace,monospace;font-size:9px;
   letter-spacing:.08em;text-transform:uppercase;padding:3px 8px;border-radius:99px;
   background:rgba(255,255,255,.9);color:var(--bark)}
 .card-love{position:absolute;top:10px;right:10px;background:rgba(255,255,255,.9);
@@ -69,14 +69,14 @@ nav{position:fixed;top:0;left:0;right:0;z-index:100;height:60px;display:flex;ali
 .card-love:hover{background:white}
 .card-love.loved{color:#e45c5c}
 .card-body{padding:14px 16px}
-.card-name{font-family:'Cormorant Garamond',serif;font-size:18px;color:var(--kiln);
+.card-name{font-family:'Newsreader',Georgia,serif;font-size:18px;color:var(--kiln);
   margin-bottom:3px;line-height:1.2}
-.card-by{font-size:11px;font-family:'DM Mono',monospace;color:var(--stone);margin-bottom:8px}
+.card-by{font-size:11px;font-family:'IBM Plex Mono',ui-monospace,monospace;color:var(--stone);margin-bottom:8px}
 .card-meta{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:10px}
-.card-tag{font-size:10px;font-family:'DM Mono',monospace;padding:2px 7px;border-radius:3px;
+.card-tag{font-size:10px;font-family:'IBM Plex Mono',ui-monospace,monospace;padding:2px 7px;border-radius:3px;
   background:var(--slip);color:var(--bark)}
 .card-actions{display:flex;gap:8px}
-.card-btn{flex:1;font-size:11px;font-family:'DM Mono',monospace;padding:7px 10px;border-radius:4px;
+.card-btn{flex:1;font-size:11px;font-family:'IBM Plex Mono',ui-monospace,monospace;padding:7px 10px;border-radius:4px;
   border:1px solid var(--linen);color:var(--bark);background:none;cursor:pointer;
   text-align:center;transition:all .15s;letter-spacing:.04em}
 .card-btn:hover{border-color:var(--tc);color:var(--tc)}
@@ -89,19 +89,19 @@ nav{position:fixed;top:0;left:0;right:0;z-index:100;height:60px;display:flex;ali
 .modal-overlay.open{display:flex}
 .modal{background:white;border-radius:14px;padding:28px;max-width:480px;width:100%;
   max-height:90vh;overflow-y:auto}
-.modal h2{font-family:'Cormorant Garamond',serif;font-size:26px;color:var(--kiln);margin-bottom:6px}
+.modal h2{font-family:'Newsreader',Georgia,serif;font-size:26px;color:var(--kiln);margin-bottom:6px}
 .modal-sub{font-size:13px;color:var(--stone);margin-bottom:20px}
 .field{margin-bottom:14px}
-.field label{display:block;font-family:'DM Mono',monospace;font-size:10px;letter-spacing:.1em;
+.field label{display:block;font-family:'IBM Plex Mono',ui-monospace,monospace;font-size:10px;letter-spacing:.1em;
   text-transform:uppercase;color:var(--stone);margin-bottom:5px}
 .field input,.field select,.field textarea{width:100%;padding:9px 12px;border:1.5px solid var(--linen);
-  border-radius:5px;font-family:'Jost',sans-serif;font-size:14px;color:var(--kiln);
+  border-radius:5px;font-family:'Inter','DM Sans',system-ui,sans-serif;font-size:14px;color:var(--kiln);
   background:var(--cream);transition:border-color .15s}
 .field input:focus,.field select:focus,.field textarea:focus{outline:none;border-color:var(--tc)}
 .field textarea{resize:vertical;min-height:70px}
 .field-row{display:grid;grid-template-columns:1fr 1fr;gap:12px}
 .modal-actions{display:flex;gap:10px;margin-top:20px}
-.modal-btn{flex:1;padding:10px;border-radius:5px;font-size:13px;font-family:'Jost',sans-serif;
+.modal-btn{flex:1;padding:10px;border-radius:5px;font-size:13px;font-family:'Inter','DM Sans',system-ui,sans-serif;
   cursor:pointer;transition:all .2s;border:1.5px solid var(--linen)}
 .modal-btn.primary{background:var(--tc);color:white;border-color:var(--tc)}
 .modal-btn.primary:hover{background:var(--tc-light)}
@@ -115,25 +115,25 @@ nav{position:fixed;top:0;left:0;right:0;z-index:100;height:60px;display:flex;ali
 
 /* EMPTY / LOADING */
 .state-box{text-align:center;padding:64px 20px;color:var(--stone)}
-.state-box h3{font-family:'Cormorant Garamond',serif;font-size:26px;color:var(--kiln);margin-bottom:8px}
+.state-box h3{font-family:'Newsreader',Georgia,serif;font-size:26px;color:var(--kiln);margin-bottom:8px}
 .state-box p{font-size:14px;line-height:1.6;margin-bottom:20px}
 
 /* VESSEL DETAIL MODAL */
 .detail-modal{max-width:600px}
 .detail-thumb{background:var(--slip);border-radius:8px;height:220px;
   display:flex;align-items:center;justify-content:center;margin-bottom:16px}
-.detail-title{font-family:'Cormorant Garamond',serif;font-size:28px;color:var(--kiln);margin-bottom:6px}
-.detail-by{font-family:'DM Mono',monospace;font-size:11px;color:var(--stone);margin-bottom:14px}
+.detail-title{font-family:'Newsreader',Georgia,serif;font-size:28px;color:var(--kiln);margin-bottom:6px}
+.detail-by{font-family:'IBM Plex Mono',ui-monospace,monospace;font-size:11px;color:var(--stone);margin-bottom:14px}
 .detail-specs{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:14px}
 .spec{background:var(--slip);border-radius:6px;padding:10px 14px}
-.spec-label{font-family:'DM Mono',monospace;font-size:9px;letter-spacing:.1em;
+.spec-label{font-family:'IBM Plex Mono',ui-monospace,monospace;font-size:9px;letter-spacing:.1em;
   text-transform:uppercase;color:var(--stone);margin-bottom:3px}
 .spec-val{font-size:15px;color:var(--kiln)}
 .detail-note{font-size:13.5px;color:var(--bark);line-height:1.6;margin-bottom:16px}
 
 /* FOOTER */
 footer{background:#1a0e08;color:rgba(255,255,255,.4);text-align:center;padding:20px;
-  font-size:11px;font-family:'DM Mono',monospace;letter-spacing:.04em;margin-top:48px}
+  font-size:11px;font-family:'IBM Plex Mono',ui-monospace,monospace;letter-spacing:.04em;margin-top:48px}
 footer a{color:rgba(255,255,255,.5)}
 
 @media(max-width:768px){
@@ -146,16 +146,23 @@ footer a{color:rgba(255,255,255,.5)}
 @media(max-width:480px){
   .gallery-grid{grid-template-columns:1fr}
 }
+
+/* Diablo kit — papel cálido con trama de puntos */
+body{background:var(--dz-bg)}
+body::before{content:'';position:fixed;inset:0;z-index:0;pointer-events:none;
+  background-image:radial-gradient(var(--dz-dot) 1.2px,transparent 1.4px);
+  background-size:22px 22px}
+body>*{position:relative;z-index:1}
 </style>
 </head>
 <body>
 
 <nav>
   <div class="nav-left">
-    <a href="https://slabstudio.diabloatelier.com/slabstudio_landing" class="nav-logo">
+    <a href="/slabstudio_landing" class="nav-logo">
       <div class="logo-pot">
         <svg width="100%" height="100%" viewBox="0 0 120 120" fill="none">
-          <rect width="120" height="120" rx="20" fill="#C4522A"/>
+          <rect width="120" height="120" rx="20" fill="#b8552f"/>
           <path d="M48 22L72 22L76 34L44 34Z" fill="white" opacity=".95"/>
           <path d="M44 34C38 44 26 54 24 70C22 86 34 98 60 98C86 98 98 86 96 70C94 54 82 44 76 34Z" fill="white" opacity=".95"/>
           <rect x="44" y="20" width="32" height="6" rx="3" fill="white"/>
@@ -171,7 +178,7 @@ footer a{color:rgba(255,255,255,.5)}
       <svg width="13" height="13" viewBox="0 0 24 24" fill="currentColor"><path d="M19.59 6.69a4.83 4.83 0 01-3.77-4.25V2h-3.45v13.67a2.89 2.89 0 01-2.88 2.5 2.89 2.89 0 01-2.89-2.89 2.89 2.89 0 012.89-2.89c.28 0 .54.04.79.1V9.01a6.33 6.33 0 00-.79-.05 6.34 6.34 0 00-6.34 6.34 6.34 6.34 0 006.34 6.34 6.34 6.34 0 006.33-6.34V8.69a8.27 8.27 0 004.83 1.56V6.78a4.85 4.85 0 01-1.06-.09z"/></svg>
       @Slab_Studio
     </a>
-    <a href="https://slabstudio.diabloatelier.com/slabstudio_support" class="btn-sm">Support</a>
+    <a href="/slabstudio_support" class="btn-sm">Support</a>
     <button class="btn-sm primary" onclick="openShareModal()">+ Share a vessel</button>
   </div>
 </nav>
@@ -223,7 +230,7 @@ footer a{color:rgba(255,255,255,.5)}
     <p class="modal-sub">Your design will appear in the community gallery. Others can load it into their tool and use it as a starting point.</p>
     <div class="modal-preview">
       <canvas id="shareThumb" width="160" height="160" style="margin:0 auto;display:block;border-radius:6px;background:var(--slip)"></canvas>
-      <p id="shareThumbNote" style="font-size:11px;font-family:'DM Mono',monospace;color:var(--stone);margin-top:8px">
+      <p id="shareThumbNote" style="font-size:11px;font-family:'IBM Plex Mono',ui-monospace,monospace;color:var(--stone);margin-top:8px">
         Sign in to share — your saved designs will appear here
       </p>
     </div>
@@ -288,14 +295,14 @@ footer a{color:rgba(255,255,255,.5)}
 
 <footer>
   © 2026 Diablo Atelier SRL · SlabStudio ·
-  <a href="https://slabstudio.diabloatelier.com/slabstudio_terms">Terms</a> ·
-  <a href="https://slabstudio.diabloatelier.com/slabstudio_privacy">Privacy</a> ·
+  <a href="/slabstudio_terms">Terms</a> ·
+  <a href="/slabstudio_privacy">Privacy</a> ·
   <a href="mailto:hello@diabloatelier.com">hello@diabloatelier.com</a>
 </footer>
 
 <script>
-const API_BASE = 'https://web-production-c0039.up.railway.app';
-const TOOL_URL = 'https://slabstudio.diabloatelier.com/slabstudio_tool';
+const API_BASE = window.SS_API_BASE || '';
+const TOOL_URL = '/slabstudio_tool';
 
 // ── Auth ─────────────────────────────────────────────────────
 const Auth = {
@@ -417,7 +424,7 @@ function drawThumb(canvas, profile, faces) {
   ctx.closePath();
   ctx.fillStyle='rgba(196,82,42,.08)';
   ctx.fill();
-  ctx.strokeStyle='#C4522A';
+  ctx.strokeStyle='#b8552f';
   ctx.lineWidth=2;
   ctx.stroke();
   // Centre axis
@@ -429,7 +436,7 @@ function drawThumb(canvas, profile, faces) {
   // Faces label
   if (faces>0) {
     ctx.fillStyle='rgba(196,82,42,.7)';
-    ctx.font='9px DM Mono,monospace';
+    ctx.font='9px "IBM Plex Mono",ui-monospace,monospace';
     ctx.textAlign='center';
     ctx.fillText(faces+' faces',W/2,H-8);
   }
@@ -485,7 +492,7 @@ function closeDetailModal() {
 function loadVesselInTool() {
   if (!_active) return;
   if (!Auth.isAuth) {
-    window.location.href = 'https://slabstudio.diabloatelier.com/slabstudio_auth?redirect=' +
+    window.location.href = '/slabstudio_auth?redirect=' +
       encodeURIComponent(window.location.href);
     return;
   }
@@ -509,7 +516,7 @@ function loadVessel(id) {
 // ── Share modal ──────────────────────────────────────────────
 function openShareModal() {
   if (!Auth.isAuth) {
-    window.location.href = 'https://slabstudio.diabloatelier.com/slabstudio_auth?redirect=' +
+    window.location.href = '/slabstudio_auth?redirect=' +
       encodeURIComponent(window.location.href);
     return;
   }

@@ -5,13 +5,13 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>About — SlabStudio</title>
 <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200%20120%20120%22%3E%3Crect%20width%3D%22120%22%20height%3D%22120%22%20rx%3D%2220%22%20fill%3D%22%23C4522A%22/%3E%3Cpath%20d%3D%22M48%2022L72%2022L76%2034L44%2034Z%22%20fill%3D%22white%22/%3E%3Cpath%20d%3D%22M44%2034C38%2044%2026%2054%2024%2070C22%2086%2034%2098%2060%2098C86%2098%2098%2086%2096%2070C94%2054%2082%2044%2076%2034Z%22%20fill%3D%22white%22/%3E%3Crect%20x%3D%2244%22%20y%3D%2220%22%20width%3D%2232%22%20height%3D%226%22%20rx%3D%223%22%20fill%3D%22white%22/%3E%3C/svg%3E">
-<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,600;1,300;1,400;1,600&family=Jost:wght@300;400;500&family=DM+Mono:wght@300;400&display=swap" rel="stylesheet">
+
+<link rel="stylesheet" href="/ds-tokens.css">
 <style>
-:root{--tc:#C4522A;--tc-light:#d4784f;--kiln:#241510;--soil:#3d2510;--cream:#faf4ec;
-  --bark:#6b4c35;--stone:#a08878;--slip:#f5ede0;--sand:#e8d5b7;--moss:#6a7d5e;}
+:root{}
 *,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
 html{scroll-behavior:smooth}
-body{font-family:'Jost',sans-serif;font-weight:300;background:var(--cream);color:var(--soil);line-height:1.7}
+body{font-family:'Inter','DM Sans',system-ui,sans-serif;font-weight:300;background:var(--cream);color:var(--soil);line-height:1.7}
 a{color:var(--tc);text-decoration:none}
 a:hover{text-decoration:underline}
 
@@ -21,7 +21,7 @@ nav{position:fixed;top:0;left:0;right:0;z-index:100;height:60px;display:flex;ali
   border-bottom:1px solid rgba(0,0,0,.06);justify-content:space-between}
 .nav-logo{display:flex;align-items:center;gap:10px;text-decoration:none;color:var(--kiln)}
 .logo-pot{width:32px;height:32px;border-radius:8px;overflow:hidden;flex-shrink:0}
-.nav-brand{font-family:'Cormorant Garamond',serif;font-size:19px}
+.nav-brand{font-family:'Newsreader',Georgia,serif;font-size:19px}
 .nav-links{display:flex;gap:6px}
 .nav-links a{font-size:13px;padding:7px 14px;border-radius:4px;color:var(--stone);
   transition:all .2s;font-weight:400}
@@ -32,9 +32,9 @@ nav{position:fixed;top:0;left:0;right:0;z-index:100;height:60px;display:flex;ali
 /* HERO */
 .about-hero{padding:120px 48px 80px;max-width:900px;margin:0 auto;display:grid;
   grid-template-columns:1fr 1fr;gap:64px;align-items:center}
-.hero-eyebrow{font-family:'DM Mono',monospace;font-size:11px;letter-spacing:.14em;
+.hero-eyebrow{font-family:'IBM Plex Mono',ui-monospace,monospace;font-size:11px;letter-spacing:.14em;
   text-transform:uppercase;color:var(--tc);margin-bottom:16px}
-.hero-h1{font-family:'Cormorant Garamond',serif;font-size:52px;font-weight:400;
+.hero-h1{font-family:'Newsreader',Georgia,serif;font-size:52px;font-weight:400;
   color:var(--kiln);line-height:1.05;margin-bottom:24px}
 .hero-h1 em{font-style:italic;color:var(--tc)}
 .hero-body{font-size:16px;line-height:1.75;color:var(--bark);margin-bottom:28px}
@@ -52,9 +52,9 @@ nav{position:fixed;top:0;left:0;right:0;z-index:100;height:60px;display:flex;ali
 
 /* STORY SECTIONS */
 .section{padding:72px 48px;max-width:860px;margin:0 auto}
-.section-label{font-family:'DM Mono',monospace;font-size:10px;letter-spacing:.14em;
+.section-label{font-family:'IBM Plex Mono',ui-monospace,monospace;font-size:10px;letter-spacing:.14em;
   text-transform:uppercase;color:var(--tc);margin-bottom:12px}
-.section-h2{font-family:'Cormorant Garamond',serif;font-size:36px;font-weight:400;
+.section-h2{font-family:'Newsreader',Georgia,serif;font-size:36px;font-weight:400;
   color:var(--kiln);margin-bottom:20px;line-height:1.15}
 .section-body{font-size:15px;line-height:1.8;color:var(--bark);max-width:620px}
 .section-body p{margin-bottom:18px}
@@ -65,25 +65,25 @@ nav{position:fixed;top:0;left:0;right:0;z-index:100;height:60px;display:flex;ali
 .value-card{background:white;border:1px solid var(--sand);border-radius:10px;padding:24px}
 .value-icon{width:40px;height:40px;background:rgba(196,82,42,.08);border-radius:10px;
   display:flex;align-items:center;justify-content:center;margin-bottom:14px}
-.value-title{font-family:'Cormorant Garamond',serif;font-size:18px;color:var(--kiln);margin-bottom:6px}
+.value-title{font-family:'Newsreader',Georgia,serif;font-size:18px;color:var(--kiln);margin-bottom:6px}
 .value-text{font-size:13px;color:var(--stone);line-height:1.6}
 
 /* STUDIO SECTION */
 .studio-grid{display:grid;grid-template-columns:1fr 1fr;gap:48px;align-items:start;margin-top:32px}
 .studio-stat{border-left:3px solid var(--tc);padding-left:16px;margin-bottom:24px}
-.studio-stat-num{font-family:'Cormorant Garamond',serif;font-size:42px;color:var(--kiln);line-height:1}
-.studio-stat-label{font-size:12px;font-family:'DM Mono',monospace;color:var(--stone);
+.studio-stat-num{font-family:'Newsreader',Georgia,serif;font-size:42px;color:var(--kiln);line-height:1}
+.studio-stat-label{font-size:12px;font-family:'IBM Plex Mono',ui-monospace,monospace;color:var(--stone);
   text-transform:uppercase;letter-spacing:.08em;margin-top:4px}
 
 /* CTA BAND */
 .cta-band{background:var(--kiln);padding:72px 48px;text-align:center}
-.cta-band h2{font-family:'Cormorant Garamond',serif;font-size:38px;color:white;
+.cta-band h2{font-family:'Newsreader',Georgia,serif;font-size:38px;color:white;
   margin-bottom:14px;font-weight:400}
 .cta-band p{color:rgba(255,255,255,.6);margin-bottom:28px;font-size:15px}
 
 /* FOOTER */
 footer{background:#1a0e08;color:rgba(255,255,255,.4);text-align:center;padding:24px;
-  font-size:11px;font-family:'DM Mono',monospace;letter-spacing:.04em}
+  font-size:11px;font-family:'IBM Plex Mono',ui-monospace,monospace;letter-spacing:.04em}
 footer a{color:rgba(255,255,255,.5)}
 
 @media(max-width:768px){
@@ -95,28 +95,35 @@ footer a{color:rgba(255,255,255,.5)}
   .values-grid{grid-template-columns:1fr}
   .studio-grid{grid-template-columns:1fr}
 }
+
+/* Diablo kit — papel cálido con trama de puntos */
+body{background:var(--dz-bg)}
+body::before{content:'';position:fixed;inset:0;z-index:0;pointer-events:none;
+  background-image:radial-gradient(var(--dz-dot) 1.2px,transparent 1.4px);
+  background-size:22px 22px}
+body>*{position:relative;z-index:1}
 </style>
 </head>
 <body>
 
 <nav>
-  <a href="https://slabstudio.diabloatelier.com/slabstudio_landing" class="nav-logo">
+  <a href="/slabstudio_landing" class="nav-logo">
     <div class="logo-pot">
       <svg width="100%" height="100%" viewBox="0 0 120 120" fill="none">
-        <rect width="120" height="120" rx="20" fill="#C4522A"/>
+        <rect width="120" height="120" rx="20" fill="#b8552f"/>
         <path d="M48 22L72 22L76 34L44 34Z" fill="white" opacity=".95"/>
         <path d="M44 34C38 44 26 54 24 70C22 86 34 98 60 98C86 98 98 86 96 70C94 54 82 44 76 34Z" fill="white" opacity=".95"/>
         <rect x="44" y="20" width="32" height="6" rx="3" fill="white"/>
-        <path d="M32 58Q60 52 88 58" stroke="#C4522A" stroke-width="2.5" fill="none" stroke-linecap="round" opacity=".6"/>
-        <path d="M27 72Q60 64 93 72" stroke="#C4522A" stroke-width="2.5" fill="none" stroke-linecap="round" opacity=".6"/>
+        <path d="M32 58Q60 52 88 58" stroke="#b8552f" stroke-width="2.5" fill="none" stroke-linecap="round" opacity=".6"/>
+        <path d="M27 72Q60 64 93 72" stroke="#b8552f" stroke-width="2.5" fill="none" stroke-linecap="round" opacity=".6"/>
       </svg>
     </div>
     <span class="nav-brand">SlabStudio</span>
   </a>
   <div class="nav-links">
-    <a href="https://slabstudio.diabloatelier.com/slabstudio_community">Community</a>
-    <a href="https://slabstudio.diabloatelier.com/slabstudio_support">Support</a>
-    <a href="https://slabstudio.diabloatelier.com/slabstudio_landing" class="btn-cta">Try the tool</a>
+    <a href="/slabstudio_community">Community</a>
+    <a href="/slabstudio_support">Support</a>
+    <a href="/slabstudio_landing" class="btn-cta">Try the tool</a>
   </div>
 </nav>
 
@@ -127,40 +134,40 @@ footer a{color:rgba(255,255,255,.5)}
     <h1 class="hero-h1">Made by potters,<br>for <em>potters.</em></h1>
     <p class="hero-body">SlabStudio started as a personal tool — a frustration solved. Calculating slab templates by hand is slow, error-prone, and never accounts for shrinkage properly. We built the tool we wished existed.</p>
     <div class="hero-links">
-      <a href="https://slabstudio.diabloatelier.com/slabstudio_auth" class="btn-primary">Start free trial</a>
-      <a href="https://slabstudio.diabloatelier.com/slabstudio_community" class="btn-ghost">See the community</a>
+      <a href="/slabstudio_auth" class="btn-primary">Start free trial</a>
+      <a href="/slabstudio_community" class="btn-ghost">See the community</a>
     </div>
   </div>
   <div class="hero-visual">
     <svg class="vessel-diagram" viewBox="0 0 280 380" fill="none" xmlns="http://www.w3.org/2000/svg">
       <!-- Vessel outline -->
-      <path d="M110 40 L170 40 L182 72 L98 72 Z" fill="#f5ede0" stroke="#C4522A" stroke-width="1.5"/>
-      <path d="M98 72 C82 96 58 118 50 158 C42 198 58 268 140 268 C222 268 238 198 230 158 C222 118 198 96 182 72 Z" fill="#f5ede0" stroke="#C4522A" stroke-width="1.5"/>
+      <path d="M110 40 L170 40 L182 72 L98 72 Z" fill="#f6f5f0" stroke="#b8552f" stroke-width="1.5"/>
+      <path d="M98 72 C82 96 58 118 50 158 C42 198 58 268 140 268 C222 268 238 198 230 158 C222 118 198 96 182 72 Z" fill="#f6f5f0" stroke="#b8552f" stroke-width="1.5"/>
       <!-- Rim -->
-      <rect x="98" y="34" width="84" height="12" rx="6" fill="#C4522A" opacity=".15"/>
-      <rect x="98" y="34" width="84" height="12" rx="6" stroke="#C4522A" stroke-width="1.2"/>
+      <rect x="98" y="34" width="84" height="12" rx="6" fill="#b8552f" opacity=".15"/>
+      <rect x="98" y="34" width="84" height="12" rx="6" stroke="#b8552f" stroke-width="1.2"/>
       <!-- Arc template lines -->
-      <path d="M64 130 Q140 118 216 130" stroke="#C4522A" stroke-width="1.5" stroke-dasharray="5 3" fill="none" opacity=".7"/>
-      <path d="M55 165 Q140 150 225 165" stroke="#C4522A" stroke-width="1.5" stroke-dasharray="5 3" fill="none" opacity=".7"/>
-      <path d="M50 200 Q140 184 230 200" stroke="#C4522A" stroke-width="1.5" stroke-dasharray="5 3" fill="none" opacity=".7"/>
-      <path d="M52 232 Q140 216 228 232" stroke="#C4522A" stroke-width="1.5" stroke-dasharray="5 3" fill="none" opacity=".55"/>
+      <path d="M64 130 Q140 118 216 130" stroke="#b8552f" stroke-width="1.5" stroke-dasharray="5 3" fill="none" opacity=".7"/>
+      <path d="M55 165 Q140 150 225 165" stroke="#b8552f" stroke-width="1.5" stroke-dasharray="5 3" fill="none" opacity=".7"/>
+      <path d="M50 200 Q140 184 230 200" stroke="#b8552f" stroke-width="1.5" stroke-dasharray="5 3" fill="none" opacity=".7"/>
+      <path d="M52 232 Q140 216 228 232" stroke="#b8552f" stroke-width="1.5" stroke-dasharray="5 3" fill="none" opacity=".55"/>
       <!-- Centre axis -->
-      <line x1="140" y1="20" x2="140" y2="278" stroke="#C4522A" stroke-width="1" stroke-dasharray="4 3" opacity=".3"/>
+      <line x1="140" y1="20" x2="140" y2="278" stroke="#b8552f" stroke-width="1" stroke-dasharray="4 3" opacity=".3"/>
       <!-- Dimension annotations -->
-      <line x1="28" y1="72" x2="28" y2="268" stroke="#a08878" stroke-width="1"/>
-      <line x1="24" y1="72" x2="32" y2="72" stroke="#a08878" stroke-width="1"/>
-      <line x1="24" y1="268" x2="32" y2="268" stroke="#a08878" stroke-width="1"/>
-      <text x="14" y="175" font-family="DM Mono,monospace" font-size="9" fill="#a08878" transform="rotate(-90 14 175)">height</text>
-      <line x1="50" y1="296" x2="230" y2="296" stroke="#a08878" stroke-width="1"/>
-      <line x1="50" y1="292" x2="50" y2="300" stroke="#a08878" stroke-width="1"/>
-      <line x1="230" y1="292" x2="230" y2="300" stroke="#a08878" stroke-width="1"/>
-      <text x="120" y="312" font-family="DM Mono,monospace" font-size="9" fill="#a08878">width</text>
+      <line x1="28" y1="72" x2="28" y2="268" stroke="#8a7b72" stroke-width="1"/>
+      <line x1="24" y1="72" x2="32" y2="72" stroke="#8a7b72" stroke-width="1"/>
+      <line x1="24" y1="268" x2="32" y2="268" stroke="#8a7b72" stroke-width="1"/>
+      <text x="14" y="175" font-family="'IBM Plex Mono',ui-monospace,monospace" font-size="9" fill="#8a7b72" transform="rotate(-90 14 175)">height</text>
+      <line x1="50" y1="296" x2="230" y2="296" stroke="#8a7b72" stroke-width="1"/>
+      <line x1="50" y1="292" x2="50" y2="300" stroke="#8a7b72" stroke-width="1"/>
+      <line x1="230" y1="292" x2="230" y2="300" stroke="#8a7b72" stroke-width="1"/>
+      <text x="120" y="312" font-family="'IBM Plex Mono',ui-monospace,monospace" font-size="9" fill="#8a7b72">width</text>
       <!-- Panel count label -->
-      <text x="156" y="160" font-family="DM Mono,monospace" font-size="8" fill="#C4522A" opacity=".8">arc panels</text>
+      <text x="156" y="160" font-family="'IBM Plex Mono',ui-monospace,monospace" font-size="8" fill="#b8552f" opacity=".8">arc panels</text>
       <!-- Shrinkage note -->
-      <rect x="64" y="330" width="212" height="34" rx="6" fill="rgba(196,82,42,.06)" stroke="#C4522A" stroke-width="1" opacity=".6"/>
-      <text x="74" y="348" font-family="DM Mono,monospace" font-size="8.5" fill="#C4522A">Shrinkage: 12% → compensated</text>
-      <text x="74" y="360" font-family="DM Mono,monospace" font-size="8" fill="#a08878">All arcs scaled before printing</text>
+      <rect x="64" y="330" width="212" height="34" rx="6" fill="rgba(196,82,42,.06)" stroke="#b8552f" stroke-width="1" opacity=".6"/>
+      <text x="74" y="348" font-family="'IBM Plex Mono',ui-monospace,monospace" font-size="8.5" fill="#b8552f">Shrinkage: 12% → compensated</text>
+      <text x="74" y="360" font-family="'IBM Plex Mono',ui-monospace,monospace" font-size="8" fill="#8a7b72">All arcs scaled before printing</text>
     </svg>
   </div>
 </div>
@@ -188,7 +195,7 @@ footer a{color:rgba(255,255,255,.5)}
   <div class="values-grid">
     <div class="value-card">
       <div class="value-icon">
-        <svg width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="#C4522A" stroke-width="1.5" stroke-linecap="round">
+        <svg width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="#b8552f" stroke-width="1.5" stroke-linecap="round">
           <path d="M10 2 L12 8 L18 8 L13 12 L15 18 L10 14 L5 18 L7 12 L2 8 L8 8 Z"/>
         </svg>
       </div>
@@ -197,7 +204,7 @@ footer a{color:rgba(255,255,255,.5)}
     </div>
     <div class="value-card">
       <div class="value-icon">
-        <svg width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="#C4522A" stroke-width="1.5" stroke-linecap="round">
+        <svg width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="#b8552f" stroke-width="1.5" stroke-linecap="round">
           <path d="M10 17C6 17 4 14.5 4.5 12 5 9.5 6 8 6 5h8c0 3 1 4.5 1.5 7 .5 2.5-1.5 5-5.5 5Z"/>
           <line x1="6" y1="5" x2="14" y2="5"/>
         </svg>
@@ -207,7 +214,7 @@ footer a{color:rgba(255,255,255,.5)}
     </div>
     <div class="value-card">
       <div class="value-icon">
-        <svg width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="#C4522A" stroke-width="1.5" stroke-linecap="round">
+        <svg width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="#b8552f" stroke-width="1.5" stroke-linecap="round">
           <rect x="3" y="2" width="14" height="16" rx="2"/>
           <line x1="6" y1="7" x2="14" y2="7"/>
           <line x1="6" y1="10" x2="14" y2="10"/>
@@ -219,7 +226,7 @@ footer a{color:rgba(255,255,255,.5)}
     </div>
     <div class="value-card">
       <div class="value-icon">
-        <svg width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="#C4522A" stroke-width="1.5" stroke-linecap="round">
+        <svg width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="#b8552f" stroke-width="1.5" stroke-linecap="round">
           <circle cx="10" cy="10" r="8"/>
           <path d="M10 6 L10 10 L13 13"/>
         </svg>
@@ -229,7 +236,7 @@ footer a{color:rgba(255,255,255,.5)}
     </div>
     <div class="value-card">
       <div class="value-icon">
-        <svg width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="#C4522A" stroke-width="1.5" stroke-linecap="round">
+        <svg width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="#b8552f" stroke-width="1.5" stroke-linecap="round">
           <path d="M3 17 L8 12 L11 15 L16 8 L19 11"/>
           <path d="M3 17 L19 17"/>
         </svg>
@@ -239,7 +246,7 @@ footer a{color:rgba(255,255,255,.5)}
     </div>
     <div class="value-card">
       <div class="value-icon">
-        <svg width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="#C4522A" stroke-width="1.5" stroke-linecap="round">
+        <svg width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="#b8552f" stroke-width="1.5" stroke-linecap="round">
           <path d="M10 2 C4 2 2 6 2 10 C2 15 6 18 10 18 C14 18 18 15 18 10 C18 6 16 2 10 2Z"/>
           <path d="M6 10 L9 13 L14 7"/>
         </svg>
@@ -287,13 +294,13 @@ footer a{color:rgba(255,255,255,.5)}
 <div class="cta-band">
   <h2>Ready to build something?</h2>
   <p>Free during beta. No credit card required.</p>
-  <a href="https://slabstudio.diabloatelier.com/slabstudio_auth" class="btn-primary" style="display:inline-block">Start free trial →</a>
+  <a href="/slabstudio_auth" class="btn-primary" style="display:inline-block">Start free trial →</a>
 </div>
 
 <footer>
   © 2026 Diablo Atelier SRL · SlabStudio ·
-  <a href="https://slabstudio.diabloatelier.com/slabstudio_terms">Terms</a> ·
-  <a href="https://slabstudio.diabloatelier.com/slabstudio_privacy">Privacy</a> ·
+  <a href="/slabstudio_terms">Terms</a> ·
+  <a href="/slabstudio_privacy">Privacy</a> ·
   <a href="mailto:hello@diabloatelier.com">hello@diabloatelier.com</a>
 </footer>
 

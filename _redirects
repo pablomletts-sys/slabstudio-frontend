@@ -39,6 +39,7 @@ http://slabstudio.diabloatelier.com/*  https://slabstudio.diabloatelier.com/:spl
 
 # ── Short clean URLs ──────────────────────────────────────────
 /tool        /slabstudio_tool.html        200
+/tool-viejo  /slabstudio_tool_viejo.html  200
 /dashboard   /slabstudio_dashboard.html   200
 /account     /slabstudio_account.html     200
 /auth        /slabstudio_auth.html        200

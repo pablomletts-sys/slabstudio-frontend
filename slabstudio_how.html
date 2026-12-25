@@ -5,37 +5,38 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>SlabStudio — How It Works</title>
 <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200%20120%20120%22%3E%0A%20%20%3Crect%20width%3D%22120%22%20height%3D%22120%22%20rx%3D%2222%22%20fill%3D%22%23EF9F27%22/%3E%0A%20%20%3Ccircle%20cx%3D%2260%22%20cy%3D%2262%22%20r%3D%2246%22%20fill%3D%22%23D85A30%22%20opacity%3D%22.18%22/%3E%0A%20%20%3Cline%20x1%3D%2214%22%20y1%3D%2248%22%20x2%3D%22106%22%20y2%3D%2248%22%20stroke%3D%22white%22%20stroke-width%3D%226%22%20stroke-linecap%3D%22round%22%20opacity%3D%22.75%22/%3E%0A%20%20%3Cline%20x1%3D%2214%22%20y1%3D%2264%22%20x2%3D%22106%22%20y2%3D%2264%22%20stroke%3D%22white%22%20stroke-width%3D%226%22%20stroke-linecap%3D%22round%22%20opacity%3D%22.75%22/%3E%0A%20%20%3Cline%20x1%3D%2214%22%20y1%3D%2280%22%20x2%3D%22106%22%20y2%3D%2280%22%20stroke%3D%22white%22%20stroke-width%3D%226%22%20stroke-linecap%3D%22round%22%20opacity%3D%22.75%22/%3E%0A%20%20%3Ccircle%20cx%3D%2242%22%20cy%3D%2238%22%20r%3D%229%22%20fill%3D%22white%22%20opacity%3D%22.9%22/%3E%0A%20%20%3Ccircle%20cx%3D%2278%22%20cy%3D%2238%22%20r%3D%229%22%20fill%3D%22white%22%20opacity%3D%22.9%22/%3E%0A%20%20%3Cpath%20d%3D%22M40%2090%20Q60%20104%2080%2090%22%20stroke%3D%22white%22%20stroke-width%3D%226%22%20fill%3D%22none%22%20stroke-linecap%3D%22round%22/%3E%0A%3C/svg%3E">
-<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,600;1,300;1,400;1,600&family=Jost:wght@300;400;500&family=DM+Mono:wght@300;400&display=swap" rel="stylesheet">
+
+<link rel="stylesheet" href="/ds-tokens.css">
 <style>
-:root{--tc:#b85c38;--tc-light:#d4784f;--tc-pale:#e8a882;--sand:#e8d5b7;--sand-light:#f2e8d5;--cream:#faf4ec;--bark:#6b4c35;--umber:#8c6245;--stone:#a08878;--kiln:#241510;--soil:#3d2510;--slip:#f5ede0;--moss:#6a7d5e}
+:root{}
 *,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
 html{scroll-behavior:smooth}
-body{font-family:'Jost',sans-serif;font-weight:300;background:var(--cream);color:var(--soil);overflow-x:hidden}
+body{font-family:'Inter','DM Sans',system-ui,sans-serif;font-weight:300;background:var(--cream);color:var(--soil);overflow-x:hidden}
 a{text-decoration:none}
 
 /* ─── NAV ─────────────────────────────────────────────── */
-nav{position:fixed;top:0;left:0;right:0;z-index:100;height:64px;display:flex;align-items:center;padding:0 48px;background:rgba(255,255,255,.96);backdrop-filter:blur(14px);border-bottom:1px solid #e8e2dc;transition:box-shadow .3s}
-.nav-logo{display:flex;align-items:center;gap:10px;font-family:'Cormorant Garamond',serif;font-size:21px;font-weight:600;color:var(--kiln);letter-spacing:-.01em}
+nav{position:fixed;top:0;left:0;right:0;z-index:100;height:64px;display:flex;align-items:center;padding:0 48px;background:rgba(255,255,255,.96);backdrop-filter:blur(14px);border-bottom:1px solid #e6dccf;transition:box-shadow .3s}
+.nav-logo{display:flex;align-items:center;gap:10px;font-family:'Newsreader',Georgia,serif;font-size:21px;font-weight:600;color:var(--kiln);letter-spacing:-.01em}
 .logo-pot{width:32px;height:32px;background:var(--tc);border-radius:8px;display:flex;align-items:center;justify-content:center;font-size:14px;transition:transform .3s}
 .nav-logo:hover .logo-pot{transform:rotate(-8deg)}
 .nav-links{display:flex;align-items:center;gap:32px;margin-left:44px;list-style:none}
-.nav-links a{font-size:13px;font-weight:300;color:#8c847c;letter-spacing:.03em;transition:color .2s}
+.nav-links a{font-size:13px;font-weight:300;color:#8a7b72;letter-spacing:.03em;transition:color .2s}
 .nav-links a:hover,.nav-links a.active{color:var(--tc)}
 .nav-cta{margin-left:auto;display:flex;align-items:center;gap:10px}
-.btn{display:inline-flex;align-items:center;justify-content:center;gap:7px;font-family:'Jost',sans-serif;font-size:13px;font-weight:400;letter-spacing:.04em;cursor:pointer;border:none;padding:9px 22px;border-radius:3px;transition:all .2s;white-space:nowrap}
-.btn-ghost{background:transparent;color:#8c847c;border:1.5px solid #e0d9d2}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:7px;font-family:'Inter','DM Sans',system-ui,sans-serif;font-size:13px;font-weight:400;letter-spacing:.04em;cursor:pointer;border:none;padding:9px 22px;border-radius:3px;transition:all .2s;white-space:nowrap}
+.btn-ghost{background:transparent;color:#8a7b72;border:1.5px solid #e6dccf}
 .btn-ghost:hover{color:var(--tc);border-color:rgba(184,92,56,.35)}
 .btn-primary{background:var(--tc);color:white}
-.btn-primary:hover{background:#884d33;transform:translateY(-1px);box-shadow:0 6px 20px rgba(158,90,60,.25)}
+.btn-primary:hover{background:#9a4526;transform:translateY(-1px);box-shadow:0 6px 20px rgba(158,90,60,.25)}
 .btn-lg{padding:13px 34px;font-size:15px}
 
 /* ─── HERO ─────────────────────────────────────────────── */
-.page-hero{padding:130px 48px 90px;background:white;position:relative;overflow:hidden;border-bottom:1px solid #e8e2dc}
-.page-hero::before{content:'';position:absolute;inset:0;background-image:linear-gradient(#e8e2dc 1px,transparent 1px),linear-gradient(90deg,#e8e2dc 1px,transparent 1px);background-size:40px 40px;opacity:.45;pointer-events:none}
+.page-hero{padding:130px 48px 90px;var(--dz-bg);position:relative;overflow:hidden;border-bottom:1px solid #e6dccf}
+.page-hero::before{content:'';position:absolute;inset:0;background-image: radial-gradient(var(--dz-dot) 1.2px, transparent 1.4px);background-size: 22px 22px;opacity:.45;pointer-events:none}
 .page-hero-inner{max-width:1180px;margin:0 auto;position:relative;z-index:1}
-.eyebrow-tag{font-family:'DM Mono',monospace;font-size:10px;letter-spacing:.2em;text-transform:uppercase;color:var(--tc);margin-bottom:20px;display:flex;align-items:center;gap:10px;opacity:0;animation:fadeUp .6s .1s forwards}
+.eyebrow-tag{font-family:'IBM Plex Mono',ui-monospace,monospace;font-size:10px;letter-spacing:.2em;text-transform:uppercase;color:var(--tc);margin-bottom:20px;display:flex;align-items:center;gap:10px;opacity:0;animation:fadeUp .6s .1s forwards}
 .eyebrow-tag::before{content:'';width:20px;height:1px;background:var(--tc)}
-.page-hero h1{font-family:'Cormorant Garamond',serif;font-size:clamp(44px,6vw,76px);font-weight:300;line-height:1.05;color:var(--kiln);letter-spacing:-.025em;margin-bottom:22px;opacity:0;animation:fadeUp .6s .2s forwards}
+.page-hero h1{font-family:'Newsreader',Georgia,serif;font-size:clamp(44px,6vw,76px);font-weight:300;line-height:1.05;color:var(--kiln);letter-spacing:-.025em;margin-bottom:22px;opacity:0;animation:fadeUp .6s .2s forwards}
 .page-hero h1 em{font-style:italic;color:var(--tc)}
 .page-hero-sub{font-size:17px;line-height:1.72;color:var(--umber);max-width:560px;font-weight:300;opacity:0;animation:fadeUp .6s .3s forwards}
 
@@ -44,7 +45,7 @@ nav{position:fixed;top:0;left:0;right:0;z-index:100;height:64px;display:flex;ali
 .progress-inner{max-width:1180px;margin:0 auto;display:flex}
 .prog-step{flex:1;padding:16px 12px;display:flex;align-items:center;gap:10px;cursor:pointer;border-bottom:2px solid transparent;margin-bottom:-2px;transition:border-color .2s}
 .prog-step:hover,.prog-step.active{border-bottom-color:var(--tc)}
-.prog-num{width:26px;height:26px;border-radius:50%;border:1px solid rgba(255,255,255,.2);display:flex;align-items:center;justify-content:center;font-family:'DM Mono',monospace;font-size:11px;color:rgba(255,255,255,.4);flex-shrink:0;transition:all .2s}
+.prog-num{width:26px;height:26px;border-radius:50%;border:1px solid rgba(255,255,255,.2);display:flex;align-items:center;justify-content:center;font-family:'IBM Plex Mono',ui-monospace,monospace;font-size:11px;color:rgba(255,255,255,.4);flex-shrink:0;transition:all .2s}
 .prog-step.active .prog-num{background:var(--tc);border-color:var(--tc);color:white}
 .prog-label{font-size:12px;color:rgba(255,255,255,.4);letter-spacing:.03em;transition:color .2s}
 .prog-step.active .prog-label,.prog-step:hover .prog-label{color:rgba(255,255,255,.85)}
@@ -52,23 +53,23 @@ nav{position:fixed;top:0;left:0;right:0;z-index:100;height:64px;display:flex;ali
 /* ─── SECTION SHARED ──────────────────────────────────── */
 .section{padding:96px 48px}
 .section-inner{max-width:1180px;margin:0 auto}
-.eyebrow{font-family:'DM Mono',monospace;font-size:10px;letter-spacing:.2em;text-transform:uppercase;color:var(--tc);margin-bottom:14px;display:flex;align-items:center;gap:10px}
+.eyebrow{font-family:'IBM Plex Mono',ui-monospace,monospace;font-size:10px;letter-spacing:.2em;text-transform:uppercase;color:var(--tc);margin-bottom:14px;display:flex;align-items:center;gap:10px}
 .eyebrow::before{content:'';width:20px;height:1px;background:var(--tc)}
-.section-h{font-family:'Cormorant Garamond',serif;font-size:clamp(34px,4.2vw,52px);font-weight:300;color:var(--kiln);line-height:1.1;letter-spacing:-.02em;margin-bottom:14px}
+.section-h{font-family:'Newsreader',Georgia,serif;font-size:clamp(34px,4.2vw,52px);font-weight:300;color:var(--kiln);line-height:1.1;letter-spacing:-.02em;margin-bottom:14px}
 .section-h em{font-style:italic;color:var(--tc)}
 .section-sub{font-size:16px;color:var(--umber);max-width:520px;line-height:1.7;font-weight:300}
 
 /* ─── STEP SECTIONS ───────────────────────────────────── */
-.step-section{padding:100px 48px;border-bottom:1px solid #e8e2dc}
+.step-section{padding:100px 48px;border-bottom:1px solid #e6dccf}
 .step-section:nth-child(odd){background:white}
 .step-section:nth-child(even){background:var(--sand-light)}
 .step-inner{max-width:1180px;margin:0 auto}
 .step-header{display:flex;align-items:flex-start;gap:28px;margin-bottom:56px}
-.step-number{font-family:'Cormorant Garamond',serif;font-size:100px;font-weight:300;line-height:1;color:rgba(184,92,56,.12);flex-shrink:0;margin-top:-16px;letter-spacing:-.04em}
+.step-number{font-family:'Newsreader',Georgia,serif;font-size:100px;font-weight:300;line-height:1;color:rgba(184,92,56,.12);flex-shrink:0;margin-top:-16px;letter-spacing:-.04em}
 .step-header-copy{}
-.step-num-label{font-family:'DM Mono',monospace;font-size:10px;letter-spacing:.2em;text-transform:uppercase;color:var(--tc);margin-bottom:10px;display:flex;align-items:center;gap:8px}
+.step-num-label{font-family:'IBM Plex Mono',ui-monospace,monospace;font-size:10px;letter-spacing:.2em;text-transform:uppercase;color:var(--tc);margin-bottom:10px;display:flex;align-items:center;gap:8px}
 .step-num-label::before{content:'';width:16px;height:1px;background:var(--tc)}
-.step-header h2{font-family:'Cormorant Garamond',serif;font-size:clamp(32px,4vw,50px);font-weight:300;color:var(--kiln);line-height:1.1;letter-spacing:-.02em;margin-bottom:14px}
+.step-header h2{font-family:'Newsreader',Georgia,serif;font-size:clamp(32px,4vw,50px);font-weight:300;color:var(--kiln);line-height:1.1;letter-spacing:-.02em;margin-bottom:14px}
 .step-header h2 em{font-style:italic;color:var(--tc)}
 .step-header p{font-size:16px;color:var(--umber);line-height:1.75;max-width:580px;font-weight:300}
 .step-body{display:grid;grid-template-columns:1fr 1fr;gap:64px;align-items:start}
@@ -83,27 +84,27 @@ nav{position:fixed;top:0;left:0;right:0;z-index:100;height:64px;display:flex;ali
 .detail-tip strong{color:var(--tc);font-weight:500}
 
 /* Visual card */
-.vis-card{background:white;border:1px solid #e0d9d2;border-radius:10px;overflow:hidden;box-shadow:0 16px 48px rgba(58,50,48,.09),0 2px 8px rgba(58,50,48,.05)}
-.vis-bar{background:#f0e9e0;padding:10px 16px;display:flex;align-items:center;gap:7px;border-bottom:1px solid #e0d9d2}
+.vis-card{background:white;border:1px solid #e6dccf;border-radius:10px;overflow:hidden;box-shadow:0 16px 48px rgba(58,50,48,.09),0 2px 8px rgba(58,50,48,.05)}
+.vis-bar{background:#f2ebe2;padding:10px 16px;display:flex;align-items:center;gap:7px;border-bottom:1px solid #e6dccf}
 .dot{width:8px;height:8px;border-radius:50%}
-.vis-filename{font-family:'DM Mono',monospace;font-size:10px;color:#b8aea4;margin-left:6px}
+.vis-filename{font-family:'IBM Plex Mono',ui-monospace,monospace;font-size:10px;color:#b8aea4;margin-left:6px}
 .vis-body{padding:18px}
 
 /* Sub-step cards */
 .sub-steps{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin-top:32px}
-.sub-step{padding:20px;border:1px solid #e8e2dc;border-radius:6px;background:white;position:relative;transition:border-color .2s,box-shadow .2s}
+.sub-step{padding:20px;border:1px solid #e6dccf;border-radius:6px;background:white;position:relative;transition:border-color .2s,box-shadow .2s}
 .sub-step:hover{border-color:rgba(184,92,56,.3);box-shadow:0 4px 16px rgba(184,92,56,.08)}
-.sub-step-num{font-family:'DM Mono',monospace;font-size:9px;letter-spacing:.14em;text-transform:uppercase;color:var(--tc);margin-bottom:8px}
-.sub-step-title{font-family:'Cormorant Garamond',serif;font-size:17px;font-weight:600;color:var(--kiln);margin-bottom:6px}
+.sub-step-num{font-family:'IBM Plex Mono',ui-monospace,monospace;font-size:9px;letter-spacing:.14em;text-transform:uppercase;color:var(--tc);margin-bottom:8px}
+.sub-step-title{font-family:'Newsreader',Georgia,serif;font-size:17px;font-weight:600;color:var(--kiln);margin-bottom:6px}
 .sub-step-desc{font-size:12.5px;color:var(--umber);line-height:1.6;font-weight:300}
 
 /* ─── FAQ ─────────────────────────────────────────────── */
 .faq-section{background:white}
 .faq-list{max-width:720px;margin-top:44px}
-.faq-item{border-bottom:1px solid #e8e2dc;overflow:hidden}
+.faq-item{border-bottom:1px solid #e6dccf;overflow:hidden}
 .faq-q{display:flex;justify-content:space-between;align-items:center;padding:20px 0;cursor:pointer;font-size:15px;font-weight:400;color:var(--kiln);gap:16px;user-select:none}
 .faq-q:hover{color:var(--tc)}
-.faq-toggle{width:22px;height:22px;border:1px solid #e0d9d2;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:14px;color:#b8aea4;flex-shrink:0;transition:all .2s;font-weight:300}
+.faq-toggle{width:22px;height:22px;border:1px solid #e6dccf;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:14px;color:#b8aea4;flex-shrink:0;transition:all .2s;font-weight:300}
 .faq-item.open .faq-toggle{background:var(--tc);border-color:var(--tc);color:white;transform:rotate(45deg)}
 .faq-a{max-height:0;overflow:hidden;transition:max-height .35s ease,padding .35s ease}
 .faq-a-inner{padding-bottom:20px;font-size:14px;color:var(--umber);line-height:1.75;font-weight:300}
@@ -112,7 +113,7 @@ nav{position:fixed;top:0;left:0;right:0;z-index:100;height:64px;display:flex;ali
 /* ─── CTA ─────────────────────────────────────────────── */
 .cta-banner{padding:96px 48px;text-align:center;position:relative;overflow:hidden;background:linear-gradient(135deg,var(--bark) 0%,var(--tc) 50%,#cc7a4a 100%)}
 .cta-banner::before{content:'';position:absolute;inset:0;background:radial-gradient(ellipse 80% 60% at 50% 50%,rgba(255,255,255,.07),transparent)}
-.cta-banner h2{font-family:'Cormorant Garamond',serif;font-size:clamp(38px,5vw,62px);font-weight:300;color:var(--cream);line-height:1.07;margin-bottom:16px;position:relative;z-index:1}
+.cta-banner h2{font-family:'Newsreader',Georgia,serif;font-size:clamp(38px,5vw,62px);font-weight:300;color:var(--cream);line-height:1.07;margin-bottom:16px;position:relative;z-index:1}
 .cta-banner h2 em{font-style:italic}
 .cta-banner p{font-size:16px;color:rgba(250,244,236,.7);margin-bottom:36px;font-weight:300;position:relative;z-index:1}
 .cta-wrap{position:relative;z-index:1}
@@ -120,16 +121,16 @@ nav{position:fixed;top:0;left:0;right:0;z-index:100;height:64px;display:flex;ali
 .btn-cta:hover{background:white;transform:translateY(-2px);box-shadow:0 12px 32px rgba(0,0,0,.2)}
 
 /* ─── FOOTER ──────────────────────────────────────────── */
-footer{background:white;padding:64px 48px 40px;border-top:1px solid #e8e2dc}
+footer{background:white;padding:64px 48px 40px;border-top:1px solid #e6dccf}
 .footer-grid{max-width:1180px;margin:0 auto;display:grid;grid-template-columns:1.5fr 1fr 1fr 1fr;gap:48px;margin-bottom:52px}
 .footer-brand p{font-size:13px;color:#b8aea4;line-height:1.7;margin-top:14px;font-weight:300}
-.footer-col h5{font-family:'DM Mono',monospace;font-size:10px;letter-spacing:.18em;text-transform:uppercase;color:#b8aea4;margin-bottom:18px;font-weight:400}
+.footer-col h5{font-family:'IBM Plex Mono',ui-monospace,monospace;font-size:10px;letter-spacing:.18em;text-transform:uppercase;color:#b8aea4;margin-bottom:18px;font-weight:400}
 .footer-col ul{list-style:none}
 .footer-col li{margin-bottom:10px}
-.footer-col a{font-size:13px;color:#8c847c;font-weight:300;transition:color .2s}
+.footer-col a{font-size:13px;color:#8a7b72;font-weight:300;transition:color .2s}
 .footer-col a:hover{color:var(--tc)}
-.footer-bottom{max-width:1180px;margin:0 auto;display:flex;justify-content:space-between;align-items:center;padding-top:24px;border-top:1px solid #e8e2dc}
-.footer-bottom p{font-family:'DM Mono',monospace;font-size:11px;color:#b8aea4}
+.footer-bottom{max-width:1180px;margin:0 auto;display:flex;justify-content:space-between;align-items:center;padding-top:24px;border-top:1px solid #e6dccf}
+.footer-bottom p{font-family:'IBM Plex Mono',ui-monospace,monospace;font-size:11px;color:#b8aea4}
 
 @keyframes fadeUp{from{opacity:0;transform:translateY(20px)}to{opacity:1;transform:translateY(0)}}
 .reveal{opacity:0;transform:translateY(24px);transition:opacity .65s ease,transform .65s ease}
@@ -137,6 +138,13 @@ footer{background:white;padding:64px 48px 40px;border-top:1px solid #e8e2dc}
 
 @media(max-width:1024px){.step-body,.step-body.wide{grid-template-columns:1fr;gap:36px}.sub-steps{grid-template-columns:1fr 1fr}nav{padding:0 24px}.nav-links{display:none}.progress-strip{display:none}}
 @media(max-width:640px){.page-hero{padding:100px 24px 60px}.section,.step-section{padding:64px 24px}.sub-steps{grid-template-columns:1fr}.footer-grid{grid-template-columns:1fr 1fr;gap:32px}footer{padding:48px 24px 32px}.footer-bottom{flex-direction:column;gap:8px;text-align:center}.step-number{font-size:60px}}
+
+/* Diablo kit — papel cálido con trama de puntos */
+body{background:var(--dz-bg)}
+body::before{content:'';position:fixed;inset:0;z-index:0;pointer-events:none;
+  background-image:radial-gradient(var(--dz-dot) 1.2px,transparent 1.4px);
+  background-size:22px 22px}
+body>*{position:relative;z-index:1}
 </style>
 </head>
 <body>
@@ -146,14 +154,14 @@ footer{background:white;padding:64px 48px 40px;border-top:1px solid #e8e2dc}
   <a href="/slabstudio_landing" class="nav-logo">
     <div class="logo-pot"><svg width="100%" height="100%" viewBox="0 0 120 120" fill="none" xmlns="http://www.w3.org/2000/svg">
   <circle cx="60" cy="62" r="50" fill="#EF9F27"/>
-  <line x1="10" y1="48" x2="110" y2="48" stroke="#D85A30" stroke-width="5" stroke-linecap="round" opacity=".55"/>
-  <line x1="10" y1="64" x2="110" y2="64" stroke="#D85A30" stroke-width="5" stroke-linecap="round" opacity=".55"/>
-  <line x1="10" y1="80" x2="110" y2="80" stroke="#D85A30" stroke-width="5" stroke-linecap="round" opacity=".55"/>
-  <circle cx="42" cy="44" r="8" fill="#412402"/>
-  <circle cx="78" cy="44" r="8" fill="#412402"/>
+  <line x1="10" y1="48" x2="110" y2="48" stroke="#b8552f" stroke-width="5" stroke-linecap="round" opacity=".55"/>
+  <line x1="10" y1="64" x2="110" y2="64" stroke="#b8552f" stroke-width="5" stroke-linecap="round" opacity=".55"/>
+  <line x1="10" y1="80" x2="110" y2="80" stroke="#b8552f" stroke-width="5" stroke-linecap="round" opacity=".55"/>
+  <circle cx="42" cy="44" r="8" fill="#4a2418"/>
+  <circle cx="78" cy="44" r="8" fill="#4a2418"/>
   <circle cx="45" cy="41" r="3" fill="white" opacity=".45"/>
   <circle cx="81" cy="41" r="3" fill="white" opacity=".45"/>
-  <path d="M40 84 Q60 98 80 84" stroke="#412402" stroke-width="5.5" fill="none" stroke-linecap="round"/>
+  <path d="M40 84 Q60 98 80 84" stroke="#4a2418" stroke-width="5.5" fill="none" stroke-linecap="round"/>
 </svg></div>
     SlabStudio
   </a>
@@ -174,12 +182,12 @@ footer{background:white;padding:64px 48px 40px;border-top:1px solid #e8e2dc}
     <div style="display:flex;align-items:center;gap:14px;margin-bottom:20px">
       <svg width="44" height="44" viewBox="0 0 120 120" fill="none">
         <circle cx="60" cy="62" r="50" fill="#EF9F27"/>
-        <line x1="10" y1="48" x2="110" y2="48" stroke="#D85A30" stroke-width="5" stroke-linecap="round" opacity=".55"/>
-        <line x1="10" y1="64" x2="110" y2="64" stroke="#D85A30" stroke-width="5" stroke-linecap="round" opacity=".55"/>
-        <line x1="10" y1="80" x2="110" y2="80" stroke="#D85A30" stroke-width="5" stroke-linecap="round" opacity=".55"/>
-        <circle cx="42" cy="44" r="8" fill="#412402"/>
-        <circle cx="78" cy="44" r="8" fill="#412402"/>
-        <path d="M40 84 Q60 98 80 84" stroke="#412402" stroke-width="5.5" fill="none" stroke-linecap="round"/>
+        <line x1="10" y1="48" x2="110" y2="48" stroke="#b8552f" stroke-width="5" stroke-linecap="round" opacity=".55"/>
+        <line x1="10" y1="64" x2="110" y2="64" stroke="#b8552f" stroke-width="5" stroke-linecap="round" opacity=".55"/>
+        <line x1="10" y1="80" x2="110" y2="80" stroke="#b8552f" stroke-width="5" stroke-linecap="round" opacity=".55"/>
+        <circle cx="42" cy="44" r="8" fill="#4a2418"/>
+        <circle cx="78" cy="44" r="8" fill="#4a2418"/>
+        <path d="M40 84 Q60 98 80 84" stroke="#4a2418" stroke-width="5.5" fill="none" stroke-linecap="round"/>
       </svg>
       <div class="eyebrow-tag" style="margin-bottom:0;opacity:1;animation:none">The process</div>
     </div>
@@ -252,9 +260,9 @@ footer{background:white;padding:64px 48px 40px;border-top:1px solid #e8e2dc}
       <div>
         <div class="vis-card">
           <div class="vis-bar">
-            <div class="dot" style="background:#c05228"></div>
-            <div class="dot" style="background:#d4784f"></div>
-            <div class="dot" style="background:#6a7d5e"></div>
+            <div class="dot" style="background:#b8552f"></div>
+            <div class="dot" style="background:#e8b08a"></div>
+            <div class="dot" style="background:#1c7a55"></div>
             <span class="vis-filename">profile_editor.svg</span>
           </div>
           <div class="vis-body">
@@ -278,7 +286,7 @@ footer{background:white;padding:64px 48px 40px;border-top:1px solid #e8e2dc}
               <!-- Profile points: classic vase outline -->
               <!-- Profile right side -->
               <polyline points="96,310 110,298 128,272 142,240 154,200 156,160 148,130 136,106 118,88 102,68 94,50"
-                        fill="none" stroke="#b85c38" stroke-width="2" stroke-linejoin="round"/>
+                        fill="none" stroke="#b8552f" stroke-width="2" stroke-linejoin="round"/>
               <!-- Mirror left side (ghost) -->
               <polyline points="24,310 10,298 -8,272 -22,240 -34,200 -36,160 -28,130 -16,106 2,88 18,68 26,50"
                         fill="none" stroke="rgba(184,92,56,.22)" stroke-width="1.5" stroke-linejoin="round"/>
@@ -288,17 +296,17 @@ footer{background:white;padding:64px 48px 40px;border-top:1px solid #e8e2dc}
                     fill="rgba(184,92,56,.09)" stroke="none"/>
 
               <!-- Control points (right side only) -->
-              <circle cx="96"  cy="310" r="5" fill="white" stroke="#b85c38" stroke-width="2"/>
-              <circle cx="110" cy="298" r="4" fill="white" stroke="#b85c38" stroke-width="1.8"/>
-              <circle cx="128" cy="272" r="4" fill="white" stroke="#b85c38" stroke-width="1.8"/>
-              <circle cx="142" cy="240" r="4" fill="white" stroke="#b85c38" stroke-width="1.8"/>
-              <circle cx="154" cy="200" r="4.5" fill="#b85c38" stroke="none"/><!-- belly -->
-              <circle cx="156" cy="160" r="4" fill="white" stroke="#b85c38" stroke-width="1.8"/>
-              <circle cx="148" cy="130" r="4" fill="white" stroke="#b85c38" stroke-width="1.8"/>
-              <circle cx="136" cy="106" r="4" fill="white" stroke="#b85c38" stroke-width="1.8"/>
-              <circle cx="118" cy="88"  r="4" fill="white" stroke="#b85c38" stroke-width="1.8"/>
-              <circle cx="102" cy="68"  r="4" fill="white" stroke="#b85c38" stroke-width="1.8"/>
-              <circle cx="94"  cy="50"  r="5" fill="white" stroke="#b85c38" stroke-width="2"/>
+              <circle cx="96"  cy="310" r="5" fill="white" stroke="#b8552f" stroke-width="2"/>
+              <circle cx="110" cy="298" r="4" fill="white" stroke="#b8552f" stroke-width="1.8"/>
+              <circle cx="128" cy="272" r="4" fill="white" stroke="#b8552f" stroke-width="1.8"/>
+              <circle cx="142" cy="240" r="4" fill="white" stroke="#b8552f" stroke-width="1.8"/>
+              <circle cx="154" cy="200" r="4.5" fill="#b8552f" stroke="none"/><!-- belly -->
+              <circle cx="156" cy="160" r="4" fill="white" stroke="#b8552f" stroke-width="1.8"/>
+              <circle cx="148" cy="130" r="4" fill="white" stroke="#b8552f" stroke-width="1.8"/>
+              <circle cx="136" cy="106" r="4" fill="white" stroke="#b8552f" stroke-width="1.8"/>
+              <circle cx="118" cy="88"  r="4" fill="white" stroke="#b8552f" stroke-width="1.8"/>
+              <circle cx="102" cy="68"  r="4" fill="white" stroke="#b8552f" stroke-width="1.8"/>
+              <circle cx="94"  cy="50"  r="5" fill="white" stroke="#b8552f" stroke-width="2"/>
 
               <!-- Dimension arrows -->
               <line x1="168" y1="50" x2="168" y2="310" stroke="rgba(58,106,138,.4)" stroke-width="1"/>
@@ -348,9 +356,9 @@ footer{background:white;padding:64px 48px 40px;border-top:1px solid #e8e2dc}
       <div>
         <div class="vis-card">
           <div class="vis-bar">
-            <div class="dot" style="background:#c05228"></div>
-            <div class="dot" style="background:#d4784f"></div>
-            <div class="dot" style="background:#6a7d5e"></div>
+            <div class="dot" style="background:#b8552f"></div>
+            <div class="dot" style="background:#e8b08a"></div>
+            <div class="dot" style="background:#1c7a55"></div>
             <span class="vis-filename">clay_selector.svg</span>
           </div>
           <div class="vis-body">
@@ -358,31 +366,31 @@ footer{background:white;padding:64px 48px 40px;border-top:1px solid #e8e2dc}
               <rect width="300" height="280" fill="#f5f0ea"/>
               <!-- Clay body cards -->
               <!-- Stoneware (selected) -->
-              <rect x="12" y="12" width="130" height="72" rx="5" fill="white" stroke="#b85c38" stroke-width="1.5"/>
+              <rect x="12" y="12" width="130" height="72" rx="5" fill="white" stroke="#b8552f" stroke-width="1.5"/>
               <text x="22" y="30" fill="#b8aea4" font-size="8" font-family="monospace" letter-spacing=".1em">STONEWARE</text>
-              <text x="22" y="54" fill="#b85c38" font-family="'Georgia',serif" font-size="28" font-weight="300">12%</text>
-              <text x="22" y="72" fill="#b85c38" font-size="8" font-family="monospace">✓ selected</text>
+              <text x="22" y="54" fill="#b8552f" font-family="'Georgia',serif" font-size="28" font-weight="300">12%</text>
+              <text x="22" y="72" fill="#b8552f" font-size="8" font-family="monospace">✓ selected</text>
               <!-- Earthenware -->
-              <rect x="158" y="12" width="130" height="72" rx="5" fill="white" stroke="#e0d9d2" stroke-width="1"/>
+              <rect x="158" y="12" width="130" height="72" rx="5" fill="white" stroke="#e6dccf" stroke-width="1"/>
               <text x="168" y="30" fill="#b8aea4" font-size="8" font-family="monospace" letter-spacing=".1em">EARTHENWARE</text>
-              <text x="168" y="54" fill="#5c5450" font-family="'Georgia',serif" font-size="28" font-weight="300">8%</text>
+              <text x="168" y="54" fill="#5a4a42" font-family="'Georgia',serif" font-size="28" font-weight="300">8%</text>
               <!-- Porcelain -->
-              <rect x="12" y="96" width="130" height="72" rx="5" fill="white" stroke="#e0d9d2" stroke-width="1"/>
+              <rect x="12" y="96" width="130" height="72" rx="5" fill="white" stroke="#e6dccf" stroke-width="1"/>
               <text x="22" y="114" fill="#b8aea4" font-size="8" font-family="monospace" letter-spacing=".1em">PORCELAIN</text>
-              <text x="22" y="138" fill="#5c5450" font-family="'Georgia',serif" font-size="28" font-weight="300">14%</text>
+              <text x="22" y="138" fill="#5a4a42" font-family="'Georgia',serif" font-size="28" font-weight="300">14%</text>
               <!-- Terracotta -->
-              <rect x="158" y="96" width="130" height="72" rx="5" fill="white" stroke="#e0d9d2" stroke-width="1"/>
+              <rect x="158" y="96" width="130" height="72" rx="5" fill="white" stroke="#e6dccf" stroke-width="1"/>
               <text x="168" y="114" fill="#b8aea4" font-size="8" font-family="monospace" letter-spacing=".1em">TERRACOTTA</text>
-              <text x="168" y="138" fill="#5c5450" font-family="'Georgia',serif" font-size="28" font-weight="300">7%</text>
+              <text x="168" y="138" fill="#5a4a42" font-family="'Georgia',serif" font-size="28" font-weight="300">7%</text>
               <!-- Custom input -->
-              <rect x="12" y="180" width="276" height="44" rx="5" fill="white" stroke="#e0d9d2" stroke-width="1" stroke-dasharray="4,3"/>
+              <rect x="12" y="180" width="276" height="44" rx="5" fill="white" stroke="#e6dccf" stroke-width="1" stroke-dasharray="4,3"/>
               <text x="22" y="196" fill="#b8aea4" font-size="8" font-family="monospace" letter-spacing=".1em">CUSTOM SHRINKAGE</text>
-              <text x="22" y="214" fill="#8c6245" font-size="13" font-family="monospace">11.5%  |</text>
+              <text x="22" y="214" fill="#5a4a42" font-size="13" font-family="monospace">11.5%  |</text>
               <text x="200" y="214" fill="#b8aea4" font-size="11" font-family="monospace">enter any %</text>
               <!-- Scale factor display -->
               <rect x="12" y="236" width="276" height="34" rx="4" fill="rgba(184,92,56,.07)" stroke="rgba(184,92,56,.15)" stroke-width="1"/>
               <text x="22" y="252" fill="#b8aea4" font-size="8" font-family="monospace">SCALE FACTOR</text>
-              <text x="22" y="264" fill="#b85c38" font-size="10" font-family="monospace">×1.1364 → every template scaled 13.64% larger</text>
+              <text x="22" y="264" fill="#b8552f" font-size="10" font-family="monospace">×1.1364 → every template scaled 13.64% larger</text>
             </svg>
           </div>
         </div>
@@ -416,9 +424,9 @@ footer{background:white;padding:64px 48px 40px;border-top:1px solid #e8e2dc}
       <div>
         <div class="vis-card">
           <div class="vis-bar">
-            <div class="dot" style="background:#c05228"></div>
-            <div class="dot" style="background:#d4784f"></div>
-            <div class="dot" style="background:#6a7d5e"></div>
+            <div class="dot" style="background:#b8552f"></div>
+            <div class="dot" style="background:#e8b08a"></div>
+            <div class="dot" style="background:#1c7a55"></div>
             <span class="vis-filename">generation_log.svg</span>
           </div>
           <div class="vis-body" style="background:#180f09;padding:14px;font-family:monospace">
@@ -430,12 +438,12 @@ footer{background:white;padding:64px 48px 40px;border-top:1px solid #e8e2dc}
               <rect x="8" y="28" width="180" height="3" rx="1.5" fill="rgba(184,92,56,.5)">
                 <animate attributeName="width" from="0" to="180" dur="1.2s" fill="freeze"/>
               </rect>
-              <text x="10" y="46" fill="#4a9c6e" font-size="9" font-family="monospace">✓ Profile: 9 control points</text>
-              <text x="10" y="60" fill="#4a9c6e" font-size="9" font-family="monospace">✓ Facets: round (0 faces)</text>
-              <text x="10" y="74" fill="#4a9c6e" font-size="9" font-family="monospace">✓ Shrinkage: 12% → ×1.1364</text>
-              <text x="10" y="88" fill="#4a9c6e" font-size="9" font-family="monospace">✓ 11 panels computed</text>
-              <text x="10" y="102" fill="#4a9c6e" font-size="9" font-family="monospace">✓ SVGs generated (11 files)</text>
-              <text x="10" y="116" fill="#4a9c6e" font-size="9" font-family="monospace">✓ Saved to account</text>
+              <text x="10" y="46" fill="#1c7a55" font-size="9" font-family="monospace">✓ Profile: 9 control points</text>
+              <text x="10" y="60" fill="#1c7a55" font-size="9" font-family="monospace">✓ Facets: round (0 faces)</text>
+              <text x="10" y="74" fill="#1c7a55" font-size="9" font-family="monospace">✓ Shrinkage: 12% → ×1.1364</text>
+              <text x="10" y="88" fill="#1c7a55" font-size="9" font-family="monospace">✓ 11 panels computed</text>
+              <text x="10" y="102" fill="#1c7a55" font-size="9" font-family="monospace">✓ SVGs generated (11 files)</text>
+              <text x="10" y="116" fill="#1c7a55" font-size="9" font-family="monospace">✓ Saved to account</text>
               <text x="10" y="132" fill="rgba(232,213,183,.7)" font-size="9" font-family="monospace">✦ Done! 11 templates ready.</text>
               <!-- Panel chips -->
               <rect x="8"   y="148" width="64" height="24" rx="3" fill="rgba(184,92,56,.15)" stroke="rgba(184,92,56,.3)" stroke-width="1"/>
@@ -492,9 +500,9 @@ footer{background:white;padding:64px 48px 40px;border-top:1px solid #e8e2dc}
       <div>
         <div class="vis-card">
           <div class="vis-bar">
-            <div class="dot" style="background:#c05228"></div>
-            <div class="dot" style="background:#d4784f"></div>
-            <div class="dot" style="background:#6a7d5e"></div>
+            <div class="dot" style="background:#b8552f"></div>
+            <div class="dot" style="background:#e8b08a"></div>
+            <div class="dot" style="background:#1c7a55"></div>
             <span class="vis-filename">assembly_guide.svg</span>
           </div>
           <div class="vis-body">
@@ -506,8 +514,8 @@ footer{background:white;padding:64px 48px 40px;border-top:1px solid #e8e2dc}
               <!-- Exploded vessel diagram -->
               <!-- Strip 3 (top) -->
               <path d="M 86,36 A 100,100 0 0 1 214,36 L 196,72 A 78,78 0 0 0 104,72 Z"
-                    fill="rgba(184,92,56,.1)" stroke="#b85c38" stroke-width="1.5"/>
-              <text x="150" y="58" text-anchor="middle" fill="#b85c38" font-size="8" font-family="monospace">Strip 3 · top</text>
+                    fill="rgba(184,92,56,.1)" stroke="#b8552f" stroke-width="1.5"/>
+              <text x="150" y="58" text-anchor="middle" fill="#b8552f" font-size="8" font-family="monospace">Strip 3 · top</text>
 
               <!-- Connector arrow -->
               <line x1="150" y1="76" x2="150" y2="90" stroke="rgba(184,92,56,.35)" stroke-width="1.5" marker-end="url(#arr)"/>
@@ -515,16 +523,16 @@ footer{background:white;padding:64px 48px 40px;border-top:1px solid #e8e2dc}
 
               <!-- Strip 2 (middle) -->
               <path d="M 64,94 A 136,136 0 0 1 236,94 L 210,140 A 110,110 0 0 0 90,140 Z"
-                    fill="rgba(184,92,56,.08)" stroke="#b85c38" stroke-width="1.5"/>
-              <text x="150" y="120" text-anchor="middle" fill="#b85c38" font-size="8" font-family="monospace">Strip 2 · belly</text>
+                    fill="rgba(184,92,56,.08)" stroke="#b8552f" stroke-width="1.5"/>
+              <text x="150" y="120" text-anchor="middle" fill="#b8552f" font-size="8" font-family="monospace">Strip 2 · belly</text>
 
               <!-- Connector arrow -->
               <line x1="150" y1="144" x2="150" y2="158" stroke="rgba(184,92,56,.35)" stroke-width="1.5" marker-end="url(#arr)"/>
 
               <!-- Strip 1 (base band) -->
               <path d="M 42,162 A 164,164 0 0 1 258,162 L 234,210 A 138,138 0 0 0 66,210 Z"
-                    fill="rgba(184,92,56,.06)" stroke="#b85c38" stroke-width="1.5"/>
-              <text x="150" y="190" text-anchor="middle" fill="#b85c38" font-size="8" font-family="monospace">Strip 1 · base band</text>
+                    fill="rgba(184,92,56,.06)" stroke="#b8552f" stroke-width="1.5"/>
+              <text x="150" y="190" text-anchor="middle" fill="#b8552f" font-size="8" font-family="monospace">Strip 1 · base band</text>
 
               <!-- Connector arrow -->
               <line x1="150" y1="214" x2="150" y2="228" stroke="rgba(184,92,56,.35)" stroke-width="1.5" marker-end="url(#arr)"/>
@@ -598,17 +606,17 @@ footer{background:white;padding:64px 48px 40px;border-top:1px solid #e8e2dc}
 <footer>
   <div class="footer-grid">
     <div class="footer-brand">
-      <a href="/slabstudio_landing" class="nav-logo" style="font-family:'Cormorant Garamond',serif;font-size:19px;font-weight:600;color:#241510;display:flex;align-items:center;gap:8px">
+      <a href="/slabstudio_landing" class="nav-logo" style="font-family:'Newsreader',Georgia,serif;font-size:19px;font-weight:600;color:#4a2418;display:flex;align-items:center;gap:8px">
         <div class="logo-pot"><svg width="100%" height="100%" viewBox="0 0 120 120" fill="none" xmlns="http://www.w3.org/2000/svg">
   <circle cx="60" cy="62" r="50" fill="#EF9F27"/>
-  <line x1="10" y1="48" x2="110" y2="48" stroke="#D85A30" stroke-width="5" stroke-linecap="round" opacity=".55"/>
-  <line x1="10" y1="64" x2="110" y2="64" stroke="#D85A30" stroke-width="5" stroke-linecap="round" opacity=".55"/>
-  <line x1="10" y1="80" x2="110" y2="80" stroke="#D85A30" stroke-width="5" stroke-linecap="round" opacity=".55"/>
-  <circle cx="42" cy="44" r="8" fill="#412402"/>
-  <circle cx="78" cy="44" r="8" fill="#412402"/>
+  <line x1="10" y1="48" x2="110" y2="48" stroke="#b8552f" stroke-width="5" stroke-linecap="round" opacity=".55"/>
+  <line x1="10" y1="64" x2="110" y2="64" stroke="#b8552f" stroke-width="5" stroke-linecap="round" opacity=".55"/>
+  <line x1="10" y1="80" x2="110" y2="80" stroke="#b8552f" stroke-width="5" stroke-linecap="round" opacity=".55"/>
+  <circle cx="42" cy="44" r="8" fill="#4a2418"/>
+  <circle cx="78" cy="44" r="8" fill="#4a2418"/>
   <circle cx="45" cy="41" r="3" fill="white" opacity=".45"/>
   <circle cx="81" cy="41" r="3" fill="white" opacity=".45"/>
-  <path d="M40 84 Q60 98 80 84" stroke="#412402" stroke-width="5.5" fill="none" stroke-linecap="round"/>
+  <path d="M40 84 Q60 98 80 84" stroke="#4a2418" stroke-width="5.5" fill="none" stroke-linecap="round"/>
 </svg></div>SlabStudio
       </a>
       <p>Geometrically precise slab-building templates for ceramic artists. Made with care for the craft.</p>
@@ -639,10 +647,10 @@ footer{background:white;padding:64px 48px 40px;border-top:1px solid #e8e2dc}
 
 <script>
 const Auth={get accessToken(){return localStorage.getItem('ss_access')},get user(){try{return JSON.parse(localStorage.getItem('ss_user'))}catch{return null}},clear(){['ss_access','ss_refresh','ss_user'].forEach(k=>localStorage.removeItem(k))}};
-function navSignIn(){window.location.href = 'https://slabstudio.diabloatelier.com/slabstudio_auth'}
-function navSignUp(){if(Auth.accessToken){window.location.href = 'https://slabstudio.diabloatelier.com/slabstudio_dashboard';return}window.location.href = 'https://slabstudio.diabloatelier.com/slabstudio_auth'}
+function navSignIn(){window.location.href = '/slabstudio_auth'}
+function navSignUp(){if(Auth.accessToken){window.location.href = '/slabstudio_dashboard';return}window.location.href = '/slabstudio_auth'}
 function navLogout(){const rt=localStorage.getItem('ss_refresh');if(rt)fetch('/api/auth/logout',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({refreshToken:rt})}).catch(()=>{});Auth.clear();window.location.href = '/slabstudio_landing'}
-function initNav(){const cta=document.getElementById('nav-cta');if(!cta)return;const user=Auth.user;if(user){const f=user.name.split(' ')[0];cta.innerHTML=`<button class="btn btn-ghost" onclick="window.location.href = 'https://slabstudio.diabloatelier.com/slabstudio_dashboard'">Dashboard</button><button class="btn btn-primary" onclick="navLogout()">Sign out, ${f}</button>`}}
+function initNav(){const cta=document.getElementById('nav-cta');if(!cta)return;const user=Auth.user;if(user){const f=user.name.split(' ')[0];cta.innerHTML=`<button class="btn btn-ghost" onclick="window.location.href = '/slabstudio_dashboard'">Dashboard</button><button class="btn btn-primary" onclick="navLogout()">Sign out, ${f}</button>`}}
 window.addEventListener('scroll',()=>{const nav=document.getElementById('main-nav');nav.style.boxShadow=window.scrollY>40?'0 4px 24px rgba(61,37,16,.12)':'none';updateProgress()});
 
 // Sticky progress tracker
