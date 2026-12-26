@@ -331,24 +331,12 @@ input[type=range]:disabled{opacity:.4; cursor:not-allowed}
 /* ── el raíl también se pliega ────────────────────────────────
    Pantalla limpia: con la forma ya elegida, la lista de formas
    sobra casi siempre. (DESIGN.md §5) */
-.railtab{
-  position:fixed; z-index:36; left:14px; top:14px;
-  width:38px; height:38px; display:grid; place-items:center;
-  border:none; border-radius:var(--dz-r-pill); cursor:pointer;
-  background:rgba(255,255,255,.9); backdrop-filter:blur(10px);
-  box-shadow:var(--dz-shadow); padding:0;
-}
-.railtab .ico{
-  width:15px; height:11px; position:relative;
-  border-top:2px solid var(--dz-text-2); border-bottom:2px solid var(--dz-text-2);
-}
-.railtab .ico::after{
-  content:''; position:absolute; left:0; right:0; top:4px;
-  border-top:2px solid var(--dz-text-2);
-}
 .railtab:hover .ico, .railtab:hover .ico::after{ border-color:var(--dz-accent) }
 .rail{ transition:opacity .14s ease }
-body.rail-off .rail{ display:none }
+/* Plegado, el raíl se queda en una pastilla con su botón, para
+   poder volver a abrirlo desde el mismo sitio. */
+body.rail-off .rail > :not(.panel-head){ display:none }
+body.rail-off .rail{ width:auto; padding:8px }
 @media (max-width:760px){ body.rail-off .profile{ left:10px } }
 
 /* ── la hoja de ajustes se pliega ─────────────────────────────
@@ -374,7 +362,10 @@ body.rail-off .rail{ display:none }
 }
 .sheet.min .sheet-body,
 .sheet.min .sheet-foot{ display:none }
-.sheet.min .grab .peek{ display:block }
+/* El rótulo de la hoja plegada: antes colgaba del tirador y ahora es
+   hermano del botón, así que la regla iba a un sitio que ya no existe. */
+.sheet-head .peek{ display:none }
+.sheet.min .sheet-head .peek{ display:block }
 .sheet.min{ max-height:none }
 
 /* ── conmutador 3D / perfil (como SlipForm) ──────────────── */
@@ -514,17 +505,27 @@ body.rail-off .rail{ display:none }
 }
 .brand-mark svg{width:22px; height:22px; border-radius:6px; display:block;}
 .brand-mark:hover{color:var(--dz-accent,#b8552f);}
-.brand .railtab{
-  position:static; width:30px; height:30px; box-shadow:none;
-  background:transparent; backdrop-filter:none;
-  border-inline-start:1px solid var(--dz-line,#e0d7ce); border-radius:0;
-  padding-inline-start:8px; margin-inline-start:2px;
-}
-.brand .railtab:hover .ico,
-.brand .railtab:hover .ico::after{border-color:var(--dz-accent,#b8552f);}
-/* En pantalla estrecha el nombre sobra: basta la marca. */
+.brand /* En pantalla estrecha el nombre sobra: basta la marca. */
 @media (max-width:560px){ .brand-mark span{display:none;} }
 [dir="rtl"] .brand{left:auto; right:14px;}
+
+/* ── botón de plegar, el mismo en todos los paneles ──────────
+   Antes cada panel tenía el suyo: un hamburguesa suelto para las
+   formas, una barrita de arrastre para los ajustes y un guion para
+   el perfil. Ahora los tres son este botón, con − para cerrar y +
+   para volver a abrir. */
+.winbtn{
+  width:26px; height:26px; flex:none; padding:0;
+  border:1px solid var(--dz-line); border-radius:8px;
+  background:var(--dz-surface); color:var(--dz-text-2); cursor:pointer;
+  font:400 1rem/1 var(--dz-font); display:grid; place-items:center;
+  transition:border-color .14s ease, color .14s ease;
+}
+.winbtn:hover{ border-color:var(--dz-accent); color:var(--dz-accent); }
+.panel-head{ display:flex; align-items:center; gap:8px; justify-content:flex-end; }
+.rail .panel-head{ margin-bottom:6px; }
+.sheet-head{ padding:8px 18px 0; justify-content:center; position:relative; }
+.sheet-head .peek{ position:absolute; left:26px; }
 </style>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js" defer></script>
 </head>
@@ -545,8 +546,6 @@ body.rail-off .rail{ display:none }
     </svg>
     <span>SlabStudio</span>
   </a>
-  <button type="button" class="railtab" id="railTab" aria-expanded="true" aria-controls="rail"
-          title="Hide or show the shapes" data-i18n-title="title.toggle_shapes"><span class="ico"></span></button>
 </div>
 <nav class="rail" id="rail" aria-label="Basic shapes" data-i18n-aria-label="ui.basic_shapes"></nav>
 
@@ -571,7 +570,7 @@ body.rail-off .rail{ display:none }
     <span class="phist">
       <button type="button" id="bUndo" title="Undo" data-i18n-title="title.undo" disabled>↶</button>
       <button type="button" id="bRedo" title="Redo" data-i18n-title="title.redo" disabled>↷</button>
-      <button type="button" id="bPMin" title="Hide or show the profile" data-i18n-title="title.toggle_profile">–</button>
+      <button type="button" class="winbtn" id="bPMin" title="Hide or show the profile" data-i18n-title="title.toggle_profile">−</button>
     </span>
   </header>
   <canvas id="pcv"></canvas>
@@ -592,7 +591,11 @@ body.rail-off .rail{ display:none }
 
 
 <section class="sheet" id="sheet" aria-label="Shape settings" data-i18n-aria-label="ui.shape_settings">
-  <button type="button" class="grab" id="grab" aria-expanded="true" aria-controls="sheetBody" title="Hide or show the settings" data-i18n-title="title.toggle_settings"><span class="bar"></span><span class="peek" id="grabPeek"></span></button>
+  <div class="panel-head sheet-head">
+    <button type="button" class="winbtn grab" id="grab" aria-expanded="true" aria-controls="sheetBody"
+            title="Hide or show the settings" data-i18n-title="title.toggle_settings">−</button>
+    <span class="peek" id="grabPeek"></span>
+  </div>
   <div class="sheet-body">
     <div class="tabs" id="tabs" role="tablist" aria-label="Settings" data-i18n-aria-label="ui.settings"></div>
     <div class="controls" id="controls">
@@ -1839,9 +1842,14 @@ function setLanguage(code, skipSave){
   /* Todo lo que se dibuja solo hay que rehacerlo: la lista de formas,
      las pestañas, la pista del perfil y el lienzo. */
   try { if (typeof buildRail === 'function') buildRail(); } catch(e){}
+  try { if (window.ssPintaRail) window.ssPintaRail(); } catch(e){}
   try { if (window.ssRetitular) window.ssRetitular(); } catch(e){}
   try { if (window.ssRenderElems) window.ssRenderElems(); } catch(e){}
+  try { if (window.ssPeek) window.ssPeek(); } catch(e){}
   try { if (window.ssHintPerfil) window.ssHintPerfil(); } catch(e){}
+  /* rebuild repinta los valores calculados (caras, pliegues…), que
+     si no se quedan con el texto del idioma anterior. */
+  try { if (typeof cur !== 'undefined' && cur && typeof rebuild === 'function') rebuild(); } catch(e){}
   try { if (typeof syncPtList === 'function') syncPtList(); } catch(e){}
   try { if (typeof redraw === 'function') redraw(); } catch(e){}
   const sel = document.getElementById('langSelect');
@@ -1895,6 +1903,12 @@ const rail = document.getElementById('rail');
 /* En una función para poder repintar la lista al cambiar de idioma. */
 function buildRail(){
   rail.innerHTML = "";
+  /* Cada panel se pliega con el mismo botón, en su propia esquina. */
+  const cab = document.createElement('div');
+  cab.className = 'panel-head';
+  cab.innerHTML = '<button type="button" class="winbtn" id="railTab" aria-expanded="true" '+
+                  'aria-controls="rail" title="'+tr('title.toggle_shapes')+'">\u2212</button>';
+  rail.appendChild(cab);
   GROUPS.forEach(g=>{
     const h=document.createElement('h3');
     h.textContent=tr('cat.'+g.title.toLowerCase()); rail.appendChild(h);
@@ -4264,16 +4278,19 @@ function redraw(){
   function label(){
     // ya no hay nombre de pieza en la hoja: plegada dice en qué grupo estás
     const t = document.querySelector('#tabs button.on');
-    peek.textContent = t ? t.textContent + ' · ajustes' : 'Ajustes';
+    peek.textContent = t ? t.textContent + ' · ' + tr('ui.settings').toLowerCase()
+                         : tr('ui.settings');
   }
   function set(min, save){
     sheet.classList.toggle('min', min);
+    grab.textContent = min ? '+' : '\u2212';
     grab.setAttribute('aria-expanded', String(!min));
     if (min) label();
     if (save !== false) { try { localStorage.setItem(KEY, min ? '1' : '0'); } catch(e){} }
     redraw();
   }
   try { if (localStorage.getItem(KEY) === '1') set(true, false); } catch(e){}
+  window.ssPeek = () => { if (sheet.classList.contains('min')) label(); };
 
   let y0 = null, moved = false;
   grab.addEventListener('pointerdown', e => { y0 = e.clientY; moved = false; grab.setPointerCapture(e.pointerId); });
@@ -4388,17 +4405,30 @@ function redraw(){
    Con la forma elegida, la lista de formas estorba más que ayuda.
    El lienzo se recalcula solo: sizeCanvas mide el hueco libre. */
 (function(){
-  const tab = document.getElementById('railTab');
-  if (!tab) return;
   const KEY = 'ss_rail_off';
+  /* buildRail rehace el botón cada vez que cambia el idioma, así que
+     el clic se escucha en el raíl y el signo se repinta a demanda, en
+     vez de guardar una referencia que se queda obsoleta. */
+  function pinta(){
+    const tab = document.getElementById('railTab');
+    if (!tab) return;
+    const off = document.body.classList.contains('rail-off');
+    tab.textContent = off ? '+' : '\u2212';
+    tab.setAttribute('aria-expanded', String(!off));
+  }
   function set(off, save){
     document.body.classList.toggle('rail-off', off);
-    tab.setAttribute('aria-expanded', String(!off));
+    pinta();
     if (save !== false) { try { localStorage.setItem(KEY, off ? '1' : '0'); } catch(e){} }
     if (typeof redraw === 'function') requestAnimationFrame(redraw);
   }
   try { if (localStorage.getItem(KEY) === '1') set(true, false); } catch(e){}
-  tab.addEventListener('click', () => set(!document.body.classList.contains('rail-off')));
+  pinta();
+  window.ssPintaRail = pinta;
+  const rail = document.getElementById('rail');
+  if (rail) rail.addEventListener('click', e => {
+    if (e.target.closest('#railTab')) set(!document.body.classList.contains('rail-off'));
+  });
 })();
 
 /* ── atrás y adelante en el perfil ───────────────────────────
@@ -4585,7 +4615,7 @@ function syncPtList(){
   const KEY='ss_prof_min';
   function set(min, save){
     pan.classList.toggle('min', min);
-    b.textContent = min ? '+' : '–';
+    b.textContent = min ? '+' : '\u2212';
     b.setAttribute('aria-expanded', String(!min));
     if(save!==false){ try{ localStorage.setItem(KEY, min?'1':'0'); }catch(e){} }
     if(typeof redraw==='function') requestAnimationFrame(redraw);
