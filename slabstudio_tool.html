@@ -465,6 +465,35 @@ body.rail-off .rail{ display:none }
 .sheet-foot .lang:hover{border-color:var(--tc,#b8552f);}
 [dir="rtl"] .rail{left:auto; right:0;}
 [dir="rtl"] .profile{right:auto; left:18px;}
+
+/* Accesorios: la fila es una lista que crece, así que va a lo ancho
+   de la hoja y con su propio desplazamiento si se llena. */
+.ctrl.elems{display:flex; flex-direction:column; gap:8px;}
+.elem-add{display:flex; flex-wrap:wrap; gap:6px;}
+.elem-add button{
+  font:inherit; font-size:12px; padding:5px 10px; cursor:pointer;
+  border:1px solid var(--line,#e0d7ce); border-radius:999px;
+  background:transparent; color:var(--ink,#4a2418);
+}
+.elem-add button:hover{border-color:var(--tc,#b8552f); color:var(--tc,#b8552f);}
+.elem-list{display:flex; flex-direction:column; gap:8px; max-height:34vh; overflow-y:auto;}
+.elem-card{
+  border:1px solid var(--line,#e0d7ce); border-radius:10px; padding:8px 10px;
+  display:flex; flex-direction:column; gap:6px; background:rgba(255,255,255,.5);
+}
+.elem-card header{display:flex; align-items:center; gap:8px; font-size:12px; font-weight:600;}
+.elem-card header button{
+  margin-inline-start:auto; border:0; background:transparent; cursor:pointer;
+  color:var(--tc,#b8552f); font:inherit; font-size:11px;
+}
+.elem-fields{display:grid; grid-template-columns:repeat(auto-fit,minmax(96px,1fr)); gap:6px;}
+.elem-fields label{display:flex; flex-direction:column; gap:2px; font-size:10px; min-width:0;}
+.elem-fields input,.elem-fields select{
+  font:inherit; font-size:12px; width:100%; padding:3px 5px;
+  border:1px solid var(--line,#e0d7ce); border-radius:6px; background:transparent;
+  color:var(--ink,#4a2418);
+}
+.elem-empty{font-size:11px; opacity:.6;}
 </style>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js" defer></script>
 </head>
@@ -566,6 +595,11 @@ body.rail-off .rail{ display:none }
           <button type="button" data-j="lap" data-i18n="ui.lap">Lap</button>
           <button type="button" data-j="mitre" data-i18n="ui.mitre">Mitre</button>
         </div>
+      </div>
+      <div class="ctrl elems" id="ctrlElems" style="grid-column:1/-1">
+        <span class="lab" data-i18n="ui.accessories">Accessories</span>
+        <div class="elem-add" id="elemAdd"></div>
+        <div class="elem-list" id="elemList"></div>
       </div>
       <label class="ctrl" id="ctrlA">
         <span class="lab"><i class="lw" data-i18n="ui.allowance">Allowance</i> <input class="num" id="nvA" type="number" min="0" max="30" step="1" inputmode="decimal" data-sl="rA" data-u="mm"><b id="vA" hidden></b></span>
@@ -752,7 +786,80 @@ const I18N_EN = {
 "pdf.scale_on": "1:1 on {paper}",
 "pdf.wall": "wall",
 "pdf.shrinkage_pct": "{pct}% shrinkage",
-"pdf.cut_oversize": "cut {pct}% oversize for {clay}"
+"pdf.cut_oversize": "cut {pct}% oversize for {clay}",
+"elem.add_above": "Add a handle, spout, knob or foot ring above.",
+"elem.footring": "Foot ring",
+"elem.knob": "Knob / grip",
+"elem.lug": "Lug handles",
+"elem.none_yet": "No elements yet — this step is optional.",
+"elem.spout": "Spout",
+"elem.strap": "Strap handle",
+"f.attach": "Attach %",
+"f.attach_bot": "Bottom attach %",
+"f.attach_top": "Top attach %",
+"f.base_dia": "Base Ø cm",
+"f.height_cm": "Height cm",
+"f.length_cm": "Length cm",
+"f.qty": "Qty",
+"f.ring_dia": "Ring Ø cm",
+"f.shape": "Shape",
+"f.span": "Feet span cm",
+"f.strap_width": "Strap width cm",
+"f.tip_dia": "Tip Ø cm",
+"f.top_dia": "Top Ø cm",
+"f.width_cm": "Width cm",
+"knob.archgrip": "Arch grip",
+"knob.bargrip": "Bar grip",
+"knob.cylinder": "Cylinder",
+"knob.disc": "Disc",
+"knob.dome": "Dome",
+"pd.base_poly": "{n}-sided base - each side {s} cm.",
+"pd.base_round": "Round base - radius {r} cm. Score & slip edges before attaching.",
+"pd.bend_arc": "Bend into a smooth arc.",
+"pd.bend_lines": "Bend at the dashed score lines.",
+"pd.face": "Cut {n} identical copies. Bottom {b} cm, top {t} cm.",
+"pd.flared": "(flared)",
+"pd.fold_at": "Bend at the dashed score lines ({list} cm from the top end).",
+"pd.footring": "Foot ring: Ø {d} cm, height {h} cm finished. Roll the strip into a ring, seam, and attach centered under the base. Score and slip.",
+"pd.handle_short": "Handle is shorter than the attach span — increase length or move attach points.",
+"pd.knob_cap_cone": "Top cap for the cone knob - Ø {d} cm. Score and slip onto the narrow end.",
+"pd.knob_cap_cyl": "Top cap for the cylinder knob - Ø {d} cm. Score and slip onto the wall ring.",
+"pd.knob_cone": "Cone knob wall - Ø {d}→{td} cm, {h} cm high. Roll, seam, cap with the top disc.",
+"pd.knob_cyl": "Cylinder knob wall - Ø {d} × {h} cm high. Roll into a ring, seam, cap with the knob top disc.",
+"pd.knob_disc": "Disc knob - Ø {d} cm finished. Cut, score and slip to lid or shoulder.",
+"pd.knob_dome": "Dome knob Ø {d} × {h} cm high. Drape this disc over a form (its radius = the dome’s slant arc); the rim lands on a Ø {d} cm circle. Trim and attach.",
+"pd.knob_grip": "{kind} - feet {s} cm apart, {h} cm high, strap {w} cm wide (developed length {L} cm).",
+"pd.knob_wall": "Knob wall - Ø {d} × {h} cm. Roll into a ring, seam, cap.",
+"pd.lug": "Cut {q}. Finished {w}×{h} cm each. Attach at {a}% of height (~{y} cm), opposite sides. Score and slip.",
+"pd.profile_rib": "Profile rib - hold against piece while building to check silhouette.",
+"pd.slip_feet": "Score and slip both feet to the lid.",
+"pd.spout": "Spout Ø {b}→{tp} cm, length {l} cm at {ang}°, fitted to wall Ø {wd} cm at {a}% height. Wrap, seam the straight edges, set the curved fish-mouth base on the wall, trace and cut the opening. Tip opening {tc} cm around.",
+"pd.spout_flat": "Spout cone: Ø {b}→{tp} cm, length {l} cm. (Straight development — trim base to fit wall.)",
+"pd.strap": "Cut {q}. {shape} handle, finished {l}×{w} cm. Attach top at {at}% of height (~{yt} cm), bottom at {ab}% (~{yb} cm). Score and slip both pads.",
+"pd.strip": "Strip {n}/{of}.",
+"pd.strip_cone": "Frustum: Ø {a}→{b} cm. Sector: R_out={R} cm, sweep={sw}°.",
+"pd.strip_cyl": "Cylinder: circumference {c} cm, height {h} cm.",
+"pn.body_strip": "Body Strip {n} of {of}",
+"pn.face_panel": "Face Panel (×{n})",
+"pn.foot_ring": "Foot Ring",
+"pn.knob_cap": "Knob Cap",
+"pn.knob_disc": "Knob Disc",
+"pn.knob_dome_disc": "Knob Dome Disc",
+"pn.knob_grip": "Knob Grip",
+"pn.knob_wall": "Knob Wall",
+"pn.lug_handle": "Lug Handle",
+"pn.profile_rib": "Profile Rib",
+"pn.spout": "Spout",
+"pn.strap_handle": "Strap Handle",
+"strap.arch": "Arch",
+"strap.peak": "Peak",
+"strap.square": "Square",
+"strap.hex": "Hex",
+"strap.wedge": "Wedge",
+"ui.accessories": "Accessories",
+"elem.add": "Add",
+"elem.remove": "Remove",
+"f.angle": "Angle °"
 };
 const I18N = {
 "es": {
@@ -852,7 +959,80 @@ const I18N = {
 "pdf.scale_on": "1:1 en {paper}",
 "pdf.wall": "pared",
 "pdf.shrinkage_pct": "{pct}% de contracción",
-"pdf.cut_oversize": "corte {pct}% más grande para {clay}"
+"pdf.cut_oversize": "corte {pct}% más grande para {clay}",
+"elem.add_above": "Añade arriba un asa, pico, pomo o pie.",
+"elem.footring": "Pie anular",
+"elem.knob": "Pomo / asa",
+"elem.lug": "Asas de oreja",
+"elem.none_yet": "Aún no hay elementos — este paso es opcional.",
+"elem.spout": "Pico",
+"elem.strap": "Asa de cinta",
+"f.attach": "Unión %",
+"f.attach_bot": "Unión inf. %",
+"f.attach_top": "Unión sup. %",
+"f.base_dia": "Ø base cm",
+"f.height_cm": "Alto cm",
+"f.length_cm": "Largo cm",
+"f.qty": "Cant.",
+"f.ring_dia": "Ø anillo cm",
+"f.shape": "Forma",
+"f.span": "Separación cm",
+"f.strap_width": "Ancho cinta cm",
+"f.tip_dia": "Ø punta cm",
+"f.top_dia": "Ø superior cm",
+"f.width_cm": "Ancho cm",
+"knob.archgrip": "Asa de arco",
+"knob.bargrip": "Asa recta",
+"knob.cylinder": "Cilindro",
+"knob.disc": "Disco",
+"knob.dome": "Cúpula",
+"pd.base_poly": "Base de {n} lados - cada lado {s} cm.",
+"pd.base_round": "Base redonda - radio {r} cm. Raspa y aplica barbotina en los bordes antes de unir.",
+"pd.bend_arc": "Dobla en un arco suave.",
+"pd.bend_lines": "Dobla en las líneas punteadas.",
+"pd.face": "Corta {n} copias idénticas. Base {b} cm, superior {t} cm.",
+"pd.flared": "(abocinado)",
+"pd.fold_at": "Dobla en las líneas punteadas ({list} cm desde el extremo superior).",
+"pd.footring": "Pie anular: Ø {d} cm, alto {h} cm acabado. Enrolla la tira en anillo, une la costura y pégalo centrado bajo la base. Raspa y aplica barbotina.",
+"pd.handle_short": "El asa es más corta que la distancia entre uniones — aumenta el largo o mueve los puntos de unión.",
+"pd.knob_cap_cone": "Tapa superior del pomo cónico - Ø {d} cm. Raspa y une con barbotina en el extremo estrecho.",
+"pd.knob_cap_cyl": "Tapa superior del pomo cilíndrico - Ø {d} cm. Raspa y une con barbotina sobre el anillo.",
+"pd.knob_cone": "Pared de pomo cónico - Ø {d}→{td} cm, {h} cm de alto. Enrolla, une y tapa con el disco superior.",
+"pd.knob_cyl": "Pared de pomo cilíndrico - Ø {d} × {h} cm de alto. Enrolla en anillo, une la costura y tapa con el disco superior.",
+"pd.knob_disc": "Pomo de disco - Ø {d} cm acabado. Corta, raspa y une con barbotina a la tapa u hombro.",
+"pd.knob_dome": "Pomo de cúpula Ø {d} × {h} cm de alto. Drapea este disco sobre un molde (su radio = el arco inclinado de la cúpula); el borde cae en un círculo de Ø {d} cm. Recorta y une.",
+"pd.knob_grip": "{kind} - apoyos separados {s} cm, {h} cm de alto, cinta de {w} cm de ancho (longitud desarrollada {L} cm).",
+"pd.knob_wall": "Pared de pomo - Ø {d} × {h} cm. Enrolla en anillo, une y tapa.",
+"pd.lug": "Corta {q}. Acabadas {w}×{h} cm cada una. Une al {a}% de la altura (~{y} cm), en lados opuestos. Raspa y aplica barbotina.",
+"pd.profile_rib": "Perfil de control - apóyalo contra la pieza mientras construyes para verificar la silueta.",
+"pd.slip_feet": "Raspa y une con barbotina ambos apoyos a la tapa.",
+"pd.spout": "Pico Ø {b}→{tp} cm, largo {l} cm a {ang}°, ajustado a una pared de Ø {wd} cm al {a}% de la altura. Enrolla, une los bordes rectos, apoya la base curva (boca de pez) en la pared, marca y corta la abertura. Boca de punta {tc} cm de contorno.",
+"pd.spout_flat": "Cono de pico: Ø {b}→{tp} cm, largo {l} cm. (Desarrollo recto — recorta la base para ajustar a la pared.)",
+"pd.strap": "Corta {q}. Asa {shape}, acabada {l}×{w} cm. Une arriba al {at}% de la altura (~{yt} cm) y abajo al {ab}% (~{yb} cm). Raspa y aplica barbotina en ambos apoyos.",
+"pd.strip": "Franja {n}/{of}.",
+"pd.strip_cone": "Tronco de cono: Ø {a}→{b} cm. Sector: R_ext={R} cm, barrido={sw}°.",
+"pd.strip_cyl": "Cilindro: circunferencia {c} cm, alto {h} cm.",
+"pn.body_strip": "Franja de cuerpo {n} de {of}",
+"pn.face_panel": "Panel de cara (×{n})",
+"pn.foot_ring": "Pie anular",
+"pn.knob_cap": "Tapa de pomo",
+"pn.knob_disc": "Disco de pomo",
+"pn.knob_dome_disc": "Disco de cúpula",
+"pn.knob_grip": "Asa de tapa",
+"pn.knob_wall": "Pared de pomo",
+"pn.lug_handle": "Asa de oreja",
+"pn.profile_rib": "Perfil de control",
+"pn.spout": "Pico",
+"pn.strap_handle": "Asa de cinta",
+"strap.arch": "Arco",
+"strap.peak": "Pico",
+"strap.square": "Cuadrado",
+"strap.hex": "Hexagonal",
+"strap.wedge": "Cuña",
+"ui.accessories": "Accesorios",
+"elem.add": "Añadir",
+"elem.remove": "Quitar",
+"f.angle": "Ángulo °"
 },
 "fr": {
 "ui.start_from_shape": "Partir d'une forme",
@@ -951,7 +1131,80 @@ const I18N = {
 "pdf.scale_on": "1:1 sur {paper}",
 "pdf.wall": "paroi",
 "pdf.shrinkage_pct": "{pct}% de retrait",
-"pdf.cut_oversize": "coupe {pct}% plus grande pour {clay}"
+"pdf.cut_oversize": "coupe {pct}% plus grande pour {clay}",
+"elem.add_above": "Ajoutez ci-dessus une anse, un bec, un bouton ou un pied.",
+"elem.footring": "Pied annulaire",
+"elem.knob": "Bouton / prise",
+"elem.lug": "Anses oreilles",
+"elem.none_yet": "Aucun élément pour l’instant — cette étape est facultative.",
+"elem.spout": "Bec verseur",
+"elem.strap": "Anse ruban",
+"f.attach": "Fixation %",
+"f.attach_bot": "Fixation basse %",
+"f.attach_top": "Fixation haute %",
+"f.base_dia": "Ø base cm",
+"f.height_cm": "Hauteur cm",
+"f.length_cm": "Longueur cm",
+"f.qty": "Qté",
+"f.ring_dia": "Ø anneau cm",
+"f.shape": "Forme",
+"f.span": "Écartement cm",
+"f.strap_width": "Largeur ruban cm",
+"f.tip_dia": "Ø pointe cm",
+"f.top_dia": "Ø sommet cm",
+"f.width_cm": "Largeur cm",
+"knob.archgrip": "Prise en arche",
+"knob.bargrip": "Prise barre",
+"knob.cylinder": "Cylindre",
+"knob.disc": "Disque",
+"knob.dome": "Dôme",
+"pd.base_poly": "Base à {n} côtés - chaque côté {s} cm.",
+"pd.base_round": "Base ronde - rayon {r} cm. Griffez et barbotinez les bords avant de coller.",
+"pd.bend_arc": "Pliez en un arc régulier.",
+"pd.bend_lines": "Pliez sur les lignes pointillées.",
+"pd.face": "Coupez {n} copies identiques. Bas {b} cm, haut {t} cm.",
+"pd.flared": "(évasé)",
+"pd.fold_at": "Pliez sur les lignes pointillées ({list} cm depuis l’extrémité haute).",
+"pd.footring": "Pied annulaire : Ø {d} cm, hauteur {h} cm fini. Roulez la bande en anneau, joignez et fixez centré sous la base. Griffez et barbotinez.",
+"pd.handle_short": "L’anse est plus courte que l’écart entre les fixations — augmentez la longueur ou déplacez les points de fixation.",
+"pd.knob_cap_cone": "Couvercle du bouton conique - Ø {d} cm. Griffez et barbotinez sur l’extrémité étroite.",
+"pd.knob_cap_cyl": "Couvercle du bouton cylindrique - Ø {d} cm. Griffez et barbotinez sur l’anneau.",
+"pd.knob_cone": "Paroi de bouton conique - Ø {d}→{td} cm, {h} cm de haut. Roulez, joignez, coiffez avec le disque supérieur.",
+"pd.knob_cyl": "Paroi de bouton cylindrique - Ø {d} × {h} cm de haut. Roulez en anneau, joignez, coiffez avec le disque supérieur.",
+"pd.knob_disc": "Bouton disque - Ø {d} cm fini. Coupez, griffez et barbotinez sur le couvercle ou l’épaule.",
+"pd.knob_dome": "Bouton dôme Ø {d} × {h} cm de haut. Drapez ce disque sur une forme (son rayon = l’arc de la génératrice) ; le bord retombe sur un cercle de Ø {d} cm. Recoupez et fixez.",
+"pd.knob_grip": "{kind} - appuis espacés de {s} cm, {h} cm de haut, ruban de {w} cm de large (longueur développée {L} cm).",
+"pd.knob_wall": "Paroi de bouton - Ø {d} × {h} cm. Roulez en anneau, joignez, coiffez.",
+"pd.lug": "Coupez {q}. Finies {w}×{h} cm chacune. Fixez à {a} % de la hauteur (~{y} cm), sur les côtés opposés. Griffez et barbotinez.",
+"pd.profile_rib": "Estèque de profil - appliquez-la contre la pièce pendant le montage pour vérifier la silhouette.",
+"pd.slip_feet": "Griffez et barbotinez les deux appuis sur le couvercle.",
+"pd.spout": "Bec Ø {b}→{tp} cm, longueur {l} cm à {ang}°, ajusté à une paroi de Ø {wd} cm à {a} % de la hauteur. Enroulez, joignez les bords droits, posez la base courbe en gueule-de-loup sur la paroi, tracez et découpez l’ouverture. Ouverture de pointe {tc} cm de tour.",
+"pd.spout_flat": "Cône de bec : Ø {b}→{tp} cm, longueur {l} cm. (Développement droit — recoupez la base pour l’ajuster à la paroi.)",
+"pd.strap": "Coupez {q}. Anse {shape}, finie {l}×{w} cm. Fixez en haut à {at} % de la hauteur (~{yt} cm), en bas à {ab} % (~{yb} cm). Griffez et barbotinez les deux appuis.",
+"pd.strip": "Bande {n}/{of}.",
+"pd.strip_cone": "Tronc de cône : Ø {a}→{b} cm. Secteur : R_ext={R} cm, balayage={sw}°.",
+"pd.strip_cyl": "Cylindre : circonférence {c} cm, hauteur {h} cm.",
+"pn.body_strip": "Bande de corps {n} sur {of}",
+"pn.face_panel": "Panneau de face (×{n})",
+"pn.foot_ring": "Pied annulaire",
+"pn.knob_cap": "Couvercle de bouton",
+"pn.knob_disc": "Disque de bouton",
+"pn.knob_dome_disc": "Disque de dôme",
+"pn.knob_grip": "Prise de couvercle",
+"pn.knob_wall": "Paroi de bouton",
+"pn.lug_handle": "Anse oreille",
+"pn.profile_rib": "Estèque de profil",
+"pn.spout": "Bec verseur",
+"pn.strap_handle": "Anse ruban",
+"strap.arch": "Arche",
+"strap.peak": "Pointe",
+"strap.square": "Carré",
+"strap.hex": "Hexagonale",
+"strap.wedge": "Rampe",
+"ui.accessories": "Accessoires",
+"elem.add": "Ajouter",
+"elem.remove": "Retirer",
+"f.angle": "Angle °"
 },
 "pt": {
 "ui.start_from_shape": "Começa por uma forma",
@@ -1050,7 +1303,80 @@ const I18N = {
 "pdf.scale_on": "1:1 em {paper}",
 "pdf.wall": "parede",
 "pdf.shrinkage_pct": "{pct}% de retração",
-"pdf.cut_oversize": "corte {pct}% maior para {clay}"
+"pdf.cut_oversize": "corte {pct}% maior para {clay}",
+"elem.add_above": "Adicione acima uma asa, bico, pega ou pé.",
+"elem.footring": "Pé anelar",
+"elem.knob": "Pega / asa",
+"elem.lug": "Asas de orelha",
+"elem.none_yet": "Ainda sem elementos — este passo é opcional.",
+"elem.spout": "Bico",
+"elem.strap": "Asa de fita",
+"f.attach": "Fixação %",
+"f.attach_bot": "Fixação inf. %",
+"f.attach_top": "Fixação sup. %",
+"f.base_dia": "Ø base cm",
+"f.height_cm": "Altura cm",
+"f.length_cm": "Comprimento cm",
+"f.qty": "Qtd.",
+"f.ring_dia": "Ø anel cm",
+"f.shape": "Forma",
+"f.span": "Vão cm",
+"f.strap_width": "Largura fita cm",
+"f.tip_dia": "Ø ponta cm",
+"f.top_dia": "Ø topo cm",
+"f.width_cm": "Largura cm",
+"knob.archgrip": "Asa em arco",
+"knob.bargrip": "Asa reta",
+"knob.cylinder": "Cilindro",
+"knob.disc": "Disco",
+"knob.dome": "Cúpula",
+"pd.base_poly": "Base de {n} lados - cada lado {s} cm.",
+"pd.base_round": "Base redonda - raio {r} cm. Risque e aplique barbotina nas bordas antes de unir.",
+"pd.bend_arc": "Dobre num arco suave.",
+"pd.bend_lines": "Dobre nas linhas tracejadas.",
+"pd.face": "Corte {n} cópias idênticas. Base {b} cm, topo {t} cm.",
+"pd.flared": "(evasado)",
+"pd.fold_at": "Dobre nas linhas tracejadas ({list} cm a partir da extremidade superior).",
+"pd.footring": "Pé anelar: Ø {d} cm, altura {h} cm acabado. Enrole a tira em anel, una a costura e fixe centrado sob a base. Risque e aplique barbotina.",
+"pd.handle_short": "A asa é mais curta que o vão entre fixações — aumente o comprimento ou mova os pontos de fixação.",
+"pd.knob_cap_cone": "Tampa superior da pega cónica - Ø {d} cm. Risque e una com barbotina na extremidade estreita.",
+"pd.knob_cap_cyl": "Tampa superior da pega cilíndrica - Ø {d} cm. Risque e una com barbotina sobre o anel.",
+"pd.knob_cone": "Parede de pega cónica - Ø {d}→{td} cm, {h} cm de altura. Enrole, una e tape com o disco superior.",
+"pd.knob_cyl": "Parede de pega cilíndrica - Ø {d} × {h} cm de altura. Enrole em anel, una a costura e tape com o disco superior.",
+"pd.knob_disc": "Pega de disco - Ø {d} cm acabada. Corte, risque e una com barbotina à tampa ou ombro.",
+"pd.knob_dome": "Pega em cúpula Ø {d} × {h} cm de altura. Drape este disco sobre um molde (o raio = o arco da geratriz); a borda assenta num círculo de Ø {d} cm. Apare e una.",
+"pd.knob_grip": "{kind} - apoios afastados {s} cm, {h} cm de altura, fita de {w} cm de largura (comprimento desenvolvido {L} cm).",
+"pd.knob_wall": "Parede de pega - Ø {d} × {h} cm. Enrole em anel, una e tape.",
+"pd.lug": "Corte {q}. Acabadas {w}×{h} cm cada. Fixe a {a}% da altura (~{y} cm), em lados opostos. Risque e aplique barbotina.",
+"pd.profile_rib": "Perfil de controlo - encoste à peça durante a construção para verificar a silhueta.",
+"pd.slip_feet": "Risque e una com barbotina ambos os apoios à tampa.",
+"pd.spout": "Bico Ø {b}→{tp} cm, comprimento {l} cm a {ang}°, ajustado a uma parede de Ø {wd} cm a {a}% da altura. Enrole, una as bordas retas, assente a base curva (boca de peixe) na parede, marque e corte a abertura. Abertura da ponta {tc} cm de perímetro.",
+"pd.spout_flat": "Cone do bico: Ø {b}→{tp} cm, comprimento {l} cm. (Planificação reta — apare a base para ajustar à parede.)",
+"pd.strap": "Corte {q}. Asa {shape}, acabada {l}×{w} cm. Fixe em cima a {at}% da altura (~{yt} cm) e em baixo a {ab}% (~{yb} cm). Risque e aplique barbotina nos dois apoios.",
+"pd.strip": "Faixa {n}/{of}.",
+"pd.strip_cone": "Tronco de cone: Ø {a}→{b} cm. Setor: R_ext={R} cm, varrimento={sw}°.",
+"pd.strip_cyl": "Cilindro: circunferência {c} cm, altura {h} cm.",
+"pn.body_strip": "Faixa de corpo {n} de {of}",
+"pn.face_panel": "Painel de face (×{n})",
+"pn.foot_ring": "Pé anelar",
+"pn.knob_cap": "Tampa de pega",
+"pn.knob_disc": "Disco de pega",
+"pn.knob_dome_disc": "Disco de cúpula",
+"pn.knob_grip": "Asa de tampa",
+"pn.knob_wall": "Parede de pega",
+"pn.lug_handle": "Asa de orelha",
+"pn.profile_rib": "Perfil de controlo",
+"pn.spout": "Bico",
+"pn.strap_handle": "Asa de fita",
+"strap.arch": "Arco",
+"strap.peak": "Pico",
+"strap.square": "Quadrado",
+"strap.hex": "Hexagonal",
+"strap.wedge": "Cunha",
+"ui.accessories": "Acessórios",
+"elem.add": "Adicionar",
+"elem.remove": "Remover",
+"f.angle": "Ângulo °"
 },
 "ru": {
 "ui.start_from_shape": "Начните с формы",
@@ -1149,7 +1475,80 @@ const I18N = {
 "pdf.scale_on": "1:1 на {paper}",
 "pdf.wall": "стенка",
 "pdf.shrinkage_pct": "усадка {pct}%",
-"pdf.cut_oversize": "рез на {pct}% больше для {clay}"
+"pdf.cut_oversize": "рез на {pct}% больше для {clay}",
+"elem.add_above": "Добавьте выше ручку, носик, кнопку или ножку.",
+"elem.footring": "Кольцевая ножка",
+"elem.knob": "Кнопка / ручка",
+"elem.lug": "Ушки-ручки",
+"elem.none_yet": "Пока нет элементов — этот шаг необязателен.",
+"elem.spout": "Носик",
+"elem.strap": "Ленточная ручка",
+"f.attach": "Крепление %",
+"f.attach_bot": "Ниж. креп. %",
+"f.attach_top": "Верх. креп. %",
+"f.base_dia": "Ø основания см",
+"f.height_cm": "Высота см",
+"f.length_cm": "Длина см",
+"f.qty": "Кол-во",
+"f.ring_dia": "Ø кольца см",
+"f.shape": "Форма",
+"f.span": "Расстояние см",
+"f.strap_width": "Ширина ленты см",
+"f.tip_dia": "Ø кончика см",
+"f.top_dia": "Ø верха см",
+"f.width_cm": "Ширина см",
+"knob.archgrip": "Дуговая ручка",
+"knob.bargrip": "Прямая ручка",
+"knob.cylinder": "Цилиндр",
+"knob.disc": "Диск",
+"knob.dome": "Купол",
+"pd.base_poly": "Дно с {n} сторонами — каждая сторона {s} см.",
+"pd.base_round": "Круглое дно — радиус {r} см. Перед соединением процарапайте края и нанесите шликер.",
+"pd.bend_arc": "Согните плавной дугой.",
+"pd.bend_lines": "Согните по пунктирным линиям.",
+"pd.face": "Вырежьте {n} одинаковых копий. Низ {b} см, верх {t} см.",
+"pd.flared": "(расширенный)",
+"pd.fold_at": "Согните по пунктирным линиям ({list} см от верхнего конца).",
+"pd.footring": "Кольцевая ножка: Ø {d} см, высота {h} см в готовом виде. Сверните полосу в кольцо, соедините шов и прикрепите по центру под дном. Процарапайте и промажьте шликером.",
+"pd.handle_short": "Ручка короче расстояния между точками крепления — увеличьте длину или сместите точки.",
+"pd.knob_cap_cone": "Верхняя крышка конической кнопки — Ø {d} см. Процарапайте и приклейте шликером к узкому концу.",
+"pd.knob_cap_cyl": "Верхняя крышка цилиндрической кнопки — Ø {d} см. Процарапайте и приклейте шликером на кольцо.",
+"pd.knob_cone": "Стенка конической кнопки — Ø {d}→{td} см, высота {h} см. Сверните, соедините, накройте верхним диском.",
+"pd.knob_cyl": "Стенка цилиндрической кнопки — Ø {d} × {h} см. Сверните в кольцо, соедините шов, накройте верхним диском.",
+"pd.knob_disc": "Дисковая кнопка — Ø {d} см в готовом виде. Вырежьте, процарапайте и приклейте шликером к крышке или плечику.",
+"pd.knob_dome": "Купольная кнопка Ø {d} × {h} см. Задрапируйте этот диск на форму (его радиус равен дуге образующей купола); край ложится по окружности Ø {d} см. Подрежьте и прикрепите.",
+"pd.knob_grip": "{kind} — опоры на расстоянии {s} см, высота {h} см, лента шириной {w} см (развёрнутая длина {L} см).",
+"pd.knob_wall": "Стенка кнопки — Ø {d} × {h} см. Сверните в кольцо, соедините, накройте.",
+"pd.lug": "Вырежьте {q}. Готовый размер {w}×{h} см каждая. Крепление на {a}% высоты (~{y} см), с противоположных сторон. Процарапайте и промажьте шликером.",
+"pd.profile_rib": "Профильный шаблон — прикладывайте к изделию во время сборки для проверки силуэта.",
+"pd.slip_feet": "Процарапайте и приклейте шликером обе опоры к крышке.",
+"pd.spout": "Носик Ø {b}→{tp} см, длина {l} см под углом {ang}°, подогнан к стенке Ø {wd} см на высоте {a}%. Сверните, соедините прямые края, установите изогнутое основание («рыбий рот») на стенку, обведите и вырежьте отверстие. Периметр кончика {tc} см.",
+"pd.spout_flat": "Конус носика: Ø {b}→{tp} см, длина {l} см. (Прямая развёртка — подрежьте основание по стенке.)",
+"pd.strap": "Вырежьте {q}. Ручка «{shape}», готовый размер {l}×{w} см. Крепление сверху на {at}% высоты (~{yt} см), снизу на {ab}% (~{yb} см). Процарапайте и промажьте шликером обе площадки.",
+"pd.strip": "Полоса {n}/{of}.",
+"pd.strip_cone": "Усечённый конус: Ø {a}→{b} см. Сектор: R_внеш={R} см, угол={sw}°.",
+"pd.strip_cyl": "Цилиндр: окружность {c} см, высота {h} см.",
+"pn.body_strip": "Полоса корпуса {n} из {of}",
+"pn.face_panel": "Панель грани (×{n})",
+"pn.foot_ring": "Кольцевая ножка",
+"pn.knob_cap": "Крышка кнопки",
+"pn.knob_disc": "Диск кнопки",
+"pn.knob_dome_disc": "Диск купола",
+"pn.knob_grip": "Ручка крышки",
+"pn.knob_wall": "Стенка кнопки",
+"pn.lug_handle": "Ушко-ручка",
+"pn.profile_rib": "Профильный шаблон",
+"pn.spout": "Носик",
+"pn.strap_handle": "Ленточная ручка",
+"strap.arch": "Дуга",
+"strap.peak": "Конёк",
+"strap.square": "Прямоугольная",
+"strap.hex": "Гранёная",
+"strap.wedge": "Клин",
+"ui.accessories": "Детали",
+"elem.add": "Добавить",
+"elem.remove": "Убрать",
+"f.angle": "Угол °"
 },
 "ar": {
 "ui.start_from_shape": "ابدأ من شكل",
@@ -1248,7 +1647,80 @@ const I18N = {
 "pdf.scale_on": "١:١ على {paper}",
 "pdf.wall": "سماكة",
 "pdf.shrinkage_pct": "انكماش {pct}٪",
-"pdf.cut_oversize": "قص أكبر بنسبة {pct}٪ لأجل {clay}"
+"pdf.cut_oversize": "قص أكبر بنسبة {pct}٪ لأجل {clay}",
+"elem.add_above": "أضف أعلاه مقبضاً أو صنبوراً أو مقبض غطاء أو حلقة قاعدة.",
+"elem.footring": "حلقة القاعدة",
+"elem.knob": "مقبض",
+"elem.lug": "مقابض جانبية",
+"elem.none_yet": "لا توجد عناصر بعد — هذه الخطوة اختيارية.",
+"elem.spout": "صنبور",
+"elem.strap": "مقبض شريطي",
+"f.attach": "التثبيت ٪",
+"f.attach_bot": "التثبيت السفلي ٪",
+"f.attach_top": "التثبيت العلوي ٪",
+"f.base_dia": "Ø القاعدة سم",
+"f.height_cm": "الارتفاع سم",
+"f.length_cm": "الطول سم",
+"f.qty": "الكمية",
+"f.ring_dia": "Ø الحلقة سم",
+"f.shape": "الشكل",
+"f.span": "المسافة سم",
+"f.strap_width": "عرض الشريط سم",
+"f.tip_dia": "Ø الطرف سم",
+"f.top_dia": "Ø الأعلى سم",
+"f.width_cm": "العرض سم",
+"knob.archgrip": "مقبض مقوس",
+"knob.bargrip": "مقبض مستقيم",
+"knob.cylinder": "أسطوانة",
+"knob.disc": "قرص",
+"knob.dome": "قبة",
+"pd.base_poly": "قاعدة بـ {n} أضلاع — كل ضلع {s} سم.",
+"pd.base_round": "قاعدة دائرية — نصف القطر {r} سم. اخدش الحواف وضع طيناً سائلاً قبل التثبيت.",
+"pd.bend_arc": "اثنِ على شكل قوس ناعم.",
+"pd.bend_lines": "اثنِ عند الخطوط المتقطعة.",
+"pd.face": "اقطع {n} نسخاً متطابقة. الأسفل {b} سم، الأعلى {t} سم.",
+"pd.flared": "(متسع)",
+"pd.fold_at": "اثنِ عند الخطوط المتقطعة ({list} سم من الطرف العلوي).",
+"pd.footring": "حلقة القاعدة: Ø {d} سم، الارتفاع {h} سم نهائي. لُفّ الشريط إلى حلقة وصِل الوصلة وثبّتها في المنتصف أسفل القاعدة. اخدش وضع طيناً سائلاً.",
+"pd.handle_short": "المقبض أقصر من المسافة بين نقطتي التثبيت — زد الطول أو حرّك نقاط التثبيت.",
+"pd.knob_cap_cone": "الغطاء العلوي للمقبض المخروطي — Ø {d} سم. اخدش وثبّت بالطين السائل على الطرف الضيق.",
+"pd.knob_cap_cyl": "الغطاء العلوي للمقبض الأسطواني — Ø {d} سم. اخدش وثبّت بالطين السائل على الحلقة.",
+"pd.knob_cone": "جدار مقبض مخروطي — Ø {d}→{td} سم، الارتفاع {h} سم. لُفّه وصِله ثم غطِّه بالقرص العلوي.",
+"pd.knob_cyl": "جدار مقبض أسطواني — Ø {d} × {h} سم ارتفاعاً. لُفّه إلى حلقة وصِل الوصلة ثم غطِّه بالقرص العلوي.",
+"pd.knob_disc": "مقبض قرصي — Ø {d} سم نهائي. اقطع واخدش وثبّت بالطين السائل على الغطاء أو الكتف.",
+"pd.knob_dome": "مقبض قبّة Ø {d} × {h} سم ارتفاعاً. افرد هذا القرص فوق قالب (نصف قطره = قوس القبة المائل)؛ تستقر الحافة على دائرة Ø {d} سم. قصّ الزائد وثبّت.",
+"pd.knob_grip": "{kind} — المسافة بين القدمين {s} سم، الارتفاع {h} سم، عرض الشريط {w} سم (الطول المفرود {L} سم).",
+"pd.knob_wall": "جدار المقبض — Ø {d} × {h} سم. لُفّه إلى حلقة وصِله ثم غطِّه.",
+"pd.lug": "اقطع {q}. المقاس النهائي {w}×{h} سم لكل منها. ثبّت عند {a}٪ من الارتفاع (~{y} سم) على الجانبين المتقابلين. اخدش وضع طيناً سائلاً.",
+"pd.profile_rib": "مسطرة المقطع — ضعها بمحاذاة القطعة أثناء البناء للتحقق من الظل الجانبي.",
+"pd.slip_feet": "اخدش وثبّت القدمين بالطين السائل على الغطاء.",
+"pd.spout": "صنبور Ø {b}→{tp} سم، الطول {l} سم بزاوية {ang}°، مُجهَّز لجدار Ø {wd} سم عند {a}٪ من الارتفاع. لُفّه وصِل الحواف المستقيمة، ثم ضع القاعدة المنحنية على الجدار وارسم الفتحة واقطعها. محيط فتحة الطرف {tc} سم.",
+"pd.spout_flat": "مخروط الصنبور: Ø {b}→{tp} سم، الطول {l} سم. (فرد مستقيم — قصّ القاعدة لتناسب الجدار.)",
+"pd.strap": "اقطع {q}. مقبض {shape}، المقاس النهائي {l}×{w} سم. ثبّت الأعلى عند {at}٪ من الارتفاع (~{yt} سم) والأسفل عند {ab}٪ (~{yb} سم). اخدش وضع طيناً سائلاً على الوسادتين.",
+"pd.strip": "الشريط {n}/{of}.",
+"pd.strip_cone": "مخروط ناقص: Ø {a}→{b} سم. القطاع: نصف القطر الخارجي={R} سم، الزاوية={sw}°.",
+"pd.strip_cyl": "أسطوانة: المحيط {c} سم، الارتفاع {h} سم.",
+"pn.body_strip": "شريط الجسم {n} من {of}",
+"pn.face_panel": "لوح الوجه (×{n})",
+"pn.foot_ring": "حلقة القاعدة",
+"pn.knob_cap": "غطاء المقبض",
+"pn.knob_disc": "قرص المقبض",
+"pn.knob_dome_disc": "قرص القبة",
+"pn.knob_grip": "مقبض الغطاء",
+"pn.knob_wall": "جدار المقبض",
+"pn.lug_handle": "مقبض جانبي",
+"pn.profile_rib": "مسطرة المقطع",
+"pn.spout": "صنبور",
+"pn.strap_handle": "مقبض شريطي",
+"strap.arch": "قوس",
+"strap.peak": "قمة",
+"strap.square": "مربع",
+"strap.hex": "سداسي",
+"strap.wedge": "إسفين",
+"ui.accessories": "الملحقات",
+"elem.add": "إضافة",
+"elem.remove": "إزالة",
+"f.angle": "الزاوية °"
 }
 };
 const I18N_LANGS = [
@@ -1286,6 +1758,7 @@ function tplLabelPdf(x){
 /* Traduce una plantilla sólo para enseñarla. 'Band 3' y 'Base' se
    quedan como están dentro del programa. */
 function tplLabel(x){
+  if (x && x.tkey) return tr(x.tkey);
   const lab = (x && x.label != null) ? x.label : x;
   if (lab === 'Base') return tr('ui.base');
   const m = /^Band (\d+)$/.exec(lab || '');
@@ -1315,6 +1788,7 @@ function setLanguage(code, skipSave){
      las pestañas, la pista del perfil y el lienzo. */
   try { if (typeof buildRail === 'function') buildRail(); } catch(e){}
   try { if (window.ssRetitular) window.ssRetitular(); } catch(e){}
+  try { if (window.ssRenderElems) window.ssRenderElems(); } catch(e){}
   try { if (window.ssHintPerfil) window.ssHintPerfil(); } catch(e){}
   try { if (typeof syncPtList === 'function') syncPtList(); } catch(e){}
   try { if (typeof redraw === 'function') redraw(); } catch(e){}
@@ -1754,7 +2228,9 @@ let pts=[];                                  // puntos de control en cm
 // sides 0 = banda redonda (plancha curvada); >0 = paneles planos
 // wall = grosor de plancha en cm, 0.5 a 1.5
 // joint: butt | lap | mitre ; allow en mm, solo cuenta con lap
-const P={h:0, d:0, sides:0, bands:1, wall:0.8, joint:'butt', allow:8,
+const P={
+  elems:[],   // accesorios: asa, orejas, pico, pomo, pie anular
+  h:0, d:0, sides:0, bands:1, wall:0.8, joint:'butt', allow:8,
          clay:'Stoneware', shrink:12, paper:'A4', tilts:[],
          deco:{on:false, /* retirada: la decoración se hace en TransForm */ motif:'chevron', repeats:12, rows:1, scale:0.5, bands:'all'},
          strokes:[]};
@@ -2158,6 +2634,257 @@ function buildTemplates(){
               // a la vertical, y el inglete reparte ese giro entre los
               // dos cantos, igual que en las costuras entre bandas
               vBev:0, hBev: mitre ? Math.abs(90-Math.abs(tilt[0]))/2 : 0});
+  return out.concat(elemTemplates());
+}
+
+/* ══════════════════════════════════════════════════════════════
+   ACCESORIOS DE LA PIEZA — asa, orejas, pico, pomo y pie anular
+
+   Portado del asistente viejo, que ya los tenía. La geometría es la
+   suya, que estaba bien resuelta: el asa calcula su recorrido real
+   entre los dos puntos de agarre y marca dónde doblarla, y el pico se
+   desarrolla ajustado a la pared (cono ∩ cilindro, con el corte en
+   boca de pez), no como un cono recto que luego hay que recortar a
+   ojo.
+
+   Todo se mide en centímetros ACABADOS, como en el viejo; al hacer la
+   plantilla se multiplica por la contracción, igual que el cuerpo.
+
+   Cada accesorio sale como una plantilla kind:'free', que es la que ya
+   usan las bandas inclinadas, así que entra sola en el paginado, el
+   PDF, el SVG y el láser sin tubería nueva.
+   ══════════════════════════════════════════════════════════════ */
+
+let _elemSeq = 1;
+
+function elemDefaults(type){
+  const h = P.h || 20, d = P.d || 14;
+  switch(type){
+    case 'strap':    return {len:+Math.min(h*0.55,14).toFixed(1), wid:2.5, qty:1,
+                             attachTop:85, attachBot:45, shape:'arch'};
+    case 'lug':      return {wid:+Math.min(d*0.45,7).toFixed(1), hgt:2.5, qty:2, attach:65};
+    case 'spout':    return {baseD:4, tipD:1.5, len:+Math.min(h*0.4,9).toFixed(1),
+                             attach:70, angle:40};
+    case 'knob':     return {shape:'disc', dia:3.5, hgt:2, topD:2, span:3.5, wid:1.8};
+    case 'footring': return {dia:+(d*0.65).toFixed(1), hgt:1.5};
+    default: return {};
+  }
+}
+
+/* Radio de la pared a una altura dada, leyendo el perfil en cm. */
+function wallRadiusAt(yCm){
+  const pr = (typeof pts !== 'undefined' && pts.length) ? pts : null;
+  if(!pr) return (P.d||14)/2;
+  for(let i=0;i<pr.length-1;i++){
+    const [r1,y1]=pr[i], [r2,y2]=pr[i+1];
+    if((yCm>=y1&&yCm<=y2)||(yCm>=y2&&yCm<=y1)){
+      const u=(y2===y1)?0:(yCm-y1)/(y2-y1);
+      return r1+(r2-r1)*u;
+    }
+  }
+  return pr[pr.length-1][0];
+}
+
+/* ── polígonos sencillos ───────────────────────────────────── */
+function polyCircle(r, n){
+  const o=[]; n=n||72;
+  for(let i=0;i<n;i++){ const a=2*Math.PI*i/n; o.push([r*Math.cos(a), r*Math.sin(a)]); }
+  return o;
+}
+/* Cápsula: rectángulo de L×W con los dos extremos redondeados, que es
+   la forma en que se corta un asa o una oreja. */
+function polyStadium(L, W, n){
+  const r=W/2, o=[]; n=n||16;
+  const x0=r, x1=Math.max(r, L-r);
+  for(let i=0;i<=n;i++){ const a=-Math.PI/2+Math.PI*i/n; o.push([x1+r*Math.cos(a), r+r*Math.sin(a)]); }
+  for(let i=0;i<=n;i++){ const a=Math.PI/2+Math.PI*i/n; o.push([x0+r*Math.cos(a), r+r*Math.sin(a)]); }
+  return o;
+}
+function polyRect(w,h){ return [[0,0],[w,0],[w,h],[0,h]]; }
+
+/* Sector plano de un tronco de cono: el desarrollo exacto. */
+function polyFrustum(dB, dT, h, n){
+  const r1=dB/2, r2=dT/2, dr=r1-r2;
+  const L=Math.hypot(dr,h);
+  n=n||80;
+  if(Math.abs(dr)<1e-4) return polyRect(2*Math.PI*r1, h);   // cilindro
+  const Ro=r1*L/dr, Ri=r2*L/dr, th=2*Math.PI*r1/Ro;
+  const o=[];
+  for(let i=0;i<=n;i++){ const a=-th/2+th*i/n; o.push([Ro*Math.sin(a), Ro*Math.cos(a)]); }
+  for(let i=n;i>=0;i--){ const a=-th/2+th*i/n; o.push([Ri*Math.sin(a), Ri*Math.cos(a)]); }
+  return o;
+}
+
+/* Longitud de una tira que forma un arco de cuerda c y altura h. */
+function archGripLen(c,h){
+  if(h<=0.01) return c;
+  const R=(c*c/4+h*h)/(2*h);
+  return 2*R*Math.asin(Math.min(1, c/(2*R)));
+}
+
+/* Disco para drapear una cúpula: su radio es el arco del meridiano,
+   así que al caer sobre el molde da la altura pedida. */
+function domeDiscRadius(dia,h){
+  const a=dia/2;
+  if(h<=0.05) return a;
+  const R=(a*a+h*h)/(2*h);
+  let al=Math.asin(Math.min(1,a/R));
+  if(h>R) al=Math.PI-al;
+  return R*al;
+}
+
+/* Recorrido real del asa entre los dos puntos de agarre, y dónde se
+   dobla. Portado del viejo sin tocar la matemática. */
+function strapPath2D(shape, A1, A2, L, outSign){
+  const dx=A2[0]-A1[0], dy=A2[1]-A1[1], d=Math.hypot(dx,dy);
+  if(!(L>d+0.05)) return {pts:[A1,A2], folds:[], ok:false, d};
+  const ux=dx/d, uy=dy/d;
+  let sx=-uy, sy=ux;
+  if((outSign>0&&sx<0)||(outSign<0&&sx>0)){sx=-sx;sy=-sy;}
+  const PT=(a,h)=>[A1[0]+ux*a+sx*h, A1[1]+uy*a+sy*h];
+  if(shape==='peak'){
+    const h=Math.sqrt((L/2)**2-(d/2)**2);
+    return {pts:[A1,PT(d/2,h),A2], folds:[L/2], ok:true, d};
+  }
+  if(shape==='square'){
+    const b=(L-d)/2;
+    return {pts:[A1,PT(0,b),PT(d,b),A2], folds:[b,b+d], ok:true, d};
+  }
+  if(shape==='hex'){
+    const tf=Math.max(0.35*d, d-(L-d));
+    const cos=(d-tf)/(L-tf);
+    if(cos>=1||cos<=0) return {pts:[A1,A2], folds:[], ok:false, d};
+    const l=(L-tf)/2, h=l*Math.sqrt(1-cos*cos), a1=l*cos;
+    return {pts:[A1,PT(a1,h),PT(a1+tf,h),A2], folds:[l,l+tf], ok:true, d};
+  }
+  if(shape==='wedge'){
+    const h=(L*L-d*d)/(2*L);
+    return {pts:[A1,PT(d,h),A2], folds:[L-h], ok:true, d};
+  }
+  // arco: arco de circunferencia de longitud exactamente L
+  let lo=1e-6, hi=Math.PI-1e-6;
+  for(let i=0;i<48;i++){ const th=(lo+hi)/2; (Math.sin(th)/th > d/L) ? lo=th : hi=th; }
+  const th=(lo+hi)/2;
+  return {pts:[A1,A2], folds:[], ok:true, d, arc:true};
+}
+
+/* Desarrollo del pico ajustado a la pared. Portado del viejo. */
+function spoutFittedDev(e){
+  const N=96;
+  const a=(e.angle||40)*Math.PI/180;
+  const yA=(P.h||20)*e.attach/100, Rw=wallRadiusAt(yA);
+  const r1=e.baseD/2, r2=e.tipD/2, L=e.len;
+  if(!(Rw>0)||L<=0.5) return null;
+
+  const u =[-Math.cos(a),0, Math.sin(a)];
+  const e1=[ Math.sin(a),0, Math.cos(a)];
+  const e2=[0,1,0];
+  const A =[-Rw,0,yA];
+
+  const hitWall=(Q,g)=>{
+    const qa=g[0]*g[0]+g[1]*g[1];
+    const qb=2*(Q[0]*g[0]+Q[1]*g[1]);
+    const qc=Q[0]*Q[0]+Q[1]*Q[1]-Rw*Rw;
+    const D=qb*qb-4*qa*qc; if(D<0||qa<1e-12) return null;
+    const sq=Math.sqrt(D), s1=(-qb-sq)/(2*qa), s2=(-qb+sq)/(2*qa);
+    return s1>1e-6?s1:(s2>1e-6?s2:null);
+  };
+
+  const out=[], seamIn=[], seamOut=[];
+  if(r1-r2>0.05){
+    const sinB=(r1-r2)/Math.sqrt((r1-r2)**2+L*L), cosB=Math.sqrt(1-sinB*sinB);
+    const sTip=r2/sinB;
+    const O=[A[0]+u[0]*(L*r1/(r1-r2)), A[1], A[2]+u[2]*(L*r1/(r1-r2))];
+    const sCut=[];
+    for(let i=0;i<=N;i++){
+      const ph=-Math.PI+2*Math.PI*i/N;
+      const g=[-cosB*u[0]+sinB*(Math.cos(ph)*e1[0]+Math.sin(ph)*e2[0]),
+               -cosB*u[1]+sinB*(Math.cos(ph)*e1[1]+Math.sin(ph)*e2[1]),
+               -cosB*u[2]+sinB*(Math.cos(ph)*e1[2]+Math.sin(ph)*e2[2])];
+      const s=hitWall(O,g); if(s===null||s<=sTip) return null;
+      sCut.push(s);
+    }
+    for(let i=0;i<=N;i++){ const th=(-Math.PI+2*Math.PI*i/N)*sinB;
+      out.push([sCut[i]*Math.sin(th), sCut[i]*Math.cos(th)]); }
+    for(let i=N;i>=0;i--){ const th=(-Math.PI+2*Math.PI*i/N)*sinB;
+      out.push([sTip*Math.sin(th), sTip*Math.cos(th)]); }
+    const thS=Math.PI*sinB;
+    seamIn.push([sTip*Math.sin(-thS),sTip*Math.cos(-thS)],[sCut[0]*Math.sin(-thS),sCut[0]*Math.cos(-thS)]);
+    seamOut.push([sTip*Math.sin(thS),sTip*Math.cos(thS)],[sCut[N]*Math.sin(thS),sCut[N]*Math.cos(thS)]);
+  }else{
+    const r=(r1+r2)/2;
+    const C=[A[0]+u[0]*L, A[1], A[2]+u[2]*L];
+    const tCut=[];
+    for(let i=0;i<=N;i++){
+      const ph=-Math.PI+2*Math.PI*i/N;
+      const T=[C[0]+r*(Math.cos(ph)*e1[0]+Math.sin(ph)*e2[0]),
+               C[1]+r*(Math.cos(ph)*e1[1]+Math.sin(ph)*e2[1]),
+               C[2]+r*(Math.cos(ph)*e1[2]+Math.sin(ph)*e2[2])];
+      const t=hitWall(T,[-u[0],-u[1],-u[2]]); if(t===null) return null;
+      tCut.push(t);
+    }
+    for(let i=0;i<=N;i++) out.push([(-Math.PI+2*Math.PI*i/N)*r, tCut[i]]);
+    for(let i=N;i>=0;i--) out.push([(-Math.PI+2*Math.PI*i/N)*r, 0]);
+    seamIn.push([-Math.PI*r,0],[-Math.PI*r,tCut[0]]);
+    seamOut.push([Math.PI*r,0],[Math.PI*r,tCut[N]]);
+  }
+  return {points:out, seams:[seamIn,seamOut], tipCirc:2*Math.PI*r2};
+}
+
+/* ── plantillas ────────────────────────────────────────────── */
+function elemTemplates(){
+  const sh = shrinkScale();
+  const esc = p => p.map(([x,y])=>[x*sh, y*sh]);
+  const out = [];
+  (P.elems||[]).forEach(e=>{
+    if(e.type==='strap'){
+      const H=P.h||20;
+      const yT=H*e.attachTop/100, yB=H*e.attachBot/100;
+      const sp=strapPath2D(e.shape||'arch', [wallRadiusAt(yT),yT], [wallRadiusAt(yB),yB], e.len, +1);
+      out.push({kind:'free', sub:'elem', label:'Strap handle', tkey:'pn.strap_handle',
+                poly:esc(polyStadium(e.len, e.wid)), count:e.qty||1,
+                folds:(sp.ok?sp.folds:[]).map(f=>f*sh),
+                aviso: sp.ok ? '' : 'pd.handle_short'});
+    }
+    if(e.type==='lug'){
+      out.push({kind:'free', sub:'elem', label:'Lug handle', tkey:'pn.lug_handle',
+                poly:esc(polyStadium(e.wid, e.hgt)), count:e.qty||2, folds:[]});
+    }
+    if(e.type==='footring'){
+      out.push({kind:'free', sub:'elem', label:'Foot ring', tkey:'pn.foot_ring',
+                poly:esc(polyRect(Math.PI*e.dia, e.hgt)), count:1, folds:[]});
+    }
+    if(e.type==='spout'){
+      const p=spoutFittedDev(e);
+      if(p) out.push({kind:'free', sub:'elem', label:'Spout', tkey:'pn.spout',
+                      poly:esc(p.points), count:1, folds:[],
+                      seams:p.seams.map(s=>esc(s))});
+      else  out.push({kind:'free', sub:'elem', label:'Spout', tkey:'pn.spout',
+                      poly:esc(polyFrustum(e.baseD, e.tipD, e.len)), count:1, folds:[],
+                      aviso:'pd.spout_flat'});
+    }
+    if(e.type==='knob'){
+      const s=e.shape||'disc';
+      if(s==='disc')
+        out.push({kind:'free', sub:'elem', label:'Knob disc', tkey:'pn.knob_disc',
+                  poly:esc(polyCircle(e.dia/2)), count:1, folds:[]});
+      else if(s==='dome')
+        out.push({kind:'free', sub:'elem', label:'Knob dome disc', tkey:'pn.knob_dome_disc',
+                  poly:esc(polyCircle(domeDiscRadius(e.dia, e.hgt))), count:1, folds:[]});
+      else if(s==='cylinder' || s==='cone'){
+        const dT = s==='cone' ? e.topD : e.dia;
+        out.push({kind:'free', sub:'elem', label:'Knob wall', tkey:'pn.knob_wall',
+                  poly:esc(polyFrustum(e.dia, dT, e.hgt)), count:1, folds:[]});
+        out.push({kind:'free', sub:'elem', label:'Knob cap', tkey:'pn.knob_cap',
+                  poly:esc(polyCircle(dT/2)), count:1, folds:[]});
+      }else{                               // arco o puente: una tira con dos pies
+        const L = s==='archgrip' ? archGripLen(e.span, e.hgt) : (e.span + 2*e.hgt);
+        out.push({kind:'free', sub:'elem', label:'Knob grip', tkey:'pn.knob_grip',
+                  poly:esc(polyStadium(L, e.wid)), count:1,
+                  folds: s==='bargrip' ? [e.hgt*sh, (e.hgt+e.span)*sh] : []});
+      }
+    }
+  });
   return out;
 }
 
@@ -2201,6 +2928,14 @@ function outline(t){
         L2(up,[up[0],up[1]-dl]);
         T2([lo[0], lo[1]+dl+0.45], String(i+1));
       }
+    }else if(t.sub==='elem'){
+      /* Un accesorio no lleva marcas de registro —no casa con ninguna
+         otra pieza por divisiones— pero sí las líneas de doblado, que
+         es donde se pliega la tira, y las costuras del pico. */
+      (t.folds||[]).forEach(fd=>{
+        L2([Math.min(...xs)+fd, Math.min(...ys)], [Math.min(...xs)+fd, Math.max(...ys)], true);
+      });
+      (t.seams||[]).forEach(sm=>{ if(sm.length>1) L2(sm[0], sm[1], true); });
     }else{
       // panel: eje y flecha de lado arriba, como en el trapecio
       const cx=(Math.min(...xs)+Math.max(...xs))/2;
@@ -2211,7 +2946,7 @@ function outline(t){
     }
     T2([(Math.min(...xs)+Math.max(...xs))/2,
         (Math.min(...ys)+Math.max(...ys))/2],
-       t.label.replace('Band ','B'), true);
+       t.sub==='elem' ? tplLabel(t) : t.label.replace('Band ','B'), true);
     return {pts:pts.map(sh), w, h, marks:m,
             deco:(t.deco||[]).map(s=>s.map(sh))};
   }
@@ -2304,8 +3039,12 @@ function tplDims(t){
   const f=v=>v.toFixed(1);
   if(t.kind==='free'){
     const xs=t.poly.map(q=>q[0]), ys=t.poly.map(q=>q[1]);
-    return f(Math.max(...xs)-Math.min(...xs))+' × '+
-           f(Math.max(...ys)-Math.min(...ys))+' cm · '+trPdf('pdf.tilt')+' '+
+    const med=f(Math.max(...xs)-Math.min(...xs))+' × '+
+              f(Math.max(...ys)-Math.min(...ys))+' cm';
+    /* Un accesorio no tiene inclinación de aro que contar; si lleva
+       copias, lo útil es saber cuántas hay que cortar. */
+    if(!t.tilt) return med + (t.count>1 ? '  ×'+t.count : '');
+    return med+' · '+trPdf('pdf.tilt')+' '+
            t.tilt.map(v=>(v>0?'+':'')+v.toFixed(0)+'°').join('/');
   }
   if(t.kind==='rect')   return f(t.w)+' × '+f(t.h)+' cm';
@@ -3068,6 +3807,7 @@ function designState(){
     bands:P.bands, sub:P.sub, sides:P.sides, wall:P.wall, tilts:P.tilts.slice(), deco:P.deco, strokes:P.strokes,
     joint:P.joint, allow:P.allow,
     clay:P.clay, shrink:P.shrink, paper:P.paper,
+    elems: (P.elems||[]).map(e=>({...e})),   // los accesorios viajan con el diseño
   };
 }
 
@@ -3080,6 +3820,10 @@ function applyState(s){
   ['sub','sides','wall','joint','allow','clay','shrink','paper','tilts','deco','strokes'].forEach(k=>{
     if(s[k]!==undefined && s[k]!==null) P[k]=s[k];
   });
+  /* Los accesorios se reponen con identificadores nuevos, para que el
+     contador no choque con los que ya hubiera en la sesión. */
+  P.elems = Array.isArray(s.elems) ? s.elems.map(e=>({...e, id:_elemSeq++})) : [];
+  if (window.ssRenderElems) window.ssRenderElems();
   syncSliders(); syncJoint();
   $('segP').querySelectorAll('button').forEach(b=>
     b.classList.toggle('on', b.dataset.p===P.paper));
@@ -3535,6 +4279,7 @@ function redraw(){
     { id:'size',  busca:['ui.height','ui.diameter','ui.wall','ui.folds','ui.faces'] },
     { id:'rings', busca:['ui.tilt_per_ring'] },
     { id:'joint', busca:['ui.joint','ui.allowance'] },
+    { id:'accessories', busca:['ui.accessories'] },
     { id:'templates', busca:[], vista:true },
   ];
   let ultimo = 'size';
@@ -3839,6 +4584,75 @@ cv.addEventListener('pointermove', e=>{
 cv.addEventListener('pointerleave', ()=>{
   if(view==='templates' && tplHover!==-1){ tplHover=-1; drawTemplates(); }
 });
+
+
+/* ── panel de accesorios ──────────────────────────────────────
+   Cada accesorio es una tarjeta con sus medidas. Se tocan los
+   números y las plantillas se rehacen, igual que con el cuerpo. */
+const ELEM_TIPOS = ['strap','lug','spout','knob','footring'];
+const ELEM_CAMPOS = {
+  strap:   [['shape','f.shape','sel:strap'],['len','f.length_cm',1,40,.5],['wid','f.strap_width',.5,8,.1],
+            ['qty','f.qty',1,8,1],['attachTop','f.attach_top',0,100,1],['attachBot','f.attach_bot',0,100,1]],
+  lug:     [['wid','f.width_cm',1,20,.5],['hgt','f.height_cm',.5,10,.1],['qty','f.qty',1,8,1],
+            ['attach','f.attach',0,100,1]],
+  spout:   [['baseD','f.base_dia',1,12,.1],['tipD','f.tip_dia',.3,10,.1],['len','f.length_cm',1,25,.5],
+            ['attach','f.attach',0,100,1],['angle','f.angle',0,80,1]],
+  knob:    [['shape','f.shape','sel:knob'],['dia','f.base_dia',.5,12,.1],['hgt','f.height_cm',.2,10,.1],
+            ['topD','f.top_dia',.2,10,.1],['span','f.span',.5,15,.1],['wid','f.strap_width',.3,6,.1]],
+  footring:[['dia','f.ring_dia',2,40,.5],['hgt','f.height_cm',.3,6,.1]],
+};
+const STRAP_SHAPES = ['arch','peak','square','hex','wedge'];
+const KNOB_SHAPES  = ['disc','dome','cylinder','cone','archgrip','bargrip'];
+
+function elemAdd(tipo){
+  P.elems.push({id:_elemSeq++, type:tipo, ...elemDefaults(tipo)});
+  renderElems(); redraw();
+}
+function elemDel(id){
+  P.elems = P.elems.filter(e=>e.id!==id);
+  renderElems(); redraw();
+}
+function elemSet(id, k, v){
+  const e = P.elems.find(x=>x.id===id); if(!e) return;
+  e[k] = (k==='shape') ? String(v) : (k==='qty' ? Math.max(1,Math.round(+v||1)) : (+v||0));
+  redraw();
+}
+function renderElems(){
+  const add = document.getElementById('elemAdd'), lista = document.getElementById('elemList');
+  if(!add || !lista) return;
+  add.innerHTML = ELEM_TIPOS.map(tp =>
+    '<button type="button" data-add="'+tp+'">+ '+tr('elem.'+tp)+'</button>').join('');
+  add.querySelectorAll('[data-add]').forEach(b =>
+    b.onclick = () => elemAdd(b.dataset.add));
+
+  if(!P.elems.length){
+    lista.innerHTML = '<p class="elem-empty">'+tr('elem.none_yet')+'</p>';
+    return;
+  }
+  lista.innerHTML = P.elems.map(e=>{
+    const campos = (ELEM_CAMPOS[e.type]||[]).map(cp=>{
+      const [k, clave, a, b, paso] = cp;
+      if(a === 'sel:strap' || a === 'sel:knob'){
+        const lista2 = a==='sel:strap' ? STRAP_SHAPES : KNOB_SHAPES;
+        const pre    = a==='sel:strap' ? 'strap.' : 'knob.';
+        return '<label>'+tr(clave)+'<select data-e="'+e.id+'" data-k="'+k+'">'+
+          lista2.map(s=>'<option value="'+s+'"'+(s===e[k]?' selected':'')+'>'+tr(pre+s)+'</option>').join('')+
+          '</select></label>';
+      }
+      return '<label>'+tr(clave)+'<input type="number" data-e="'+e.id+'" data-k="'+k+'" '+
+             'value="'+e[k]+'" min="'+a+'" max="'+b+'" step="'+paso+'" inputmode="decimal"></label>';
+    }).join('');
+    return '<div class="elem-card"><header>'+tr('elem.'+e.type)+
+           '<button type="button" data-del="'+e.id+'">'+tr('elem.remove')+'</button></header>'+
+           '<div class="elem-fields">'+campos+'</div></div>';
+  }).join('');
+  lista.querySelectorAll('[data-del]').forEach(b => b.onclick = () => elemDel(+b.dataset.del));
+  lista.querySelectorAll('[data-e]').forEach(f =>
+    f.oninput = () => elemSet(+f.dataset.e, f.dataset.k, f.value));
+}
+window.ssRenderElems = renderElems;
+
+renderElems();
 
 /* Idioma: lo último, con todo ya construido. */
 _i18nInit();
