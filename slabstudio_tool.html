@@ -453,14 +453,26 @@ body.rail-off .rail{ display:none }
   -webkit-appearance:none; margin:0 }
 .lab .num[type=number]{ -moz-appearance:textfield }
 .lab .u{ font:400 .62rem/1 var(--dz-mono); color:var(--dz-muted); margin-left:2px }
+
+/* El texto de cada etiqueta va envuelto para que al traducirlo no se
+   borre el campo numérico que vive en el mismo <span>. */
+.lab > i.lw{font-style:normal;}
+.sheet-foot .lang{
+  font:inherit; font-size:12px; color:var(--ink,#4a2418);
+  background:transparent; border:1px solid var(--line,#e0d7ce);
+  border-radius:999px; padding:5px 8px; cursor:pointer;
+}
+.sheet-foot .lang:hover{border-color:var(--tc,#b8552f);}
+[dir="rtl"] .rail{left:auto; right:0;}
+[dir="rtl"] .profile{right:auto; left:18px;}
 </style>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js" defer></script>
 </head>
 <body>
 
 
-<button type="button" class="railtab" id="railTab" aria-expanded="true" aria-controls="rail" title="Ocultar o mostrar las formas"><span class="ico"></span></button>
-<nav class="rail" id="rail" aria-label="Basic shapes"></nav>
+<button type="button" class="railtab" id="railTab" aria-expanded="true" aria-controls="rail" title="Hide or show the shapes" data-i18n-title="title.toggle_shapes"><span class="ico"></span></button>
+<nav class="rail" id="rail" aria-label="Basic shapes" data-i18n-aria-label="ui.basic_shapes"></nav>
 
 <div class="stage"><canvas id="view"></canvas></div>
 
@@ -471,99 +483,98 @@ body.rail-off .rail{ display:none }
       <ellipse cx="50" cy="26" rx="26" ry="10" stroke-dasharray="4 5"/>
       <path d="M24 26v48a26 10 0 0 0 52 0V26" stroke-dasharray="4 5"/>
     </svg>
-    <h1>Start from a shape</h1>
-    <p>Pick one of the basic forms on the left. You can sculpt its profile,
-       facet it and slice it into slab templates afterwards.</p>
+    <h1 data-i18n="ui.start_from_shape">Start from a shape</h1>
+    <p data-i18n="ui.empty_hint">Pick one of the basic forms on the left. You can sculpt its profile, facet it and slice it into slab templates afterwards.</p>
   </div>
 </div>
 
-<aside class="profile" id="profile" aria-label="Profile editor">
+<aside class="profile" id="profile" aria-label="Profile editor" data-i18n-aria-label="ui.profile_editor">
   <header>
-    <h4>Profile</h4>
+    <h4 data-i18n="ui.profile">Profile</h4>
     <span id="pInfo">—</span>
     <span class="phist">
-      <button type="button" id="bUndo" title="Atrás" disabled>↶</button>
-      <button type="button" id="bRedo" title="Adelante" disabled>↷</button>
-      <button type="button" id="bPMin" title="Ocultar o mostrar el perfil">–</button>
+      <button type="button" id="bUndo" title="Undo" data-i18n-title="title.undo" disabled>↶</button>
+      <button type="button" id="bRedo" title="Redo" data-i18n-title="title.redo" disabled>↷</button>
+      <button type="button" id="bPMin" title="Hide or show the profile" data-i18n-title="title.toggle_profile">–</button>
     </span>
   </header>
   <canvas id="pcv"></canvas>
   <div class="ptlist" id="ptList"></div>
-  <p class="phint" id="phint">Drag a point · double-click to add · right-click to remove</p>
+  <p class="phint" id="phint" data-i18n="hint.profile_mouse">Drag a point · double-click to add · right-click to remove</p>
 </aside>
 
 <div class="tools" id="tools">
-  <button class="round" id="bFit"  title="Fit to view">⤢</button>
-  <button class="round" id="bSpin" title="Auto-rotate">↻</button>
+  <button class="round" id="bFit"  title="Fit to view" data-i18n-title="title.fit">⤢</button>
+  <button class="round" id="bSpin" title="Auto-rotate" data-i18n-title="title.autorotate">↻</button>
 </div>
 <!-- Ver 3D o perfil, como en SlipForm. En pantalla ancha los dos caben
      a la vez, así que esto sólo manda cuando no caben. -->
-<div class="vswitch" id="vswitch" role="tablist" aria-label="View">
+<div class="vswitch" id="vswitch" role="tablist" aria-label="View" data-i18n-aria-label="ui.view">
   <button type="button" role="tab" data-v="3d" class="on">3D</button>
-  <button type="button" role="tab" data-v="profile">Profile</button>
+  <button type="button" role="tab" data-v="profile" data-i18n="ui.profile">Profile</button>
 </div>
 
 
-<section class="sheet" id="sheet" aria-label="Shape settings">
-  <button type="button" class="grab" id="grab" aria-expanded="true" aria-controls="sheetBody" title="Ocultar o mostrar los ajustes"><span class="bar"></span><span class="peek" id="grabPeek"></span></button>
+<section class="sheet" id="sheet" aria-label="Shape settings" data-i18n-aria-label="ui.shape_settings">
+  <button type="button" class="grab" id="grab" aria-expanded="true" aria-controls="sheetBody" title="Hide or show the settings" data-i18n-title="title.toggle_settings"><span class="bar"></span><span class="peek" id="grabPeek"></span></button>
   <div class="sheet-body">
-    <div class="tabs" id="tabs" role="tablist" aria-label="Ajustes"></div>
+    <div class="tabs" id="tabs" role="tablist" aria-label="Settings" data-i18n-aria-label="ui.settings"></div>
     <div class="controls" id="controls">
       <label class="ctrl">
-        <span class="lab">Height <input class="num" id="nvH" type="number" min="2" max="80" step="0.5" inputmode="decimal" data-sl="rH" data-u="cm"><b id="vH" hidden></b></span>
+        <span class="lab"><i class="lw" data-i18n="ui.height">Height</i> <input class="num" id="nvH" type="number" min="2" max="80" step="0.5" inputmode="decimal" data-sl="rH" data-u="cm"><b id="vH" hidden></b></span>
         <input type="range" id="rH" min="3" max="45" step="0.5">
       </label>
       <label class="ctrl">
-        <span class="lab">Diameter <input class="num" id="nvD" type="number" min="2" max="60" step="0.5" inputmode="decimal" data-sl="rD" data-u="cm"><b id="vD" hidden></b></span>
+        <span class="lab"><i class="lw" data-i18n="ui.diameter">Diameter</i> <input class="num" id="nvD" type="number" min="2" max="60" step="0.5" inputmode="decimal" data-sl="rD" data-u="cm"><b id="vD" hidden></b></span>
         <input type="range" id="rD" min="4" max="50" step="0.5">
       </label>
       <label class="ctrl">
-        <span class="lab">Wall <input class="num" id="nvW" type="number" min="0.5" max="1.5" step="0.1" inputmode="decimal" data-sl="rW" data-u="cm"><b id="vW" hidden></b></span>
+        <span class="lab"><i class="lw" data-i18n="ui.wall">Wall</i> <input class="num" id="nvW" type="number" min="0.5" max="1.5" step="0.1" inputmode="decimal" data-sl="rW" data-u="cm"><b id="vW" hidden></b></span>
         <input type="range" id="rW" min="0.5" max="1.5" step="0.1">
       </label>
       <label class="ctrl">
-        <span class="lab">Folds <input class="num" id="nvB" type="number" min="1" max="6" step="1" inputmode="decimal" data-sl="rB" data-u=""><b id="vB" hidden></b></span>
+        <span class="lab"><i class="lw" data-i18n="ui.folds">Folds</i> <input class="num" id="nvB" type="number" min="1" max="6" step="1" inputmode="decimal" data-sl="rB" data-u=""><b id="vB" hidden></b></span>
         <input type="range" id="rB" min="1" max="6" step="1">
       </label>
       <label class="ctrl">
-        <span class="lab">Faces <input class="num" id="nvS" type="number" min="0" max="24" step="1" inputmode="decimal" data-sl="rS" data-u=""><b id="vS" hidden></b></span>
+        <span class="lab"><i class="lw" data-i18n="ui.faces">Faces</i> <input class="num" id="nvS" type="number" min="0" max="24" step="1" inputmode="decimal" data-sl="rS" data-u=""><b id="vS" hidden></b></span>
         <input type="range" id="rS" min="0" max="24" step="1">
       </label>
       <label class="ctrl">
-        <span class="lab">Clay</span>
+        <span class="lab" data-i18n="ui.clay">Clay</span>
         <select id="selC" class="sel">
-          <option value="Stoneware">Stoneware</option>
-          <option value="Earthenware">Earthenware</option>
-          <option value="Porcelain">Porcelain</option>
-          <option value="Terracotta">Terracotta</option>
-          <option value="Raku">Raku</option>
-          <option value="Custom">Custom</option>
+          <option value="Stoneware" data-i18n="clay.stoneware">Stoneware</option>
+          <option value="Earthenware" data-i18n="clay.earthenware">Earthenware</option>
+          <option value="Porcelain" data-i18n="clay.porcelain">Porcelain</option>
+          <option value="Terracotta" data-i18n="clay.terracotta">Terracotta</option>
+          <option value="Raku" data-i18n="clay.raku">Raku</option>
+          <option value="Custom" data-i18n="ui.custom">Custom</option>
         </select>
       </label>
       <label class="ctrl">
-        <span class="lab">Shrinkage <input class="num" id="nvK" type="number" min="0" max="20" step="0.5" inputmode="decimal" data-sl="rK" data-u="%"><b id="vK" hidden></b></span>
+        <span class="lab"><i class="lw" data-i18n="ui.shrinkage">Shrinkage</i> <input class="num" id="nvK" type="number" min="0" max="20" step="0.5" inputmode="decimal" data-sl="rK" data-u="%"><b id="vK" hidden></b></span>
         <input type="range" id="rK" min="0" max="20" step="0.5">
       </label>
       <div class="ctrl" style="grid-column:1/-1">
-        <span class="lab">Tilt per ring <b id="vT">—</b></span>
+        <span class="lab"><i class="lw" data-i18n="ui.tilt_per_ring">Tilt per ring</i> <b id="vT">—</b></span>
         <div class="tilts" id="tiltRow"></div>
       </div>
       <div class="ctrl">
-        <span class="lab">Joint</span>
+        <span class="lab" data-i18n="ui.joint">Joint</span>
         <div class="seg" id="segJ">
-          <button type="button" data-j="butt" class="on">Butt</button>
-          <button type="button" data-j="lap">Lap</button>
-          <button type="button" data-j="mitre">Mitre</button>
+          <button type="button" data-j="butt" class="on" data-i18n="ui.butt">Butt</button>
+          <button type="button" data-j="lap" data-i18n="ui.lap">Lap</button>
+          <button type="button" data-j="mitre" data-i18n="ui.mitre">Mitre</button>
         </div>
       </div>
       <label class="ctrl" id="ctrlA">
-        <span class="lab">Allowance <input class="num" id="nvA" type="number" min="0" max="30" step="1" inputmode="decimal" data-sl="rA" data-u="mm"><b id="vA" hidden></b></span>
+        <span class="lab"><i class="lw" data-i18n="ui.allowance">Allowance</i> <input class="num" id="nvA" type="number" min="0" max="30" step="1" inputmode="decimal" data-sl="rA" data-u="mm"><b id="vA" hidden></b></span>
         <input type="range" id="rA" min="0" max="20" step="1">
       </label>
     </div>
   </div>
   <footer class="sheet-foot">
-    <span class="hint" id="sHint">Drag to orbit · wheel to zoom</span>
+    <span class="hint" id="sHint" data-i18n="hint.orbit">Drag to orbit · wheel to zoom</span>
     <div class="paper" id="paperBox" style="display:none">
       <div class="seg" id="segP">
         <button type="button" data-p="A4" class="on">A4</button>
@@ -571,13 +582,14 @@ body.rail-off .rail{ display:none }
       </div>
       <button class="ghost" id="bPDF">PDF</button>
       <button class="ghost" id="bSVG">SVG</button>
-      <button class="ghost" id="bLaser">Laser</button>
+      <button class="ghost" id="bLaser" data-i18n="ui.laser">Laser</button>
       <button class="ghost" id="bTF">TransForm →</button>
     </div>
-    <button class="ghost" id="bClear">← Change shape</button>
-    <button class="ghost" id="bShare">Share</button>
-    <button class="ghost" id="bSave">Save</button>
-    <button class="go" id="bGo">Continue →</button>
+    <button class="ghost" id="bClear" data-i18n="ui.change_shape">← Change shape</button>
+    <button class="ghost" id="bShare" data-i18n="ui.share">Share</button>
+    <button class="ghost" id="bSave" data-i18n="ui.save">Save</button>
+    <select id="langSelect" class="lang" aria-label="Language" data-i18n-aria-label="ui.language"></select>
+    <button class="go" id="bGo" data-i18n="ui.continue">Continue →</button>
   </footer>
 </section>
 
@@ -634,6 +646,705 @@ const GROUPS = [
 ];
 const ALL = GROUPS.flatMap(g=>g.items);
 
+
+/* ══════════════════════════════════════════════════════════════
+   IDIOMAS
+
+   Mismo motor que el asistente viejo, para que las dos herramientas
+   se comporten igual: data-i18n en el marcado, tr() en el código y el
+   idioma guardado en slabstudio_lang, que es la clave que comparten
+   todas las herramientas Diablo.
+   ══════════════════════════════════════════════════════════════ */
+const I18N_EN = {
+"ui.start_from_shape": "Start from a shape",
+"ui.change_shape": "← Change shape",
+"ui.continue": "Continue →",
+"ui.back_to_shape": "Back to shape ←",
+"ui.settings": "Settings",
+"ui.view": "View",
+"ui.basic_shapes": "Basic shapes",
+"ui.profile_editor": "Profile editor",
+"ui.shape_settings": "Shape settings",
+"ui.language": "Language",
+"ui.empty_hint": "Pick one of the basic forms on the left. You can sculpt its profile, facet it and slice it into slab templates afterwards.",
+"ui.clay": "Clay",
+"ui.shrinkage": "Shrinkage",
+"ui.size": "Size",
+"ui.height": "Height",
+"ui.diameter": "Diameter",
+"ui.wall": "Wall",
+"ui.faces": "Faces",
+"ui.round": "Round",
+"ui.folds": "Folds",
+"ui.rings": "Rings",
+"ui.tilt_per_ring": "Tilt per ring",
+"ui.joint": "Joint",
+"ui.allowance": "Allowance",
+"ui.lap": "Lap",
+"ui.butt": "Butt",
+"ui.mitre": "Mitre",
+"ui.templates": "Templates",
+"ui.profile": "Profile",
+"ui.save": "Save",
+"ui.share": "Share",
+"ui.custom": "Custom",
+"ui.piece": "Piece",
+"ui.band": "Band",
+"ui.base": "Base",
+"ui.laser": "Laser",
+"cat.vessels": "Vessels",
+"cat.geometric": "Geometric",
+"shape.vase": "Vase",
+"shape.bowl": "Bowl",
+"shape.cup": "Cup",
+"shape.teapot": "Teapot",
+"shape.bottle": "Bottle",
+"shape.plate": "Plate",
+"shape.cylinder": "Cylinder",
+"shape.cone": "Cone",
+"shape.sphere": "Sphere",
+"shape.dome": "Dome",
+"shape.cube": "Cube",
+"shape.pyramid": "Pyramid",
+"shape.prism": "Prism",
+"shape.barrel": "Barrel",
+"shape.flare": "Flare",
+"shape.waist": "Waist",
+"clay.stoneware": "Stoneware",
+"clay.earthenware": "Earthenware",
+"clay.porcelain": "Porcelain",
+"clay.terracotta": "Terracotta",
+"clay.raku": "Raku",
+"hint.orbit": "Drag to orbit · wheel to zoom",
+"hint.profile_mouse": "Drag a point · double-click to add · right-click to remove",
+"hint.profile_touch": "Drag a point · tap the curve to add · hold to remove",
+"title.undo": "Undo",
+"title.redo": "Redo",
+"title.autorotate": "Auto-rotate",
+"title.fit": "Fit to view",
+"title.toggle_profile": "Hide or show the profile",
+"title.toggle_shapes": "Hide or show the shapes",
+"title.toggle_settings": "Hide or show the settings",
+"msg.could_not_load_shape": "Could not load that shape",
+"msg.could_not_save": "Could not save: ",
+"msg.link_copied": "Link copied — it carries the whole design, no account needed",
+"msg.link_in_bar": "Link is in the address bar — copy it from there",
+"msg.name_this_shape": "Name this shape",
+"msg.nothing_to_send": "Nothing to send yet",
+"msg.sign_in_to_save": "Sign in to save to your library",
+"msg.library_limit": "Library limit reached on your plan",
+"msg.pdf_loading": "PDF library still loading — try again in a moment",
+"msg.allow_popups": "Allow pop-ups for this site to open TransForm",
+"msg.sent_surfaces": "Sent {n} surfaces to TransForm",
+"pdf.flat_pieces": "Flat pieces, measured on the mid surface of the slab",
+"pdf.laser_legend": "Laser SVG: red cuts · blue scores · black engraves",
+"pdf.svg_scale": "SVG at 1:1 in millimetres",
+"pdf.tape_guides": "tape along the dashed guides",
+"pdf.row": "row",
+"pdf.col": "col",
+"pdf.drawn_1_1": "joints · drawn 1:1 in mm",
+"pdf.tilt": "tilt",
+"pdf.sides": "sides",
+"pdf.edge": "edge",
+"pdf.bevel": "bevel",
+"pdf.gon": "-gon",
+"pdf.lap_mm": "lap {n} mm",
+"pdf.scale_on": "1:1 on {paper}",
+"pdf.wall": "wall",
+"pdf.shrinkage_pct": "{pct}% shrinkage",
+"pdf.cut_oversize": "cut {pct}% oversize for {clay}"
+};
+const I18N = {
+"es": {
+"ui.start_from_shape": "Empieza por una forma",
+"ui.change_shape": "← Cambiar de forma",
+"ui.continue": "Continuar →",
+"ui.back_to_shape": "← Volver a la forma",
+"ui.settings": "Ajustes",
+"ui.view": "Vista",
+"ui.basic_shapes": "Formas básicas",
+"ui.profile_editor": "Editor de perfil",
+"ui.shape_settings": "Ajustes de la forma",
+"ui.language": "Idioma",
+"ui.empty_hint": "Elige una de las formas básicas de la izquierda. Después puedes esculpir su perfil, facetarla y partirla en plantillas de plancha.",
+"ui.clay": "Arcilla",
+"ui.shrinkage": "Contracción",
+"ui.size": "Tamaño",
+"ui.height": "Altura",
+"ui.diameter": "Diámetro",
+"ui.wall": "Pared",
+"ui.faces": "Caras",
+"ui.round": "Redonda",
+"ui.folds": "Pliegues",
+"ui.rings": "Aros",
+"ui.tilt_per_ring": "Inclinación por aro",
+"ui.joint": "Unión",
+"ui.allowance": "Solape",
+"ui.lap": "Solapada",
+"ui.butt": "A tope",
+"ui.mitre": "A inglete",
+"ui.templates": "Plantillas",
+"ui.profile": "Perfil",
+"ui.save": "Guardar",
+"ui.share": "Compartir",
+"ui.custom": "Personalizada",
+"ui.piece": "Pieza",
+"ui.band": "Banda",
+"ui.base": "Base",
+"ui.laser": "Láser",
+"cat.vessels": "Recipientes",
+"cat.geometric": "Geométricas",
+"shape.vase": "Jarrón",
+"shape.bowl": "Cuenco",
+"shape.cup": "Taza",
+"shape.teapot": "Tetera",
+"shape.bottle": "Botella",
+"shape.plate": "Plato",
+"shape.cylinder": "Cilindro",
+"shape.cone": "Cono",
+"shape.sphere": "Esfera",
+"shape.dome": "Cúpula",
+"shape.cube": "Cubo",
+"shape.pyramid": "Pirámide",
+"shape.prism": "Prisma",
+"shape.barrel": "Barril",
+"shape.flare": "Abocinada",
+"shape.waist": "Entallada",
+"clay.stoneware": "Gres",
+"clay.earthenware": "Loza",
+"clay.porcelain": "Porcelana",
+"clay.terracotta": "Terracota",
+"clay.raku": "Raku",
+"hint.orbit": "Arrastra para girar · rueda para acercar",
+"hint.profile_mouse": "Arrastra un punto · doble clic para añadir · clic derecho para quitar",
+"hint.profile_touch": "Arrastra un punto · toca la curva para añadir · mantén pulsado para quitar",
+"title.undo": "Atrás",
+"title.redo": "Adelante",
+"title.autorotate": "Girar solo",
+"title.fit": "Encajar en pantalla",
+"title.toggle_profile": "Ocultar o mostrar el perfil",
+"title.toggle_shapes": "Ocultar o mostrar las formas",
+"title.toggle_settings": "Ocultar o mostrar los ajustes",
+"msg.could_not_load_shape": "No se pudo cargar esa forma",
+"msg.could_not_save": "No se pudo guardar: ",
+"msg.link_copied": "Enlace copiado — lleva el diseño entero, sin necesidad de cuenta",
+"msg.link_in_bar": "El enlace está en la barra de direcciones — cópialo de ahí",
+"msg.name_this_shape": "Ponle nombre a esta forma",
+"msg.nothing_to_send": "Todavía no hay nada que enviar",
+"msg.sign_in_to_save": "Inicia sesión para guardar en tu biblioteca",
+"msg.library_limit": "Llegaste al límite de la biblioteca en tu plan",
+"msg.pdf_loading": "La librería de PDF aún se está cargando — inténtalo en un momento",
+"msg.allow_popups": "Permite las ventanas emergentes de este sitio para abrir TransForm",
+"msg.sent_surfaces": "{n} superficies enviadas a TransForm",
+"pdf.flat_pieces": "Piezas planas, medidas en la superficie media de la plancha",
+"pdf.laser_legend": "SVG para láser: rojo corta · azul marca · negro graba",
+"pdf.svg_scale": "SVG a escala 1:1 en milímetros",
+"pdf.tape_guides": "pega siguiendo las guías punteadas",
+"pdf.row": "fila",
+"pdf.col": "col",
+"pdf.drawn_1_1": "uniones · dibujado 1:1 en mm",
+"pdf.tilt": "inclinación",
+"pdf.sides": "lados",
+"pdf.edge": "canto",
+"pdf.bevel": "bisel",
+"pdf.gon": " lados",
+"pdf.lap_mm": "solape {n} mm",
+"pdf.scale_on": "1:1 en {paper}",
+"pdf.wall": "pared",
+"pdf.shrinkage_pct": "{pct}% de contracción",
+"pdf.cut_oversize": "corte {pct}% más grande para {clay}"
+},
+"fr": {
+"ui.start_from_shape": "Partir d'une forme",
+"ui.change_shape": "← Changer de forme",
+"ui.continue": "Continuer →",
+"ui.back_to_shape": "← Retour à la forme",
+"ui.settings": "Réglages",
+"ui.view": "Vue",
+"ui.basic_shapes": "Formes de base",
+"ui.profile_editor": "Éditeur de profil",
+"ui.shape_settings": "Réglages de la forme",
+"ui.language": "Langue",
+"ui.empty_hint": "Choisissez l'une des formes de base à gauche. Vous pourrez ensuite sculpter son profil, la faceter et la découper en gabarits de plaque.",
+"ui.clay": "Argile",
+"ui.shrinkage": "Retrait",
+"ui.size": "Taille",
+"ui.height": "Hauteur",
+"ui.diameter": "Diamètre",
+"ui.wall": "Paroi",
+"ui.faces": "Faces",
+"ui.round": "Ronde",
+"ui.folds": "Plis",
+"ui.rings": "Anneaux",
+"ui.tilt_per_ring": "Inclinaison par anneau",
+"ui.joint": "Assemblage",
+"ui.allowance": "Recouvrement",
+"ui.lap": "À recouvrement",
+"ui.butt": "Bout à bout",
+"ui.mitre": "En onglet",
+"ui.templates": "Gabarits",
+"ui.profile": "Profil",
+"ui.save": "Enregistrer",
+"ui.share": "Partager",
+"ui.custom": "Personnalisée",
+"ui.piece": "Pièce",
+"ui.band": "Bande",
+"ui.base": "Base",
+"ui.laser": "Laser",
+"cat.vessels": "Récipients",
+"cat.geometric": "Géométriques",
+"shape.vase": "Vase",
+"shape.bowl": "Bol",
+"shape.cup": "Tasse",
+"shape.teapot": "Théière",
+"shape.bottle": "Bouteille",
+"shape.plate": "Assiette",
+"shape.cylinder": "Cylindre",
+"shape.cone": "Cône",
+"shape.sphere": "Sphère",
+"shape.dome": "Dôme",
+"shape.cube": "Cube",
+"shape.pyramid": "Pyramide",
+"shape.prism": "Prisme",
+"shape.barrel": "Tonneau",
+"shape.flare": "Évasée",
+"shape.waist": "Resserrée",
+"clay.stoneware": "Grès",
+"clay.earthenware": "Faïence",
+"clay.porcelain": "Porcelaine",
+"clay.terracotta": "Terre cuite",
+"clay.raku": "Raku",
+"hint.orbit": "Glissez pour pivoter · molette pour zoomer",
+"hint.profile_mouse": "Glissez un point · double-clic pour ajouter · clic droit pour retirer",
+"hint.profile_touch": "Glissez un point · touchez la courbe pour ajouter · maintenez pour retirer",
+"title.undo": "Annuler",
+"title.redo": "Rétablir",
+"title.autorotate": "Rotation auto",
+"title.fit": "Ajuster à l'écran",
+"title.toggle_profile": "Masquer ou afficher le profil",
+"title.toggle_shapes": "Masquer ou afficher les formes",
+"title.toggle_settings": "Masquer ou afficher les réglages",
+"msg.could_not_load_shape": "Impossible de charger cette forme",
+"msg.could_not_save": "Enregistrement impossible : ",
+"msg.link_copied": "Lien copié — il contient tout le dessin, sans compte",
+"msg.link_in_bar": "Le lien est dans la barre d'adresse — copiez-le depuis là",
+"msg.name_this_shape": "Nommez cette forme",
+"msg.nothing_to_send": "Rien à envoyer pour l'instant",
+"msg.sign_in_to_save": "Connectez-vous pour enregistrer dans votre bibliothèque",
+"msg.library_limit": "Limite de la bibliothèque atteinte pour votre forfait",
+"msg.pdf_loading": "La bibliothèque PDF charge encore — réessayez dans un instant",
+"msg.allow_popups": "Autorisez les fenêtres pop-up de ce site pour ouvrir TransForm",
+"msg.sent_surfaces": "{n} surfaces envoyées vers TransForm",
+"pdf.flat_pieces": "Pièces à plat, mesurées sur la surface moyenne de la plaque",
+"pdf.laser_legend": "SVG laser : rouge coupe · bleu rainure · noir grave",
+"pdf.svg_scale": "SVG à l'échelle 1:1 en millimètres",
+"pdf.tape_guides": "collez le long des repères pointillés",
+"pdf.row": "ligne",
+"pdf.col": "col",
+"pdf.drawn_1_1": "assemblages · dessiné à 1:1 en mm",
+"pdf.tilt": "inclinaison",
+"pdf.sides": "côtés",
+"pdf.edge": "chant",
+"pdf.bevel": "biseau",
+"pdf.gon": "-gone",
+"pdf.lap_mm": "recouvrement {n} mm",
+"pdf.scale_on": "1:1 sur {paper}",
+"pdf.wall": "paroi",
+"pdf.shrinkage_pct": "{pct}% de retrait",
+"pdf.cut_oversize": "coupe {pct}% plus grande pour {clay}"
+},
+"pt": {
+"ui.start_from_shape": "Começa por uma forma",
+"ui.change_shape": "← Mudar de forma",
+"ui.continue": "Continuar →",
+"ui.back_to_shape": "← Voltar à forma",
+"ui.settings": "Ajustes",
+"ui.view": "Vista",
+"ui.basic_shapes": "Formas básicas",
+"ui.profile_editor": "Editor de perfil",
+"ui.shape_settings": "Ajustes da forma",
+"ui.language": "Idioma",
+"ui.empty_hint": "Escolhe uma das formas básicas à esquerda. Depois podes esculpir o seu perfil, facetá-la e dividi-la em moldes de placa.",
+"ui.clay": "Argila",
+"ui.shrinkage": "Retração",
+"ui.size": "Tamanho",
+"ui.height": "Altura",
+"ui.diameter": "Diâmetro",
+"ui.wall": "Parede",
+"ui.faces": "Faces",
+"ui.round": "Redonda",
+"ui.folds": "Dobras",
+"ui.rings": "Anéis",
+"ui.tilt_per_ring": "Inclinação por anel",
+"ui.joint": "União",
+"ui.allowance": "Sobreposição",
+"ui.lap": "Sobreposta",
+"ui.butt": "De topo",
+"ui.mitre": "Em meia-esquadria",
+"ui.templates": "Moldes",
+"ui.profile": "Perfil",
+"ui.save": "Guardar",
+"ui.share": "Partilhar",
+"ui.custom": "Personalizada",
+"ui.piece": "Peça",
+"ui.band": "Faixa",
+"ui.base": "Base",
+"ui.laser": "Laser",
+"cat.vessels": "Recipientes",
+"cat.geometric": "Geométricas",
+"shape.vase": "Vaso",
+"shape.bowl": "Tigela",
+"shape.cup": "Xícara",
+"shape.teapot": "Bule",
+"shape.bottle": "Garrafa",
+"shape.plate": "Prato",
+"shape.cylinder": "Cilindro",
+"shape.cone": "Cone",
+"shape.sphere": "Esfera",
+"shape.dome": "Cúpula",
+"shape.cube": "Cubo",
+"shape.pyramid": "Pirâmide",
+"shape.prism": "Prisma",
+"shape.barrel": "Barril",
+"shape.flare": "Evasada",
+"shape.waist": "Estreitada",
+"clay.stoneware": "Grés",
+"clay.earthenware": "Faiança",
+"clay.porcelain": "Porcelana",
+"clay.terracotta": "Terracota",
+"clay.raku": "Raku",
+"hint.orbit": "Arrasta para girar · roda para aproximar",
+"hint.profile_mouse": "Arrasta um ponto · duplo clique para adicionar · clique direito para remover",
+"hint.profile_touch": "Arrasta um ponto · toca na curva para adicionar · mantém premido para remover",
+"title.undo": "Desfazer",
+"title.redo": "Refazer",
+"title.autorotate": "Girar sozinho",
+"title.fit": "Ajustar ao ecrã",
+"title.toggle_profile": "Ocultar ou mostrar o perfil",
+"title.toggle_shapes": "Ocultar ou mostrar as formas",
+"title.toggle_settings": "Ocultar ou mostrar os ajustes",
+"msg.could_not_load_shape": "Não foi possível carregar essa forma",
+"msg.could_not_save": "Não foi possível guardar: ",
+"msg.link_copied": "Link copiado — leva o desenho inteiro, sem precisar de conta",
+"msg.link_in_bar": "O link está na barra de endereços — copia-o de lá",
+"msg.name_this_shape": "Dá um nome a esta forma",
+"msg.nothing_to_send": "Ainda não há nada para enviar",
+"msg.sign_in_to_save": "Inicia sessão para guardar na tua biblioteca",
+"msg.library_limit": "Chegaste ao limite da biblioteca no teu plano",
+"msg.pdf_loading": "A biblioteca de PDF ainda está a carregar — tenta daqui a pouco",
+"msg.allow_popups": "Permite os pop-ups deste site para abrir o TransForm",
+"msg.sent_surfaces": "{n} superfícies enviadas para o TransForm",
+"pdf.flat_pieces": "Peças planas, medidas na superfície média da placa",
+"pdf.laser_legend": "SVG para laser: vermelho corta · azul marca · preto grava",
+"pdf.svg_scale": "SVG à escala 1:1 em milímetros",
+"pdf.tape_guides": "cola seguindo as guias tracejadas",
+"pdf.row": "linha",
+"pdf.col": "col",
+"pdf.drawn_1_1": "uniões · desenhado 1:1 em mm",
+"pdf.tilt": "inclinação",
+"pdf.sides": "lados",
+"pdf.edge": "canto",
+"pdf.bevel": "bisel",
+"pdf.gon": "-gono",
+"pdf.lap_mm": "sobreposição {n} mm",
+"pdf.scale_on": "1:1 em {paper}",
+"pdf.wall": "parede",
+"pdf.shrinkage_pct": "{pct}% de retração",
+"pdf.cut_oversize": "corte {pct}% maior para {clay}"
+},
+"ru": {
+"ui.start_from_shape": "Начните с формы",
+"ui.change_shape": "← Сменить форму",
+"ui.continue": "Далее →",
+"ui.back_to_shape": "← К форме",
+"ui.settings": "Настройки",
+"ui.view": "Вид",
+"ui.basic_shapes": "Основные формы",
+"ui.profile_editor": "Редактор профиля",
+"ui.shape_settings": "Настройки формы",
+"ui.language": "Язык",
+"ui.empty_hint": "Выберите одну из основных форм слева. Потом можно вылепить профиль, огранить её и разрезать на шаблоны пласта.",
+"ui.clay": "Глина",
+"ui.shrinkage": "Усадка",
+"ui.size": "Размер",
+"ui.height": "Высота",
+"ui.diameter": "Диаметр",
+"ui.wall": "Стенка",
+"ui.faces": "Грани",
+"ui.round": "Круглая",
+"ui.folds": "Сгибы",
+"ui.rings": "Кольца",
+"ui.tilt_per_ring": "Наклон кольца",
+"ui.joint": "Соединение",
+"ui.allowance": "Припуск",
+"ui.lap": "Внахлёст",
+"ui.butt": "Встык",
+"ui.mitre": "Под углом",
+"ui.templates": "Шаблоны",
+"ui.profile": "Профиль",
+"ui.save": "Сохранить",
+"ui.share": "Поделиться",
+"ui.custom": "Своя",
+"ui.piece": "Изделие",
+"ui.band": "Полоса",
+"ui.base": "Основание",
+"ui.laser": "Лазер",
+"cat.vessels": "Сосуды",
+"cat.geometric": "Геометрические",
+"shape.vase": "Ваза",
+"shape.bowl": "Чаша",
+"shape.cup": "Чашка",
+"shape.teapot": "Чайник",
+"shape.bottle": "Бутыль",
+"shape.plate": "Тарелка",
+"shape.cylinder": "Цилиндр",
+"shape.cone": "Конус",
+"shape.sphere": "Сфера",
+"shape.dome": "Купол",
+"shape.cube": "Куб",
+"shape.pyramid": "Пирамида",
+"shape.prism": "Призма",
+"shape.barrel": "Бочка",
+"shape.flare": "Расширяющаяся",
+"shape.waist": "Сужающаяся",
+"clay.stoneware": "Каменная масса",
+"clay.earthenware": "Майолика",
+"clay.porcelain": "Фарфор",
+"clay.terracotta": "Терракота",
+"clay.raku": "Раку",
+"hint.orbit": "Перетаскивайте, чтобы вращать · колесо — масштаб",
+"hint.profile_mouse": "Перетащите точку · двойной щелчок — добавить · правый щелчок — убрать",
+"hint.profile_touch": "Перетащите точку · коснитесь кривой, чтобы добавить · удержание — убрать",
+"title.undo": "Отменить",
+"title.redo": "Вернуть",
+"title.autorotate": "Автоповорот",
+"title.fit": "Вписать в экран",
+"title.toggle_profile": "Скрыть или показать профиль",
+"title.toggle_shapes": "Скрыть или показать формы",
+"title.toggle_settings": "Скрыть или показать настройки",
+"msg.could_not_load_shape": "Не удалось загрузить эту форму",
+"msg.could_not_save": "Не удалось сохранить: ",
+"msg.link_copied": "Ссылка скопирована — в ней весь проект, аккаунт не нужен",
+"msg.link_in_bar": "Ссылка в адресной строке — скопируйте её оттуда",
+"msg.name_this_shape": "Назовите эту форму",
+"msg.nothing_to_send": "Пока нечего отправлять",
+"msg.sign_in_to_save": "Войдите, чтобы сохранить в библиотеку",
+"msg.library_limit": "Достигнут лимит библиотеки в вашем тарифе",
+"msg.pdf_loading": "Библиотека PDF ещё загружается — повторите через миг",
+"msg.allow_popups": "Разрешите всплывающие окна этого сайта, чтобы открыть TransForm",
+"msg.sent_surfaces": "{n} поверхностей отправлено в TransForm",
+"pdf.flat_pieces": "Плоские детали, по средней поверхности пласта",
+"pdf.laser_legend": "SVG для лазера: красный — рез · синий — биговка · чёрный — гравировка",
+"pdf.svg_scale": "SVG в масштабе 1:1 в миллиметрах",
+"pdf.tape_guides": "склеивайте по пунктирным направляющим",
+"pdf.row": "ряд",
+"pdf.col": "кол",
+"pdf.drawn_1_1": "соединения · 1:1 в мм",
+"pdf.tilt": "наклон",
+"pdf.sides": "грани",
+"pdf.edge": "кромка",
+"pdf.bevel": "фаска",
+"pdf.gon": "-угольник",
+"pdf.lap_mm": "нахлёст {n} мм",
+"pdf.scale_on": "1:1 на {paper}",
+"pdf.wall": "стенка",
+"pdf.shrinkage_pct": "усадка {pct}%",
+"pdf.cut_oversize": "рез на {pct}% больше для {clay}"
+},
+"ar": {
+"ui.start_from_shape": "ابدأ من شكل",
+"ui.change_shape": "← تغيير الشكل",
+"ui.continue": "متابعة →",
+"ui.back_to_shape": "← العودة إلى الشكل",
+"ui.settings": "الإعدادات",
+"ui.view": "العرض",
+"ui.basic_shapes": "الأشكال الأساسية",
+"ui.profile_editor": "محرر المقطع",
+"ui.shape_settings": "إعدادات الشكل",
+"ui.language": "اللغة",
+"ui.empty_hint": "اختر أحد الأشكال الأساسية على اليسار. بعدها يمكنك نحت مقطعه وتشكيل أوجهه وتقطيعه إلى قوالب صفائح.",
+"ui.clay": "الطين",
+"ui.shrinkage": "الانكماش",
+"ui.size": "الحجم",
+"ui.height": "الارتفاع",
+"ui.diameter": "القطر",
+"ui.wall": "السماكة",
+"ui.faces": "الأوجه",
+"ui.round": "دائري",
+"ui.folds": "الطيات",
+"ui.rings": "الحلقات",
+"ui.tilt_per_ring": "ميل كل حلقة",
+"ui.joint": "الوصلة",
+"ui.allowance": "التراكب",
+"ui.lap": "متراكبة",
+"ui.butt": "متلاصقة",
+"ui.mitre": "مشطوفة",
+"ui.templates": "القوالب",
+"ui.profile": "المقطع",
+"ui.save": "حفظ",
+"ui.share": "مشاركة",
+"ui.custom": "مخصص",
+"ui.piece": "القطعة",
+"ui.band": "شريط",
+"ui.base": "القاعدة",
+"ui.laser": "ليزر",
+"cat.vessels": "أوعية",
+"cat.geometric": "هندسية",
+"shape.vase": "مزهرية",
+"shape.bowl": "وعاء",
+"shape.cup": "كوب",
+"shape.teapot": "إبريق شاي",
+"shape.bottle": "زجاجة",
+"shape.plate": "طبق",
+"shape.cylinder": "أسطوانة",
+"shape.cone": "مخروط",
+"shape.sphere": "كرة",
+"shape.dome": "قبة",
+"shape.cube": "مكعب",
+"shape.pyramid": "هرم",
+"shape.prism": "موشور",
+"shape.barrel": "برميل",
+"shape.flare": "متسعة",
+"shape.waist": "مخصّرة",
+"clay.stoneware": "حجري",
+"clay.earthenware": "فخار",
+"clay.porcelain": "بورسلين",
+"clay.terracotta": "تراكوتا",
+"clay.raku": "راكو",
+"hint.orbit": "اسحب للتدوير · العجلة للتكبير",
+"hint.profile_mouse": "اسحب نقطة · نقرة مزدوجة للإضافة · نقرة يمنى للحذف",
+"hint.profile_touch": "اسحب نقطة · المس المنحنى للإضافة · اضغط مطولاً للحذف",
+"title.undo": "تراجع",
+"title.redo": "إعادة",
+"title.autorotate": "دوران تلقائي",
+"title.fit": "ملاءمة الشاشة",
+"title.toggle_profile": "إخفاء أو إظهار المقطع",
+"title.toggle_shapes": "إخفاء أو إظهار الأشكال",
+"title.toggle_settings": "إخفاء أو إظهار الإعدادات",
+"msg.could_not_load_shape": "تعذّر تحميل هذا الشكل",
+"msg.could_not_save": "تعذّر الحفظ: ",
+"msg.link_copied": "تم نسخ الرابط — يحمل التصميم كاملاً دون حساب",
+"msg.link_in_bar": "الرابط في شريط العنوان — انسخه من هناك",
+"msg.name_this_shape": "سمِّ هذا الشكل",
+"msg.nothing_to_send": "لا يوجد ما يُرسل بعد",
+"msg.sign_in_to_save": "سجّل الدخول للحفظ في مكتبتك",
+"msg.library_limit": "بلغت حدّ المكتبة في خطتك",
+"msg.pdf_loading": "مكتبة PDF قيد التحميل — أعد المحاولة بعد لحظة",
+"msg.allow_popups": "اسمح بالنوافذ المنبثقة لهذا الموقع لفتح TransForm",
+"msg.sent_surfaces": "تم إرسال {n} أسطح إلى TransForm",
+"pdf.flat_pieces": "قطع مسطحة، مقاسة على السطح الأوسط للصفيحة",
+"pdf.laser_legend": "SVG لليزر: الأحمر قطع · الأزرق تحزيز · الأسود حفر",
+"pdf.svg_scale": "SVG بمقياس ١:١ بالمليمتر",
+"pdf.tape_guides": "الصق على طول الأدلة المتقطعة",
+"pdf.row": "صف",
+"pdf.col": "عمود",
+"pdf.drawn_1_1": "وصلات · مرسومة ١:١ بالمليمتر",
+"pdf.tilt": "ميل",
+"pdf.sides": "جوانب",
+"pdf.edge": "حافة",
+"pdf.bevel": "شطف",
+"pdf.gon": "-أضلاع",
+"pdf.lap_mm": "تراكب {n} مم",
+"pdf.scale_on": "١:١ على {paper}",
+"pdf.wall": "سماكة",
+"pdf.shrinkage_pct": "انكماش {pct}٪",
+"pdf.cut_oversize": "قص أكبر بنسبة {pct}٪ لأجل {clay}"
+}
+};
+const I18N_LANGS = [
+  ['en','English'], ['es','Español'], ['fr','Français'],
+  ['pt','Português'], ['ru','Русский'], ['ar','العربية'],
+];
+const RTL_LANGS = ['ar'];
+let I18N_LANG = 'en';
+
+function tr(key, vars){
+  let s = (I18N[I18N_LANG] && I18N[I18N_LANG][key]);
+  if (s == null) s = I18N_EN[key];
+  if (s == null) s = key;
+  if (vars) for (const k in vars) s = s.split('{'+k+'}').join(vars[k]);
+  return s;
+}
+
+/* El PDF se dibuja con las fuentes base de jsPDF (Helvetica), que sólo
+   llevan el alfabeto latino: en ruso o árabe el texto saldría en
+   garabatos. En esos idiomas el PDF se rotula en inglés, que se lee;
+   la pantalla sigue traducida. Con una fuente Unicode incrustada esto
+   dejaría de hacer falta. */
+const PDF_LATIN = ['en','es','fr','pt'];
+function trPdf(key, vars){
+  const antes = I18N_LANG;
+  if (!PDF_LATIN.includes(antes)) I18N_LANG = 'en';
+  try { return tr(key, vars); } finally { I18N_LANG = antes; }
+}
+function tplLabelPdf(x){
+  const antes = I18N_LANG;
+  if (!PDF_LATIN.includes(antes)) I18N_LANG = 'en';
+  try { return tplLabel(x); } finally { I18N_LANG = antes; }
+}
+
+/* Traduce una plantilla sólo para enseñarla. 'Band 3' y 'Base' se
+   quedan como están dentro del programa. */
+function tplLabel(x){
+  const lab = (x && x.label != null) ? x.label : x;
+  if (lab === 'Base') return tr('ui.base');
+  const m = /^Band (\d+)$/.exec(lab || '');
+  return m ? tr('ui.band') + ' ' + m[1] : (lab || '');
+}
+
+function applyI18n(){
+  document.querySelectorAll('[data-i18n]').forEach(el=>{
+    el.innerHTML = tr(el.getAttribute('data-i18n'));
+  });
+  ['placeholder','title','aria-label'].forEach(a=>{
+    document.querySelectorAll('[data-i18n-'+a+']').forEach(el=>{
+      el.setAttribute(a, tr(el.getAttribute('data-i18n-'+a)));
+    });
+  });
+  const rtl = RTL_LANGS.includes(I18N_LANG);
+  document.documentElement.setAttribute('dir', rtl ? 'rtl' : 'ltr');
+  document.documentElement.setAttribute('lang', I18N_LANG);
+}
+
+function setLanguage(code, skipSave){
+  if (!I18N_LANGS.some(l=>l[0]===code)) code = 'en';
+  I18N_LANG = code;
+  if (!skipSave) { try { localStorage.setItem('slabstudio_lang', code); } catch(e){} }
+  applyI18n();
+  /* Todo lo que se dibuja solo hay que rehacerlo: la lista de formas,
+     las pestañas, la pista del perfil y el lienzo. */
+  try { if (typeof buildRail === 'function') buildRail(); } catch(e){}
+  try { if (window.ssRetitular) window.ssRetitular(); } catch(e){}
+  try { if (window.ssHintPerfil) window.ssHintPerfil(); } catch(e){}
+  try { if (typeof syncPtList === 'function') syncPtList(); } catch(e){}
+  try { if (typeof redraw === 'function') redraw(); } catch(e){}
+  const sel = document.getElementById('langSelect');
+  if (sel && sel.value !== code) sel.value = code;
+}
+
+function _i18nInit(){
+  const sel = document.getElementById('langSelect');
+  if (sel && !sel.children.length){
+    I18N_LANGS.forEach(([code,nombre])=>{
+      const o=document.createElement('option'); o.value=code; o.textContent=nombre; sel.appendChild(o);
+    });
+    sel.addEventListener('change', ()=>setLanguage(sel.value));
+  }
+  let saved = null;
+  /* ?lang=xx mandado por otra herramienta Diablo manda sobre lo
+     guardado (DESIGN.md §11); si no, lo guardado; si no, el navegador. */
+  try {
+    const q = new URLSearchParams(location.search).get('lang');
+    if (q && I18N_LANGS.some(l=>l[0]===q)) { saved = q; localStorage.setItem('slabstudio_lang', q); }
+  } catch(e){}
+  if (!saved) { try { saved = localStorage.getItem('slabstudio_lang'); } catch(e){} }
+  if (!saved) {
+    const nav = (navigator.language || 'en').slice(0,2).toLowerCase();
+    if (I18N_LANGS.some(l=>l[0]===nav)) saved = nav;
+  }
+  setLanguage(saved || 'en', true);
+}
+
 /* iconos: línea simple, el mismo peso que el resto del kit */
 const ICONS = {
   cylinder:'<ellipse cx="17" cy="9" rx="9" ry="3.6"/><path d="M8 9v16a9 3.6 0 0 0 18 0V9"/>',
@@ -655,21 +1366,27 @@ const ICONS = {
 };
 
 const rail = document.getElementById('rail');
-GROUPS.forEach(g=>{
-  const h=document.createElement('h3'); h.textContent=g.title; rail.appendChild(h);
-  const grid=document.createElement('div'); grid.className='grid';
-  g.items.forEach(s=>{
-    const b=document.createElement('button');
-    b.className='shape'; b.type='button'; b.dataset.id=s.id;
-    b.setAttribute('aria-pressed','false');
-    b.innerHTML='<svg viewBox="0 0 34 34" fill="none" stroke="currentColor" '+
-      'stroke-width="1.5" stroke-linejoin="round" stroke-linecap="round">'+ICONS[s.id]+'</svg>'+
-      '<span>'+s.name+'</span>';
-    b.addEventListener('click',()=>choose(s.id));
-    grid.appendChild(b);
+/* En una función para poder repintar la lista al cambiar de idioma. */
+function buildRail(){
+  rail.innerHTML = "";
+  GROUPS.forEach(g=>{
+    const h=document.createElement('h3');
+    h.textContent=tr('cat.'+g.title.toLowerCase()); rail.appendChild(h);
+    const grid=document.createElement('div'); grid.className='grid';
+    g.items.forEach(s=>{
+      const b=document.createElement('button');
+      b.className='shape'; b.type='button'; b.dataset.id=s.id;
+      b.setAttribute('aria-pressed','false');
+      b.innerHTML='<svg viewBox="0 0 34 34" fill="none" stroke="currentColor" '+
+        'stroke-width="1.5" stroke-linejoin="round" stroke-linecap="round">'+ICONS[s.id]+'</svg>'+
+        '<span>'+tr('shape.'+s.id)+'</span>';
+      b.addEventListener('click',()=>choose(s.id));
+      grid.appendChild(b);
+    });
+    rail.appendChild(grid);
   });
-  rail.appendChild(grid);
-});
+}
+buildRail();
 
 /* ── construcción de la malla ───────────────────────────── */
 /* Catmull-Rom: pasa por todos los puntos de control, así que el perfil
@@ -1588,21 +2305,21 @@ function tplDims(t){
   if(t.kind==='free'){
     const xs=t.poly.map(q=>q[0]), ys=t.poly.map(q=>q[1]);
     return f(Math.max(...xs)-Math.min(...xs))+' × '+
-           f(Math.max(...ys)-Math.min(...ys))+' cm · tilt '+
+           f(Math.max(...ys)-Math.min(...ys))+' cm · '+trPdf('pdf.tilt')+' '+
            t.tilt.map(v=>(v>0?'+':'')+v.toFixed(0)+'°').join('/');
   }
   if(t.kind==='rect')   return f(t.w)+' × '+f(t.h)+' cm';
   if(t.kind==='trap')   return f(t.w1)+'→'+f(t.w2)+' × '+f(t.h)+' cm';
   if(t.kind==='disc')   return '⌀'+f(t.r*2)+' cm';
-  if(t.kind==='ngon')   return t.n+'-gon ⌀'+f(t.r*2)+' cm';
+  if(t.kind==='ngon')   return t.n+trPdf('pdf.gon')+' ⌀'+f(t.r*2)+' cm';
   return 'r '+f(t.ri)+'–'+f(t.ro)+' · '+Math.round(t.ang*180/Math.PI)+'°';
 }
 function tplBevel(t){
   if(P.joint!=='mitre') return '';
   const b=[];
-  if(t.vBev>0.4) b.push('sides '+t.vBev.toFixed(1)+'°');
-  if(t.hBev>0.4) b.push('edge '+t.hBev.toFixed(1)+'°');
-  return b.length? 'bevel '+b.join(' · ') : '';
+  if(t.vBev>0.4) b.push(trPdf('pdf.sides')+' '+t.vBev.toFixed(1)+'°');
+  if(t.hBev>0.4) b.push(trPdf('pdf.edge')+' '+t.hBev.toFixed(1)+'°');
+  return b.length? trPdf('pdf.bevel')+' '+b.join(' · ') : '';
 }
 
 
@@ -1654,7 +2371,7 @@ function drawTemplates(){
      así que la celda la mide a ella y al texto */
   list.forEach(it=>{
     ctx.font='600 12px Figtree, system-ui, sans-serif';
-    let tw=ctx.measureText(it.t.label+(it.t.count>1?'  ×'+it.t.count:'')).width;
+    let tw=ctx.measureText(tplLabel(it.t)+(it.t.count>1?'  ×'+it.t.count:'')).width;
     ctx.font='400 10.5px "Spline Sans Mono", ui-monospace, monospace';
     tw=Math.max(tw, ctx.measureText(tplDims(it.t)).width,
                     ctx.measureText(tplBevel(it.t)).width);
@@ -1739,7 +2456,7 @@ function drawTemplates(){
       ctx.textAlign='center';
       ctx.fillStyle='#2a1d18';
       ctx.font='600 12px Figtree, system-ui, sans-serif';
-      ctx.fillText(it.t.label + (it.t.count>1?'  ×'+it.t.count:''), x+iw/2, base+16);
+      ctx.fillText(tplLabel(it.t) + (it.t.count>1?'  ×'+it.t.count:''), x+iw/2, base+16);
       ctx.fillStyle='#8a7b72';
       ctx.font='400 10.5px "Spline Sans Mono", ui-monospace, monospace';
       ctx.fillText(tplDims(it.t), x+iw/2, base+28);
@@ -1831,8 +2548,9 @@ function buildSVG(mode){
     '<dc:rights>© '+new Date().getFullYear()+' Diablo Atelier — slabstudio.diabloatelier.com</dc:rights>'+
     '<dc:title>'+esc(cur.name)+'</dc:title>'+
     '<dc:description>'+esc(
-      'wall '+P.wall.toFixed(1)+' cm · '+P.clay+' '+P.shrink.toFixed(1)+'% shrinkage · '+
-      (P.joint==='lap'?'lap '+P.allow+' mm':P.joint)+' joints · drawn 1:1 in mm')+
+      trPdf('pdf.wall')+' '+P.wall.toFixed(1)+' cm · '+trPdf('clay.'+P.clay.toLowerCase())+' '+
+      trPdf('pdf.shrinkage_pct',{pct:P.shrink.toFixed(1)})+' · '+
+      (P.joint==='lap'?trPdf('pdf.lap_mm',{n:P.allow}):trPdf('ui.'+P.joint))+' '+trPdf('pdf.drawn_1_1'))+
     '</dc:description></rdf:Description></rdf:RDF></metadata>');
 
   sheet.place.forEach(p=>{
@@ -1869,7 +2587,7 @@ function buildSVG(mode){
     if(!laser){
       out.push('<text x="'+f(PAD+p.x)+'" y="'+f(PAD+p.base+5)+
         '" font-size="3.2" fill="#3a2a24" font-family="sans-serif">'+
-        esc(p.it.t.label+(p.it.t.count>1?'  ×'+p.it.t.count:'')+'   '+tplDims(p.it.t))+'</text>');
+        esc(tplLabelPdf(p.it.t)+(p.it.t.count>1?'  ×'+p.it.t.count:'')+'   '+tplDims(p.it.t))+'</text>');
       const bev=tplBevel(p.it.t);
       if(bev) out.push('<text x="'+f(PAD+p.x)+'" y="'+f(PAD+p.base+9.5)+
         '" font-size="2.8" fill="#b8552f" font-family="sans-serif">'+esc(bev)+'</text>');
@@ -1882,7 +2600,8 @@ function buildSVG(mode){
     out.push('<text x="'+f(W-PAD)+'" y="'+f(H-2)+'" font-size="2.6" text-anchor="end" '+
       'fill="#8a7b72" font-family="sans-serif">'+esc(
       'SlabStudio by Diablo Atelier · slabstudio.diabloatelier.com · 1:1 · '+
-      cur.name+' · wall '+P.wall.toFixed(1)+' cm · '+P.clay+' '+P.shrink.toFixed(1)+'%')+'</text>');
+      cur.name+' · '+trPdf('pdf.wall')+' '+P.wall.toFixed(1)+' cm · '+
+        trPdf('clay.'+P.clay.toLowerCase())+' '+P.shrink.toFixed(1)+'%')+'</text>');
 
   out.push('</svg>');
   return out.join('\n');
@@ -1898,8 +2617,8 @@ function downloadSVG(mode){
   a.click();
   setTimeout(()=>URL.revokeObjectURL(a.href), 2000);
   $('sHint').textContent = mode==='stencil'
-    ? 'Laser SVG: red cuts · blue scores · black engraves'
-    : 'SVG at 1:1 in millimetres';
+    ? trPdf('pdf.laser_legend')
+    : trPdf('pdf.svg_scale');
 }
 
 /* ═══ reparto en páginas ═══════════════════════════════════
@@ -1976,7 +2695,7 @@ function tocaPagina(pts, W, H){
 
 function exportPDF(){
   const J=(window.jspdf&&window.jspdf.jsPDF)||window.jsPDF;
-  if(!J){ $('sHint').textContent='PDF library still loading — try again in a moment'; return; }
+  if(!J){ $('sHint').textContent=tr('msg.pdf_loading'); return; }
 
   const [PW,PH]=PAGES[P.paper];
   const uw=PW-2*MARGIN, uh=PH-2*MARGIN;
@@ -2040,7 +2759,7 @@ function exportPDF(){
         }
       });
       doc.setTextColor(60,45,38); doc.setFontSize(8);
-      const lbl=p.it.t.label+(p.it.t.count>1?'  x'+p.it.t.count:'')+'   '+tplDims(p.it.t);
+      const lbl=tplLabelPdf(p.it.t)+(p.it.t.count>1?'  x'+p.it.t.count:'')+'   '+tplDims(p.it.t);
       doc.text(lbl, ox+p.x, oy+p.base+5);
       const bev=tplBevel(p.it.t);
       if(bev){ doc.setTextColor(150,60,30); doc.text(bev, ox+p.x, oy+p.base+9.5); }
@@ -2057,13 +2776,14 @@ function exportPDF(){
 
     // pie: qué hoja es y con qué se cortó
     doc.setTextColor(130,120,112); doc.setFontSize(7);
-    doc.text('SlabStudio · '+cur.name+' · 1:1 on '+P.paper+
-             ' · '+P.clay+' '+P.shrink.toFixed(1)+'% · wall '+P.wall.toFixed(1)+' cm'+
-             ' · '+(P.joint==='lap'?'lap '+P.allow+' mm':P.joint),
+    doc.text('SlabStudio · '+cur.name+' · '+trPdf('pdf.scale_on',{paper:P.paper})+
+             ' · '+trPdf('clay.'+P.clay.toLowerCase())+' '+P.shrink.toFixed(1)+'% · '+
+             trPdf('pdf.wall')+' '+P.wall.toFixed(1)+' cm'+
+             ' · '+(P.joint==='lap'?trPdf('pdf.lap_mm',{n:P.allow}):trPdf('ui.'+P.joint)),
              MARGIN, PH-4);
     if(rows*cols>1)
-      doc.text('row '+(r+1)+'/'+rows+' · col '+(c+1)+'/'+cols+
-               '   tape along the dashed guides', PW-MARGIN, PH-4, {align:'right'});
+      doc.text(trPdf('pdf.row')+' '+(r+1)+'/'+rows+' · '+trPdf('pdf.col')+' '+(c+1)+'/'+cols+
+               '   '+trPdf('pdf.tape_guides'), PW-MARGIN, PH-4, {align:'right'});
   });
   doc.save('slabstudio-'+cur.id+'-'+P.paper.toLowerCase()+'.pdf');
 }
@@ -2318,12 +3038,12 @@ function transformPiece(){
 function openInTransForm(){
   if(!cur) return;
   const piece=transformPiece();
-  if(!piece.items.length){ $('sHint').textContent='Nothing to send yet'; return; }
+  if(!piece.items.length){ $('sHint').textContent=tr('msg.nothing_to_send'); return; }
   const url=TRANSFORM_URL+'#piece=j'+b64url(JSON.stringify(piece));
   const w=window.open(url,'transform');
   $('sHint').textContent = w
-    ? 'Sent '+piece.items.length+' surfaces to TransForm'
-    : 'Allow pop-ups for this site to open TransForm';
+    ? tr('msg.sent_surfaces',{n:piece.items.length})
+    : tr('msg.allow_popups');
 }
 
 
@@ -2398,11 +3118,11 @@ async function copyShare(){
   const url=shareLink();
   try{
     await navigator.clipboard.writeText(url);
-    $('sHint').textContent='Link copied — it carries the whole design, no account needed';
+    $('sHint').textContent=tr('msg.link_copied');
   }catch(e){
     // sin permiso de portapapeles: al menos dejarlo en la barra
     location.hash='d='+b64url(JSON.stringify(designState()));
-    $('sHint').textContent='Link is in the address bar — copy it from there';
+    $('sHint').textContent=tr('msg.link_in_bar');
   }
 }
 
@@ -2456,16 +3176,16 @@ function libraryPayload(name){
 
 async function saveToLibrary(){
   if(!cur) return;
-  if(!Auth.accessToken){ $('sHint').textContent='Sign in to save to your library'; return; }
-  const name=prompt('Name this shape', cur.name);
+  if(!Auth.accessToken){ $('sHint').textContent=tr('msg.sign_in_to_save'); return; }
+  const name=prompt(tr('msg.name_this_shape'), cur.name);
   if(!name) return;
   try{
     await apiFetch('/api/library', {method:'POST', body:libraryPayload(name.trim())});
     $('sHint').textContent='Saved "'+name.trim()+'" to your library';
   }catch(e){
     $('sHint').textContent = /limit/i.test(e.message)
-      ? 'Library limit reached on your plan'
-      : 'Could not save: '+String(e.message).slice(0,70);
+      ? tr('msg.library_limit')
+      : tr('msg.could_not_save')+String(e.message).slice(0,70);
   }
 }
 
@@ -2477,7 +3197,7 @@ async function loadFromLibrary(id){
                 clay:c.clay, shrink:c.shrinkage, ...(c.meta||{})});
     $('sHint').textContent='Loaded "'+((d&&d.shape&&d.shape.name)||'shape')+'"';
   }catch(e){
-    $('sHint').textContent='Could not load that shape';
+    $('sHint').textContent=tr('msg.could_not_load_shape');
   }
 }
 
@@ -2667,22 +3387,23 @@ function setView(v){
   $$('sKicker').textContent = t ? 'STEP 6 OF 6' : 'STEP 2 OF 6';
   $$('sName').textContent = t ? 'Templates' : cur.name;
   $('controls').style.display = t ? 'none' : '';
-  $('bGo').textContent = t ? 'Back to shape ←' : 'Continue →';
+  $('bGo').textContent = t ? tr('ui.back_to_shape') : tr('ui.continue');
   ['bClear','bShare','bSave'].forEach(n=>$(n).style.display = t ? 'none' : '');
   $('paperBox').style.display = t ? 'flex' : 'none';
   $('sHint').textContent = t
-    ? 'Flat pieces, measured on the mid surface of the slab'
+    ? trPdf('pdf.flat_pieces')
     : 'Drag to orbit · wheel to zoom';
   if(t){
     const list=buildTemplates();
     const total=list.reduce((s,x)=>s+x.count,0);
-    const j = P.joint==='lap'   ? 'lap '+P.allow+' mm'
+    const j = P.joint==='lap'   ? trPdf('pdf.lap_mm',{n:P.allow})
             : P.joint==='mitre' ? 'mitred'
             : 'butt joints';
     $$('sDims').textContent =
       list.length+' template'+(list.length>1?'s':'')+' · '+
       total+' slab'+(total>1?'s':'')+' · '+P.wall.toFixed(1)+' cm stock · '+j+
-      ' · cut '+((shrinkScale()-1)*100).toFixed(1)+'% oversize for '+P.clay.toLowerCase();
+      ' · '+trPdf('pdf.cut_oversize',{pct:((shrinkScale()-1)*100).toFixed(1),
+                                  clay:trPdf('clay.'+P.clay.toLowerCase()).toLowerCase()});
   }else{
     rebuild();
   }
@@ -2810,16 +3531,17 @@ function redraw(){
   if (!box || !bar) return;
 
   const GRUPOS = [
-    { id:'clay',  nom:'Clay',   busca:['clay','shrinkage'] },
-    { id:'size',  nom:'Size',   busca:['height','diameter','wall','faces'] },
-    { id:'rings', nom:'Rings',  busca:['bands','tilt'] },
-    { id:'joint', nom:'Joint',  busca:['joint','allowance'] },
-    { id:'templates', nom:'Templates', busca:[], vista:true },
+    { id:'clay',  busca:['ui.clay','ui.shrinkage'] },
+    { id:'size',  busca:['ui.height','ui.diameter','ui.wall','ui.folds','ui.faces'] },
+    { id:'rings', busca:['ui.tilt_per_ring'] },
+    { id:'joint', busca:['ui.joint','ui.allowance'] },
+    { id:'templates', busca:[], vista:true },
   ];
   let ultimo = 'size';
   [...box.children].forEach(el => {
-    const t = (el.textContent || '').trim().toLowerCase();
-    const g = GRUPOS.find(x => x.busca.some(k => t.startsWith(k)));
+    const et = el.querySelector('[data-i18n]');
+    const clave = et ? et.getAttribute('data-i18n') : '';
+    const g = GRUPOS.find(x => x.busca.includes(clave));
     // una fila sin etiqueta propia (los ajustes de decoración) pertenece
     // al mismo grupo que el control que tiene encima
     ultimo = g ? g.id : ultimo;
@@ -2842,16 +3564,27 @@ function redraw(){
     });
     const i = GRUPOS.findIndex(g => g.id === id);
     $$('sKicker').textContent = 'STEP ' + (i+1) + ' OF ' + GRUPOS.length;
-    $('bGo').textContent = esVista ? 'Back to shape ←' : 'Continue →';
+    $('bGo').textContent = esVista ? tr('ui.back_to_shape') : tr('ui.continue');
     try { localStorage.setItem('ss_tab', id); } catch(e){}
   }
   window.ssMostrar = mostrar;
   window.ssGrupos  = GRUPOS.map(g => g.id);
 
+  /* Al cambiar de idioma: los nombres de las pestañas y el botón de
+     avanzar se rehacen aquí, porque applyI18n repone el texto del
+     botón desde su data-i18n y pisaría el "Volver a la forma". */
+  window.ssRetitular = function(){
+    [...bar.children].forEach(b => { b.textContent = tr('ui.' + b.dataset.tab); });
+    const act = [...bar.children].find(b => b.classList.contains('on'));
+    $('bGo').textContent = (act && act.dataset.tab === 'templates')
+      ? tr('ui.back_to_shape') : tr('ui.continue');
+  };
+
   GRUPOS.forEach(g => {
     if (!g.vista && ![...box.children].some(el => el.dataset.tab === g.id)) return;
     const b = document.createElement('button');
-    b.type = 'button'; b.role = 'tab'; b.dataset.tab = g.id; b.textContent = g.nom;
+    b.type = 'button'; b.role = 'tab'; b.dataset.tab = g.id;
+    b.textContent = tr('ui.'+g.id);
     b.addEventListener('click', () => mostrar(g.id));
     bar.appendChild(b);
   });
@@ -2945,7 +3678,8 @@ addEventListener('keydown', e=>{
   // el texto de ayuda, según con qué se esté tocando
   if(matchMedia('(pointer: coarse)').matches){
     const h=document.getElementById('phint');
-    if(h) h.textContent='Arrastra un punto · toca la curva para añadir · mantén pulsado para quitar';
+    if(h){ h.setAttribute('data-i18n','hint.profile_touch');
+       h.textContent=tr('hint.profile_touch'); }
   }
 })();
 
@@ -3105,6 +3839,9 @@ cv.addEventListener('pointermove', e=>{
 cv.addEventListener('pointerleave', ()=>{
   if(view==='templates' && tplHover!==-1){ tplHover=-1; drawTemplates(); }
 });
+
+/* Idioma: lo último, con todo ya construido. */
+_i18nInit();
 </script>
 </body>
 </html>
